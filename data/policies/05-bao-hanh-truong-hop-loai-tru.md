@@ -29,6 +29,7 @@ Tài liệu này liệt kê các trường hợp sản phẩm không được b�
 ## 5. Sản phẩm dùng cho mục đích kinh doanh
 - Sản phẩm dùng tại nhà hàng, quán ăn, tiệm cắt tóc hoặc cơ sở kinh doanh khác được bảo hành bằng một nửa thời hạn của danh mục.
 - Ví dụ: Đồ gia dụng nhà bếp dùng cho kinh doanh được bảo hành 12 tháng thay vì 24 tháng.
+- Phụ kiện đi kèm của sản phẩm dùng cho kinh doanh được bảo hành 3 tháng, bằng một nửa thời hạn phụ kiện.
 
 ## 6. Sửa chữa có phí
 - Sản phẩm thuộc các trường hợp trên hoặc đã hết thời hạn bảo hành được sửa chữa có phí.

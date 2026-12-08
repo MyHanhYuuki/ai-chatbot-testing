@@ -15,7 +15,7 @@ Tài liệu này quy định khu vực giao hàng, thời gian xử lý đơn, t
 - Xử lý đơn gồm kiểm tra, đóng gói và giao cho đơn vị vận chuyển; xử lý xong thì đơn chuyển sang Đang giao.
 - Đơn đặt trước 17 giờ được xử lý trong ngày làm việc; đơn đặt từ 17 giờ trở đi được xử lý vào ngày làm việc tiếp theo.
 - Thời gian xử lý là dự kiến; dịp lễ, Tết có thể chậm hơn.
-- Ngày làm việc là thứ Hai đến thứ Bảy, không gồm Chủ nhật và ngày lễ.
+- Ngày làm việc trong mọi chính sách của Cửa hàng Mẫu là thứ Hai đến thứ Bảy, không gồm Chủ nhật và ngày lễ.
 - Đơn chuyển khoản chỉ được xử lý sau khi cửa hàng nhận được tiền.
 
 ## 3. Thời gian giao hàng tiêu chuẩn

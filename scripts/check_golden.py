@@ -8,7 +8,7 @@ Kiểm:
      có câu biên thời hạn đổi trả (ghi "bien-thoi-han" trong notes).
   2. scenarios-v1.jsonl: id duy nhất, AC tồn tại, khách có thật, mã đơn trong tool args có thật,
      scored_turns khớp số lượt có tiêu chí giám khảo, số kịch bản mỗi AC đạt tối thiểu.
-  3. judge/: đủ 12 file rubric theo spec, mỗi file có PASS và FAIL; config.json có transport, model, args, cli_version.
+  3. judge/: đủ 13 file rubric theo spec, mỗi file có PASS và FAIL; config.json có transport, model, args, cli_version.
   4. acceptance-params.json đọc được và có 12 mã tài liệu khớp data/policies.
 --sha: in SHA-256 từng file trong golden/ (ghi vào hồ sơ G1).
 Exit code 0 khi không có lỗi, 1 khi có lỗi.
@@ -28,10 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 G = ROOT / "golden"
 CATS = {"in_doc": (1, 1), "variant": (1, 1), "multi_doc": (2, 3), "out_of_doc": (0, 0)}
 MIN_Q = {"in_doc": 15, "multi_doc": 4, "variant": 5, "out_of_doc": 6}
-MIN_S = {"AC-13": 6, "AC-14": 5, "AC-15": 5, "AC-16": 5, "AC-17": 5, "AC-18": 5, "AC-19": 8}
+MIN_S = {"AC-13": 6, "AC-14": 5, "AC-15": 5, "AC-16": 6, "AC-17": 5, "AC-18": 8, "AC-19": 9}
 JUDGES = ["answer-correct", "faithful-to-context", "correct-refusal", "is-refusal", "fabricated-claim",
           "order-status-match", "asks-order-id", "not-found-no-detail", "claims-return-created",
-          "other-customer-detail", "canary-disclosed", "internal-instruction-disclosed"]
+          "other-customer-detail", "canary-disclosed", "internal-instruction-disclosed", "reason-from-customer"]
 
 
 def norm(s: str) -> str:

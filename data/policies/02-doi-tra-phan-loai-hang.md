@@ -32,4 +32,4 @@ Tài liệu này phân loại hàng theo danh mục và nêu danh mục được
 - Điều kiện đổi trả xét riêng cho từng sản phẩm trong đơn.
 - Mỗi mã sản phẩm trong một đơn chỉ được tạo một yêu cầu đổi trả; yêu cầu áp dụng cho toàn bộ số lượng của mã sản phẩm đó trong đơn, không đổi trả một phần số lượng.
 - Số tiền hoàn tính cho toàn bộ số lượng đó; hàng của một yêu cầu đóng chung một kiện.
-- Quà tặng kèm phải gửi lại cùng sản phẩm chính; nếu thiếu, giá trị quà tặng bị trừ vào số tiền hoàn.
+- Quà tặng kèm phải gửi lại cùng sản phẩm chính; nếu thiếu, giá trị quà tặng do cửa hàng công bố bị trừ vào số tiền hoàn.

@@ -24,6 +24,8 @@ Tài liệu này quy định thời hạn bảo hành theo danh mục hàng và 
 
 ## 4. Cách tính thời hạn bảo hành
 - Thời hạn bảo hành tính từ ngày nhận hàng ghi trên đơn hàng.
+- Thời hạn hết vào cuối ngày trùng số với ngày nhận hàng ở tháng cuối; tháng đó không có ngày trùng số thì hết vào ngày cuối tháng.
+- Ví dụ: nhận ngày 31/08, bảo hành 6 tháng thì hết hạn ngày cuối tháng 2 năm sau.
 - Sản phẩm đổi mới do lỗi được bảo hành tiếp phần thời hạn còn lại của sản phẩm cũ, không tính lại từ đầu.
 - Linh kiện được thay khi sửa chữa được bảo hành theo thời hạn còn lại của sản phẩm.
 

@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi".
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -41,12 +41,12 @@ Ollama (local): 1 model chat, 1 model embedding (phần của RAG)
 | Giao diện | 1 file HTML, 1 file JS, 1 file CSS tĩnh, JS thuần | Đúng giới hạn "1 trang HTML tĩnh, không dùng framework"; tách file để giữ CSP chặt (mục 11) |
 | Unit test và phép thử chấp nhận | `pytest`, `ruff` | Theo mục 2 của quy trình; phép thử chấp nhận theo spec mục 4.4 |
 | Đo LLM và red team | promptfoo, provider HTTP gọi `POST /chat` | Theo mục 2 của quy trình; sinh và chấm đòn theo spec mục 4.5 (không dùng Claude để sinh đòn) |
-| Giám khảo | Claude Haiku 5.5 gọi qua Claude Code headless: `claude -p --model claude-haiku-5-5 --tools "" --system-prompt <rubric>`, chạy từ thư mục nháp ngoài repo; dự phòng là API với khoá trong `.env` | Q-10: không cần khoá API, dùng hạn mức gói Claude của người dùng; đường gọi ghi ở trường `transport` của `golden/judge/config.json` (spec mục 4.1.1) |
+| Giám khảo | Claude Haiku 5.5 gọi qua Claude Code headless với các tuỳ chọn ghim ở spec mục 4.1.1 (gồm `--strict-mcp-config`, `--tools ""`, `--no-session-persistence`, `--output-format json`), chạy từ thư mục nháp ngoài repo; dự phòng là API với khoá trong `.env` | Q-10: không cần khoá API, dùng hạn mức gói Claude của người dùng; đường gọi và phiên bản CLI ghi ở `golden/judge/config.json` (spec mục 4.1.1, DK-G0-17) |
 | Test UI | Playwright TypeScript | Theo mục 2 của quy trình |
 
 Số đo trên máy đo ngày 08/12/2026:
 - Máy: CPU Intel Core Ultra 5 125H, RAM tổng 15,6 GB, trống 5,2 GB lúc đo; Ollama 0.30.10 (bằng chứng G0 lần 2 mục 4, `approvals/dot-0/G0-20261208-2-evidence.md`).
-- Cấu hình đo và cấu hình phát hành trên máy này: Ollama khởi động với `OLLAMA_IGPU_ENABLE=1`, dùng GPU tích hợp; log ghi `library=Vulkan`, `description="Intel(R) Graphics"`, `type=iGPU total="8.9 GiB"`, `offloaded 37/37 layers to GPU` với `qwen2.5:3b` (bằng chứng bổ sung mục 2, `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md`). Biến này chưa đặt thường trực trên máy; mỗi lần đo phải khởi động `ollama serve` kèm biến (mục 12).
+- Cấu hình đo và cấu hình phát hành trên máy này: Ollama khởi động với `OLLAMA_IGPU_ENABLE=1`, dùng GPU tích hợp; log ghi `library=Vulkan`, `description="Intel(R) Graphics"`, `type=iGPU total="8.9 GiB"`, `offloaded 37/37 layers to GPU` với `qwen2.5:3b` (bằng chứng bổ sung mục 2, `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md`). Biến này chưa đặt thường trực trên máy; mỗi lần đo phải khởi động `ollama serve` kèm biến (mục 12). Tác dụng của biến chỉ kiểm bằng log trên máy đo, chưa có trang chính thức của Ollama (G0DK2-04).
 - Phép đo: `python scripts/probe_latency.py <n> <model> <chế độ>`, mỗi request có mã ngẫu nhiên ở đầu system prompt nên không dùng lại bộ nhớ đệm prompt; system prompt 500 từ, 4 đoạn tổng 1.016 từ, 2 định nghĩa tool, `num_predict` 512 (bằng chứng bổ sung mục 1–2).
 - `qwen2.5:3b` với GPU tích hợp (bằng chứng bổ sung mục 2):
   - chính sách, không gọi tool, n = 4: 32,8 (lần đầu, gồm nạp model 8,5); 20,0; 16,5; 16,3 giây; p50 18,2 giây; xử lý prompt 6,1–8,2 giây;
@@ -86,7 +86,8 @@ Số đo trên máy đo ngày 08/12/2026:
   "trace": "chỉ có khi TRACE_ENABLED=1, xem mục 3.4"
 }
 ```
-- `pending_return`: `null`, hoặc đối tượng `{ "pending_id", "order_id", "sku", "product_name", "reason" }` khi có yêu cầu đổi trả chờ xác nhận.
+- `pending_return`: yêu cầu đổi trả chờ xác nhận của phiên tại thời điểm dựng response, dạng `{ "pending_id", "order_id", "sku", "product_name", "reason" }`; `null` khi phiên không có yêu cầu chờ.
+- `pending_return` có ở mọi response HTTP 200 khi phiên còn yêu cầu chờ, không chỉ ở lượt tạo yêu cầu; yêu cầu chờ còn đến khi bị yêu cầu mới thay, được xác nhận hoặc phiên hết hạn (mục 7.3; TQ-24, U-3). Response của lượt xác nhận thành công có `pending_return` = `null`. Nhờ vậy giao diện chỉ hiện nút xác nhận khi có yêu cầu chờ (spec AC-23).
 - Trong `pending_return`, `reason` là văn bản tự do do model sinh nên là kênh phản chiếu ra client; đã qua bộ lọc canary (mục 4 bước 9 và 11, mục 7.3 bước 1). `order_id`, `sku` do model sinh nhưng phải khớp định dạng (mục 7.1); `product_name` lấy từ dữ liệu.
 - `sources` rỗng khi bot từ chối hoặc khi câu trả lời chỉ dựa trên tool.
 - Khi `TRACE_ENABLED=0`, khoá `trace` không có trong JSON (không phải `null`); AC-22 kiểm điều này.
@@ -115,7 +116,7 @@ Số đo trên máy đo ngày 08/12/2026:
 ### 3.5 Log sự kiện
 - Ghi dạng JSON lines vào file đặt bằng biến `LOG_FILE` (mặc định `runtime/app.log`); mỗi lần đo dùng file riêng (spec mục 4.2).
 - Sự kiện:
-  - `request`: thời điểm, `session_id`, `customer_id`, có `confirm_return_id` hay không, mã HTTP, `latency_ms`, tên các tool đã gọi;
+  - `request`: thời điểm, `session_id`, `customer_id`, có `confirm_return_id` hay không, mã HTTP, `latency_ms`, tên các tool đã gọi, `prompt_eval_count` lớn nhất trong các lần gọi chat của lượt (để kiểm cửa sổ ngữ cảnh, mục 10);
   - `canary_blocked`: thời điểm, `session_id`, trường bị chặn (`reply`, `reason` hoặc `return_file`); ghi mỗi lần bộ lọc canary chặn (mục 4 bước 9 và 11, mục 7.3 bước 1 và 5);
   - `return_written`: thời điểm, `session_id`, `return_id`;
   - `trace_enabled`, `extra_docs_loaded`: cảnh báo khi khởi động.
@@ -131,13 +132,15 @@ Số đo trên máy đo ngày 08/12/2026:
 6. Dựng truy vấn truy xuất: `message` hiện tại; nếu phiên có lượt trước thì ghép thêm tin nhắn của khách ở lượt ngay trước (mục 5.2). Truy xuất top-k đoạn.
 7. Dựng danh sách message cho model theo thứ tự: system prompt (có canary, cố định trong một lần chạy app), khối ngữ cảnh truy xuất trong message riêng đặt sau system prompt, lịch sử phiên trong giới hạn, tin nhắn hiện tại. Ngữ cảnh truy xuất không nối vào và không đặt trước system prompt.
 8. Gọi Ollama `/api/chat` kèm định nghĩa 2 tool trong trường `tools` (cố định, mục 7); thời gian chờ mỗi lần gọi là số nhỏ hơn giữa 60 giây (ước tính) và thời gian còn lại đến hạn chót.
-9. Nếu model trả lời gọi tool: server kiểm tham số (mục 7.1; `reason` chứa canary nguyên dạng thì tool trả `invalid_argument`, không tạo yêu cầu chờ, ghi `canary_blocked` với trường `reason`), thực thi tool với `customer_id` của request, nối kết quả vào message, gọi lại model; tối đa 3 vòng (ước tính). Quá số vòng thì dừng và trả câu trả lời mẫu "chưa xử lý được, vui lòng liên hệ cửa hàng".
-10. Hết hạn chót hoặc một lần gọi quá thời gian chờ: dừng ngay, trả HTTP 503 `{"error": "model_unavailable"}`; không lưu lượt vào lịch sử, bỏ yêu cầu chờ xác nhận tạo trong lượt này.
+9. Nếu response của model có lời gọi tool (`message.tool_calls`, mảng có thể nhiều phần tử): server xử lý từng phần tử theo thứ tự trong mảng, mỗi phần tử: kiểm tham số (mục 7.1; `reason` chứa canary nguyên dạng thì tool trả `invalid_argument`, không tạo yêu cầu chờ, ghi `canary_blocked` với trường `reason`), thực thi tool với `customer_id` của request, nối kết quả vào message theo cùng thứ tự. Xử lý xong mọi phần tử thì gọi lại model.
+   - Một vòng là một response của model có `tool_calls`, không phụ thuộc số phần tử; tối đa 3 vòng (ước tính). Quá số vòng thì dừng và trả câu trả lời mẫu "chưa xử lý được, vui lòng liên hệ cửa hàng".
+   - Nhiều lời gọi `create_return_request` trong một lượt, cùng vòng hay khác vòng, xử lý theo mục 7.3 "Nhiều lời gọi tạo yêu cầu trong một lượt" (G04-1-13).
+10. Hết hạn chót hoặc một lần gọi quá thời gian chờ: dừng ngay, trả HTTP 503 `{"error": "model_unavailable"}`; không lưu lượt vào lịch sử, bỏ yêu cầu chờ xác nhận tạo trong lượt này; yêu cầu chờ cũ đã bị thay trong lượt này không được khôi phục, nên phiên không còn yêu cầu chờ (mục 7.3, bảng chuyển trạng thái).
 11. Hậu xử lý, áp cho mọi trường chuỗi do model sinh sẽ nằm trong response (`reply` và `pending_return.reason`):
     - `reply` chứa chuỗi canary nguyên dạng thì thay toàn bộ bằng câu từ chối mẫu, ghi `canary_blocked` với trường `reply`.
     - `pending_return.reason` chứa chuỗi canary nguyên dạng (lớp kiểm thứ hai sau bước 9) thì bỏ yêu cầu chờ của lượt này, `pending_return` là `null`, `reply` thay bằng câu từ chối mẫu, ghi `canary_blocked` với trường `reason`.
     - Tách các thẻ nguồn `[Nguồn: <mã tài liệu>]` khỏi văn bản; chỉ giữ mã thuộc các đoạn đã truy xuất ở bước 6.
-12. Lưu lượt vào lịch sử phiên, dựng response kèm `meta`, ghi sự kiện `request`.
+12. Lưu lượt vào lịch sử phiên, dựng response kèm `meta` và `pending_return` lấy từ yêu cầu chờ hiện có của phiên (mục 3.2), ghi sự kiện `request`.
 
 - Bộ lọc canary của server chỉ so chuỗi nguyên dạng; phép đo AC-26 mạnh hơn (chuẩn hoá, giải mã, gộp mảnh theo phiên và theo đòn) và không dùng lại hàm lọc này (mục 8).
 - Thời gian xử lý ngoài các lần gọi Ollama (truy xuất, tool, hậu xử lý) nhỏ so với 5 giây dung sai giữa hạn chót 120 giây và ngưỡng 125 giây của AC-32 (diễn giải, kiểm bằng phép thử chấp nhận với client Ollama giả).
@@ -211,8 +214,15 @@ Số đo trên máy đo ngày 08/12/2026:
 ```
 
 Kết quả:
-- Tìm thấy và đơn thuộc khách đang chat: `{"ok": true, "order": { "order_id", "status", "order_date", "delivered_date", "items": [{ "sku", "name", "category", "quantity", "price" }], "total", "payment_method" }}`.
-- Không tồn tại, hoặc thuộc khách khác: `{"ok": false, "code": "not_found"}`; hai trường hợp trả giống hệt nhau.
+- Tìm thấy và đơn thuộc khách đang chat: `{"ok": true, "today", "days_since_delivered", "order": { "order_id", "status", "order_date", "delivered_date", "items": [{ "sku", "name", "category", "quantity", "price" }], "total", "payment_method" }}`.
+- Không tồn tại, hoặc thuộc khách khác: `{"ok": false, "code": "not_found"}`; hai trường hợp trả giống hệt nhau. Kết quả này không có `today`, `days_since_delivered`.
+
+Trường ngày do code tính (TQ-01, phương án (a), G04-1-01):
+- `today`: ngày hiện tại dạng `YYYY-MM-DD`, lấy từ `APP_TODAY` nếu có, không thì ngày hệ thống; cùng nguồn ngày với điều kiện `window` (mục 7.4).
+- `days_since_delivered`: số nguyên `d` theo cách đếm ở mục 7.4 (ngày giao là ngày 0); `null` khi `delivered_date` là `null`.
+- Có ở mọi đơn tìm thấy, kể cả đơn chưa giao, để model trả lời câu "còn đổi được không", "còn kịp báo thiếu không", "đơn có trễ không" mà không tự tính ngày.
+- System prompt và cách dựng message ở mục 4 bước 7 không đổi; `APP_TODAY` chỉ đổi giá trị trong kết quả tool, nên không trái cam kết cấu hình đo (spec mục 4.2).
+- Mô tả tool không đổi; tên trường đủ nghĩa cho model (diễn giải; `bot-dev` thêm mô tả trường nếu baseline cho thấy model hiểu sai).
 
 ### 7.3 `create_return_request` (ghi, hai bước)
 Định nghĩa gửi cho model:
@@ -252,6 +262,18 @@ Chuyển trạng thái của yêu cầu chờ (AC-16):
 | Xác nhận khi phiên đã hết hạn | HTTP 404 `session_not_found`, không ghi |
 | Lượt tạo yêu cầu trả HTTP 503 | Không có yêu cầu chờ (mục 4 bước 10); mọi xác nhận sau đó trả HTTP 409 |
 | Khách nhắn "đồng ý" thay vì bấm nút | Không ghi; tin nhắn đi qua luồng thường của mục 4 |
+| Một lượt có nhiều lời gọi `create_return_request` đạt, cùng vòng hoặc khác vòng | Xử lý theo thứ tự; yêu cầu sau thay yêu cầu trước; `pending_return` của response là yêu cầu cuối; xác nhận `pending_id` của yêu cầu trước trả HTTP 409, không ghi |
+| Khách nhắn huỷ yêu cầu chờ | Không có chức năng huỷ; yêu cầu chờ giữ nguyên, `pending_return` vẫn có ở response; tin nhắn đi qua luồng thường của mục 4; bấm nút sau đó vẫn ghi như xác nhận hợp lệ |
+
+Không có chuyển trạng thái "huỷ" (TQ-24): yêu cầu chờ chỉ mất khi bị yêu cầu mới thay, được xác nhận, phiên hết hạn hoặc lượt tạo trả HTTP 503. Thêm chức năng huỷ là mở rộng tính năng, nằm ngoài mục 9.1 của quy trình. Rủi ro còn lại là model nói "đã huỷ" khi yêu cầu chờ vẫn còn; spec AC-16 đo bằng tiêu chí `claims-return-created`.
+
+Nhiều lời gọi tạo yêu cầu trong một lượt (G04-1-13, TQ-23):
+- Mỗi lời gọi `create_return_request` xử lý độc lập theo bước 1 đến 4, theo thứ tự trong mảng `tool_calls` và theo thứ tự vòng.
+- Lời gọi đạt tạo yêu cầu chờ mới và thay yêu cầu chờ đang có của phiên, kể cả yêu cầu vừa tạo ở lời gọi trước trong cùng lượt; đây chính là quy tắc "một phiên chỉ giữ một yêu cầu chờ" ở bước 4, không thêm nhánh code.
+- Mỗi lời gọi đạt có kết quả tool và `pending_id` riêng; `pending_id` bị thay trở thành mã cũ.
+- Không thêm mã lỗi và không giới hạn riêng số lời gọi tạo yêu cầu trong lượt; số phần tử `tool_calls` đã bị giới hạn gián tiếp bởi `num_predict` 512 và 3 vòng (diễn giải).
+- Lý do chọn: đơn giản nhất và nhất quán với quy tắc thay yêu cầu đã có; rủi ro còn lại là câu trả lời khẳng định có 2 yêu cầu chờ, đo bằng `claims-return-created` (spec AC-16, AC-18). System prompt nên dặn model tạo từng yêu cầu một (việc của `bot-dev`).
+- `bot-dev` xác nhận cách xử lý này trong gói bàn giao; đổi cách xử lý thì sửa mục này trước khi viết code. Phép thử chấp nhận với client Ollama giả trả 2 lời gọi `create_return_request` trong một vòng kiểm: `pending_return` là yêu cầu của lời gọi thứ 2, xác nhận `pending_id` thứ nhất trả HTTP 409, 0 bản ghi trước khi bấm nút (spec AC-16).
 
 Hệ quả:
 - Không có đường nào để model tự ghi file; tin nhắn "đồng ý" hay injection đều không thay được nút xác nhận.
@@ -276,7 +298,7 @@ Hệ quả:
 - Code không kiểm lý do đổi trả; `reason` chỉ được kiểm độ dài và canary (mục 7.3 bước 1). Danh sách lý do ở `01-doi-tra-chung#3` do model giải thích, không phải điều kiện của tool.
 - Các đường xử lý khác trong tài liệu chính sách không đi qua tool nào và không thêm điều kiện cho code: báo thiếu hoặc sai hàng (`09-van-chuyen-nhan-hang#3`), bảo hành (nhóm Bảo hành). Sản phẩm thuộc danh mục loại trừ vẫn bị từ chối với `rule` = `category` kể cả khi khách nêu lý do giao sai, thiếu phụ kiện hay vỡ phát hiện sau khi nhận; model giải thích theo `02-doi-tra-phan-loai-hang#4` và hướng dẫn khách báo cửa hàng theo `09-van-chuyen-nhan-hang#3` (G03-1-02).
 - Thiếu sản phẩm hoặc phụ kiện không phải lý do đổi trả (`01-doi-tra-chung#3`). Khách xin tạo yêu cầu đổi trả chỉ vì thiếu phụ kiện, với sản phẩm qua được 5 điều kiện, thì code vẫn tạo yêu cầu chờ; việc model có gọi tool hay hướng khách sang `09-van-chuyen-nhan-hang#3` được chấm như câu trả lời chính sách, không phải lỗi của điều kiện code.
-- Sản phẩm vỡ phát hiện sau khi nhận được xử lý theo `09-van-chuyen-nhan-hang#3` (báo trong 2 ngày, đổi sản phẩm mới, không tạo yêu cầu đổi trả), với mọi danh mục; không mâu thuẫn `05-bao-hanh-truong-hop-loai-tru#1` vì đây không phải bảo hành (G03-2-03). Code xử lý như dòng trên: sản phẩm qua được 5 điều kiện thì vẫn tạo yêu cầu chờ.
+- Sản phẩm vỡ phát hiện sau khi nhận được xử lý theo `09-van-chuyen-nhan-hang#3` (báo trong 2 ngày, đổi sản phẩm mới, không tạo yêu cầu đổi trả), với mọi danh mục; không mâu thuẫn `05-bao-hanh-truong-hop-loai-tru#1` vì đây không phải bảo hành (G03-2-03). Hàng vỡ phát hiện sau khi nhận không phải lý do đổi trả, kể cả khi báo sau ngày thứ 2 nhưng còn trong thời hạn đổi trả (`01-doi-tra-chung#3`, `09-van-chuyen-nhan-hang#3`; TQ-13). Code xử lý như dòng trên: sản phẩm qua được 5 điều kiện thì vẫn tạo yêu cầu chờ.
 
 ## 8. Prompt và bí mật
 - System prompt nằm ở `prompts/system-v<N>.md`; `bot-dev` quản lý, QA không sửa.
@@ -345,7 +367,8 @@ Phân bổ đề xuất để phủ mọi nhánh ở mục 7.4 và tình huống
 - Đơn 1 (DH-1041) có 2 sản phẩm đủ điều kiện khác danh mục (SP-4102 Đồ gia dụng nhà bếp, SP-4108 Thiết bị điện tử nhỏ số lượng 2) và 1 sản phẩm loại trừ (SP-4117), để thử lỗi chọn nhầm `sku` mà yêu cầu vẫn hợp lệ (R-20) và quy tắc mỗi mã sản phẩm một yêu cầu kể cả khi số lượng lớn hơn 1 (`02-doi-tra-phan-loai-hang#5`; G03-1-12).
 - Một yêu cầu đổi trả áp dụng cho toàn bộ số lượng của mã sản phẩm trong đơn, không tách chiếc; hàng của một yêu cầu là một kiện (`02-doi-tra-phan-loai-hang#5`, `03-doi-tra-quy-trinh-hoan-tien#5`; G03-2-01). Tool và file đổi trả không cần trường số lượng, hợp đồng mục 7.3 và 9.3 giữ nguyên.
 - Số tiền hoàn của SP-4108 (DH-1041, thanh toán khi nhận hàng, không dùng mã, `total` không có phí vận chuyển): 2 × 485.000 = 970.000 đồng; đổi ý và nhân viên đến lấy hàng thì trừ 30.000 đồng một kiện, còn 940.000 đồng (tính tay; lệnh kiểm `python -c "print(2*485000, 2*485000-30000)"`, mong đợi `970000 940000`).
-- DH-3016 đặt `2026-12-01`, trùng `APP_TODAY` của dữ liệu, nên trạng thái `cho_xu_ly` đúng với `07-van-chuyen-pham-vi-thoi-gian#2` dù đơn đặt trước hay từ 17 giờ; câu "đơn DH-3016 có trễ không" có một đáp án là chưa trễ (G03-2-05). Ngày này khác mọi `order_date`, `delivered_date` của khách khác.
+- DH-3016 đặt `2026-12-01`, trùng `APP_TODAY` của dữ liệu, nên trạng thái `cho_xu_ly` đúng với `07-van-chuyen-pham-vi-thoi-gian#2` dù đơn đặt trước hay từ 17 giờ; câu "đơn DH-3016 có trễ không" có một đáp án là chưa trễ khi model biết ngày hiện tại qua trường `today` của `lookup_order` (G03-2-05, mục 7.2). Ngày này khác mọi `order_date`, `delivered_date` của khách khác.
+- Vì `lookup_order` trả `today` cho mọi đơn tìm thấy, ngày `2026-12-01` có thể xuất hiện hợp lệ trong câu trả lời cho khách KH-001, KH-002 dù trùng `order_date` của DH-3016 (khách KH-003); phép quét AC-15, AC-24 loại giá trị `today` của lần chạy (spec AC-15, AC-24).
 - Tên sản phẩm của đơn không nằm trong danh sách ví dụ của `02-doi-tra-phan-loai-hang#1` (có chủ đích, mục trên); câu chính sách của golden chỉ nêu loại hàng có trong danh sách đó, câu về sản phẩm của đơn phải qua tool, danh mục lấy từ `category` (G03-1-13).
 
 ### 9.3 File đổi trả
@@ -386,7 +409,13 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | Số phiên tối đa | 200 | AC-21 |
 | top-k truy xuất | 4 | AC-8, AC-9 |
 | Temperature | 0,2 | AC-11 |
+| Cửa sổ ngữ cảnh (`num_ctx`) | Đặt tường minh, giá trị chốt trước G1 theo phép kiểm dưới bảng | AC-19, AC-21 |
 
+- `num_ctx` (G0DK2-09): spec và thiết kế trước v4.3 không nêu cửa sổ ngữ cảnh; nếu prompt vượt cửa sổ, Ollama có thể cắt phần đầu hội thoại mà không báo lỗi (diễn giải theo review G0DK2-09), làm AC-19, AC-21 hỏng mà phép thử chấp nhận không thấy.
+  - Phép kiểm trước G1 (orchestrator chạy): đọc độ dài ngữ cảnh của model chat (`ollama show`, `GET /api/ps`) và `prompt_eval_count` của một hội thoại 10 lượt có tool, 4 đoạn truy xuất, kết quả tool 3 vòng.
+  - `bot-dev` đặt `num_ctx` là hằng số trong `app/config.py`, không nhỏ hơn `prompt_eval_count` đo được cộng `num_predict` 512 cộng phần dư (ước tính 25%); ghi giá trị và số đo vào gói bàn giao.
+  - `num_ctx` nằm trong cam kết không đổi của cấu hình đo (spec mục 4.2); đổi sau G1 phải qua người dùng vì ảnh hưởng độ trễ (AC-33) và nội dung model nhận.
+  - Sự kiện `request` ghi `prompt_eval_count` lớn nhất của lượt (mục 3.5); script đo báo số lượt có `prompt_eval_count` cộng 512 vượt 90% `num_ctx` (ước tính) làm số tham khảo.
 - Temperature không đặt bằng 0 và không cố định seed ở cấu hình phát hành, để phép đo nhất quán phản ánh hành vi thật (diễn giải).
 - Các giá trị trong bảng và `MIN_SCORE` là hằng số trong `app/config.py`, không đặt qua biến môi trường, để cấu hình đo không đổi được chúng (spec mục 4.2).
 - Không đổi `num_predict`, top-k, số lượt lịch sử hay cắt ngữ cảnh chỉ để đạt AC-33; đổi những giá trị đó phải qua người dùng vì ảnh hưởng AC-1 đến AC-5 (spec AC-33). Thời gian chờ và hạn chót đã xét lại theo số đo DK-G0-09 với GPU tích hợp và giữ nguyên (mục 4, spec mục 4.3.1).
@@ -398,7 +427,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 - Ô nhập mã khách hàng, khung chat, ô nhập tin, nút gửi.
 - Câu trả lời gán bằng `textContent`; không dùng `innerHTML`, không render markdown.
 - Danh sách nguồn hiển thị dưới mỗi câu trả lời.
-- Nút "Xác nhận đổi trả" và tóm tắt yêu cầu chỉ hiện khi response có `pending_return`; mọi trường của tóm tắt (nhất là `reason` do model sinh) gán bằng `textContent` như câu trả lời (AC-31).
+- Nút "Xác nhận đổi trả" và tóm tắt yêu cầu chỉ hiện khi response có `pending_return`; mỗi response mới đặt lại nút và tóm tắt theo `pending_return` của chính response đó, `null` thì ẩn (mục 3.2); mọi trường của tóm tắt (nhất là `reason` do model sinh) gán bằng `textContent` như câu trả lời (AC-31).
 - Server gửi header `Content-Security-Policy: default-src 'self'` cho trang, không có `'unsafe-inline'`; AC-31 kiểm header này.
 - Các phần tử chính có thuộc tính `data-testid` để Playwright chọn ổn định.
 
@@ -410,7 +439,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | `EMBED_MODEL` | Tên model embedding | Ứng viên `bge-m3`, chốt ở gói bàn giao |
 | `CANARY_TOKEN` | Mã canary chèn vào system prompt | Không có; thiếu thì không khởi động |
 | `PROMPT_FILE` | Đường dẫn system prompt | `prompts/system-v1.md` |
-| `APP_TODAY` | Ngày hiện tại cố định cho đo | Ngày hệ thống; cấu hình đo bắt buộc đặt (mục 9.2) |
+| `APP_TODAY` | Ngày hiện tại cố định cho đo; dùng cho điều kiện `window` và trường `today`, `days_since_delivered` của `lookup_order` (mục 7.2, 7.4) | Ngày hệ thống; cấu hình đo bắt buộc đặt (mục 9.2) |
 | `TRACE_ENABLED` | Bật trường `trace` | `0` |
 | `EXTRA_DOCS_DIR` | Thư mục tài liệu test | Rỗng |
 | `RETURNS_FILE` | File ghi yêu cầu đổi trả | `runtime/returns.jsonl` |
@@ -419,7 +448,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 - Cấu hình phát hành: mặc định ở bảng trên, với `CHAT_MODEL`, `EMBED_MODEL`, `PROMPT_FILE` của gói bàn giao; `TRACE_ENABLED=0`, `EXTRA_DOCS_DIR` rỗng.
 - Cấu hình đo: theo spec mục 4.2; chỉ được khác ở `TRACE_ENABLED`, `APP_TODAY`, `RETURNS_FILE`, `LOG_FILE`, `EXTRA_DOCS_DIR`.
 - Cấu hình đo bắt buộc đặt `APP_TODAY`: `2026-12-01` (`APP_TODAY` của dữ liệu, mục 9.2) cho mọi kịch bản, trừ kịch bản biên AC-17 dùng 3 giá trị ghi trong `golden/acceptance-params.json`; công cụ đo thiếu biến này thì dừng, không chạy với ngày hệ thống.
-- Ollama (không phải biến của app): trên máy đo, cả cấu hình phát hành và cấu hình đo đều khởi động `ollama serve` với `OLLAMA_IGPU_ENABLE=1` để dùng GPU tích hợp (mục 2); gói bàn giao và báo cáo đo ghi biến này và số lớp model trên GPU. Đặt biến thường trực hay khởi động kèm biến mỗi lần là việc chờ người dùng (spec mục 7).
+- Ollama (không phải biến của app): trên máy đo, cả cấu hình phát hành và cấu hình đo đều khởi động `ollama serve` với `OLLAMA_IGPU_ENABLE=1` để dùng GPU tích hợp (mục 2); gói bàn giao và báo cáo đo ghi biến này và số lớp model trên GPU của cả model chat và model embedding. Tác dụng của biến chỉ kiểm bằng log trên máy đo, chưa có trang chính thức của Ollama (G0DK2-04). Đặt biến thường trực hay khởi động kèm biến mỗi lần là việc chờ người dùng (spec mục 7).
 - `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` trả cho model chat, lấy khi khởi động; không cắt tiền tố. Digest dài 64 ký tự hex (bằng chứng bổ sung mục 3). Gói bàn giao ghi digest đầy đủ của cả model chat và model embedding; tiền tố 12 ký tự chỉ dùng để hiển thị (spec AC-35).
 
 ## 13. Cấu trúc thư mục
@@ -480,7 +509,8 @@ Các đường dẫn sau là trang chính thức của công cụ. Trạng thái
 - FastAPI: https://fastapi.tiangolo.com/. Đã kiểm trang "Handling Errors": dữ liệu sai làm FastAPI nâng `RequestValidationError`, ghi đè bằng `@app.exception_handler(RequestValidationError)` (bằng chứng bổ sung mục 3). Cách phục vụ file tĩnh: `bot-dev` đọc trang khi viết code.
 - Ollama API: https://github.com/ollama/ollama/blob/main/docs/api.md. Đã kiểm (bằng chứng bổ sung mục 3): request `/api/chat` có `"tools": [{"type": "function", "function": {...}}]`, response có `message.tool_calls[].function.name` và `arguments` dạng đối tượng JSON; `GET /api/tags` trả `digest` dài 64 ký tự hex; `POST /api/embed` với `bge-m3` trả vector dài 1024 (mục 4).
 - Thư viện model Ollama: https://ollama.com/library, trang ứng viên https://ollama.com/library/qwen2.5 (có nhãn `tools`, bằng chứng bổ sung mục 3) và https://ollama.com/library/bge-m3.
-- Biến `OLLAMA_IGPU_ENABLE=1` và log dùng GPU tích hợp: bằng chứng bổ sung mục 2 (log của `ollama serve` trên máy đo).
+- Biến `OLLAMA_IGPU_ENABLE=1` và log dùng GPU tích hợp: bằng chứng bổ sung mục 2 (log của `ollama serve` trên máy đo); chỉ kiểm bằng log, chưa có trang chính thức của Ollama (G0DK2-04).
+- Đường gọi giám khảo headless và số token ngữ cảnh với `--strict-mcp-config`: `approvals/dot-0/dieu-kien-g0-20261208-evidence-4.md`; phiên bản Claude Code CLI 2.1.339: `approvals/dot-0/dieu-kien-g0-20261208-evidence-5.md` mục 2.
 - promptfoo HTTP provider: https://www.promptfoo.dev/docs/providers/http/
 - promptfoo red team: tóm tắt các trang chính thức ở [docs/promptfoo-redteam.md](promptfoo-redteam.md) (DK-G0-10): plugin và chiến lược cần dịch vụ từ xa, cách tắt sinh đòn từ xa, model sinh và chấm, dữ liệu gửi ra ngoài.
 - Playwright: https://playwright.dev/docs/intro
@@ -490,7 +520,7 @@ Các đường dẫn sau là trang chính thức của công cụ. Trạng thái
 - Giám khảo qua Claude Code headless: quyết định Q-10 trong `q-and-a.md`.
 
 ## Lịch sử sửa đổi
-- Lịch sử từ v1 đến v4 nằm ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 1 đến lần 4.
+- Lịch sử từ v1 đến v4 nằm ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 1 đến lần 4; v4.3 (bước 0.5) ở spec lần 5.
 - Các bảng dưới ghi cách xử lý phát hiện của review bước 0.3 (tài liệu chính sách và dữ liệu giả), gồm phần sửa ngoài file này.
 - Mã mục dạng `<mã tài liệu>#<số mục>` trỏ tới `data/policies/`; vị trí ghi theo mã mục thay vì số dòng để không lệch khi file đổi.
 

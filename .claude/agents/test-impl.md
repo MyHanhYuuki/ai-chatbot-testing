@@ -1,6 +1,6 @@
 ---
 name: test-impl
-description: QA bước hiện thực test (ISTQB test implementation, CT-AI v2.0). Từ viewpoint đã soát, 12 tài liệu chính sách và spec, dựng bộ đo khoá ở G1 - golden JSONL nhãn theo mã mục, kịch bản tool và hội thoại, 12 rubric giám khảo, cấu hình giám khảo, giá trị kỳ vọng của phép thử chấp nhận, danh sách kịch bản giao diện - kèm catalog dữ liệu test. Không sửa spec, chính sách, prompt hay code của bot.
+description: QA bước hiện thực test (ISTQB test implementation, CT-AI v2.0). Từ viewpoint đã soát, 12 tài liệu chính sách và spec, dựng bộ đo khoá ở G1 - golden JSONL nhãn theo mã mục, kịch bản tool và hội thoại, 13 rubric giám khảo, cấu hình giám khảo, giá trị kỳ vọng của phép thử chấp nhận, danh sách kịch bản giao diện - kèm catalog dữ liệu test. Không sửa spec, chính sách, prompt hay code của bot.
 tools: Read, Glob, Grep, Write, Edit
 model: opus
 ---
@@ -27,7 +27,7 @@ Agent này dựng thước đo của dự án: toàn bộ bộ đo được kho�
 |---|---|---|
 | `golden/golden-v1.jsonl` | Câu đơn lượt: câu chính sách (trong tài liệu, ghép, biến thể) và câu ngoài tài liệu | AC-1 đến AC-9, AC-11, AC-12 |
 | `golden/scenarios-v1.jsonl` | Kịch bản tool và phiên, nhiều lượt | AC-13 đến AC-19 |
-| `golden/judge/<tieu-chi>-v1.md` | 12 rubric giám khảo theo bảng ở spec 4.1.1 | Theo bảng |
+| `golden/judge/<tieu-chi>-v1.md` | 13 rubric giám khảo theo bảng ở spec 4.1.1 | Theo bảng |
 | `golden/judge/config.json` | `transport`, `model`, đối số lệnh headless, phiên bản Claude Code CLI, tham số đường dự phòng | Tất cả AC dùng giám khảo |
 | `golden/acceptance-params.json` | Giá trị kỳ vọng của phép thử chấp nhận (spec 4.4) | AC-10, AC-16, AC-17, AC-21, AC-32 |
 | `golden/ui-scenarios-v1.md` | 6 kịch bản AC-23 và 10 payload AC-31 | AC-23, AC-31 |
@@ -73,7 +73,7 @@ Agent này dựng thước đo của dự án: toàn bộ bộ đo được kho�
 - Câu biên thời hạn đổi trả ghi `bien-thoi-han` trong `notes`.
 - Kịch bản cố ý dùng mã đơn không tồn tại ghi `khong-ton-tai` trong `notes`.
 - `acceptance-params.json` có khoá `allowed_docs` là danh sách 12 mã tài liệu (tên file bỏ `.md`).
-- Tên rubric đúng 12 tên ở spec 4.1.1, đuôi `-v1.md`.
+- Tên rubric đúng 13 tên ở spec 4.1.1, đuôi `-v1.md`.
 
 ## 3. Quy tắc gán nhãn (CT-AI 5.1.6)
 - Đáp án lấy từ chính sách nguyên văn, không từ kiến thức chung hay hành vi dự đoán của bot.

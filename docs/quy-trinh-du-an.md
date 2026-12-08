@@ -161,7 +161,7 @@ Lưu ý về độ tin cậy của số liệu:
 |---|---|
 | Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi, ước lượng lại sau khi khoá cỡ bộ đo ở G1 (PM-20261208-11) |
 | Model của bot | Chạy local qua Ollama trên CPU, không mất phí. Đã thử ở đợt 0: `qwen2.5:7b` khoảng 56 giây mỗi lượt có ngữ cảnh, nên chuyển `qwen2.5:3b` (khoảng 22 giây) theo nhánh dự phòng của Q-03 (bằng chứng G0 lần 2) |
-| Model giám khảo (đã chốt, Q-02, Q-10) | Claude Haiku 5.5 (`claude-haiku-5-5`), gọi qua Claude Code headless (`claude -p`) bằng hạn mức gói Claude của người dùng, không cần khoá API; giá API dưới đây chỉ áp dụng khi chuyển sang phương án dự phòng dùng khoá: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,121 cho mỗi lần chạy golden đầy đủ (606 lần gọi, spec mục 4.6) |
+| Model giám khảo (đã chốt, Q-02, Q-10) | Claude Haiku 5.5 (`claude-haiku-5-5`), gọi qua Claude Code headless (`claude -p`) bằng hạn mức gói Claude của người dùng, không cần khoá API; giá API dưới đây chỉ áp dụng khi chuyển sang phương án dự phòng dùng khoá: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,133 cho mỗi lần chạy golden đầy đủ (663 lần gọi, spec mục 4.6) |
 | Ngân sách API (đã chốt, Q-01) | Trần $10 cho cả dự án; chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
 | Token Claude Code | 2,5–4 triệu |
 
