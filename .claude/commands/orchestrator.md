@@ -27,7 +27,7 @@ Lệnh điều phối dự án: chạy từng bước của các đợt theo th�
 | 0.3 | Chính sách và dữ liệu | `product-owner` | `data/policies/*.md` (12 file), `data/customers.json`, `data/orders.json` | `check_policies.py` (viết trước bước này), `check_docs.py` | `qa-reviewer` lượt ngắn |
 | 0.4 | Thiết kế test | `test-design` | `qa/spec-review.md`, `qa/viewpoint.csv`, `qa/q-and-a.md`, `qa/known-issues.md` | `check_trace.py` (mở rộng viewpoint), `check_docs.py` | `qa-reviewer` lượt ngắn |
 | 0.5 | Trả lời câu hỏi về yêu cầu | `product-owner` | cột Trả lời của `qa/q-and-a.md` | không | Câu đổi phạm vi hoặc oracle chuyển người dùng |
-| 0.6 | Bộ đo | `test-impl` | `golden/` (golden, kịch bản, rubric giám khảo, giá trị kỳ vọng), `qa/test-data.md` | `check_golden.py` (viết trước bước này), `check_docs.py` | `qa-reviewer`, rồi gate G1 |
+| 0.6 | Bộ đo | `test-impl` | `golden/` (golden, kịch bản, rubric giám khảo, giá trị kỳ vọng), `qa/test-data.md` | `check_golden.py` (viết trước bước này), `check_docs.py`; có khoá thì cho giám khảo chấm thử các ví dụ trong rubric (khoảng 48 lần gọi, khoảng $0,01, PM-20261208-25) | `qa-reviewer`, rồi gate G1 |
 | 0.7 | Code bot | `bot-dev` | `app/`, `prompts/`, unit test, tag `bot-v0.x` | `pytest`, `ruff`, `/security-review` | `qa-reviewer` (gói bàn giao) |
 | 0.8 | Cấu hình đo, phép thử chấp nhận | `script-gen` | `evals/`, `tests/acceptance/` | chạy thử 1 câu, ghi ra thư mục nháp | `qa-reviewer` |
 | 0.9 | Baseline | `executor` | `results/baseline-<run_id>/`, bảng chỉ số | `scripts/wilson.py`, đối chiếu số lần chạy | `qa-reviewer` |
