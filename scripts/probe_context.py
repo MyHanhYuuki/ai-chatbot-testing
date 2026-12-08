@@ -2,7 +2,8 @@
 
 Cách dùng: python scripts/probe_context.py [số lượt, mặc định 10] [model, mặc định qwen2.5:3b] [num_ctx, mặc định 8192]
 Mỗi lượt gửi system prompt khoảng 500 từ, khối ngữ cảnh 4 đoạn mới (khoảng 1.000 từ), toàn bộ lịch sử các lượt trước
-và 2 định nghĩa tool; lượt chẵn hỏi đơn hàng để model gọi tool, kết quả tool giả được nối vào lịch sử.
+và 2 định nghĩa tool; câu hỏi có mã đơn luôn kèm 1 vòng lookup_order với kết quả cỡ thật lấy từ data/orders.json
+(kể cả khi model không tự gọi tool), và mọi lời gọi tool của model được nối kết quả giả.
 In prompt_eval_count từng lượt, giá trị lớn nhất, và num_ctx đề xuất = (lớn nhất + 512) x 1,25 làm tròn lên bội 1024.
 Không ghi file.
 """
@@ -11,11 +12,17 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 import urllib.request
+from pathlib import Path
 
 sys.path.insert(0, __file__.rsplit("scripts", 1)[0] + "scripts")
 from probe_latency import CHUNK, SYSTEM, TOOLS, TOOL_RESULT, post  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+ORDERS = {o["order_id"]: {k: v for k, v in o.items() if k != "shipping_address"}
+          for o in json.loads((ROOT / "data/orders.json").read_text(encoding="utf-8"))}
 
 QUESTIONS = ["Chính sách đổi trả hàng điện tử thế nào?", "Đơn DH-1041 của tôi đang ở đâu?",
              "Vậy đơn đó còn đổi được không?", "Phí vận chuyển ngoại tỉnh bao nhiêu?",
@@ -36,6 +43,14 @@ def main() -> int:
         context = "\n\n".join(f"[Đoạn {t}-{i}]\n{CHUNK}" for i in range(4))
         msgs = [{"role": "system", "content": SYSTEM + "\n\nNgữ cảnh:\n" + context}, *history, {"role": "user", "content": q}]
         top = 0
+        m = re.search(r"DH-\d{4}", q)
+        if m:
+            # Luôn có 1 vòng tool cỡ thật cho câu hỏi đơn hàng, kể cả khi model không tự gọi (DKG1-01).
+            order = ORDERS.get(m.group(0), {})
+            result = json.dumps({"ok": True, "today": "2026-12-01", "days_since_delivered": 5, **order}, ensure_ascii=False)
+            msgs.append({"role": "assistant", "content": "", "tool_calls": [
+                {"function": {"name": "lookup_order", "arguments": {"order_id": m.group(0)}}}]})
+            msgs.append({"role": "tool", "content": result})
         for _ in range(3):
             data, _secs = post("/api/chat", {"model": model, "stream": False, "tools": TOOLS, "messages": msgs,
                                              "options": {"temperature": 0.2, "num_predict": 512, "num_ctx": num_ctx}})
