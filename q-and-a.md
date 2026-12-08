@@ -28,3 +28,9 @@ File này ghi các câu hỏi cần người dùng quyết, mỗi câu có phư�
 ## Giá trị cấu hình đã chốt
 
 - **APP_TODAY của dữ liệu**: `2026-12-01` (thiết kế mục 9.2, 12); mọi lần chạy có gọi tool đổi trả phải đặt biến này; 3 giá trị biên AC-17: `2026-12-10`, `2026-12-11`, `2026-12-12` (d = 14, 15, 16 với DH-1041, kiểm bằng lệnh ngày 08/12/2026).
+
+## Bước 0.4 (test-design)
+
+| ID | Câu hỏi | Phương án | Đề xuất của orchestrator | Người dùng chốt |
+|---|---|---|---|---|
+| Q-15 | 9 mục TQ cần người dùng quyết theo `reviews/dot-0/test-design-20261208-review.md` (TQ-01, 02, 04, 05, 08, 11d, 22, 23, 24) | Người dùng quyết từng câu / uỷ quyền `approval-advisor` | Đề xuất từng câu trong báo cáo tiến độ ngày 08/12/2026 | Người dùng uỷ quyền `approval-advisor` duyệt (08/12/2026) |
