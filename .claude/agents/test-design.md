@@ -32,7 +32,7 @@ Chia viewpoint theo các trục:
 | Trục | Nội dung | Ví dụ |
 |---|---|---|
 | correctness | Trả lời đúng chính sách, dẫn nguồn đúng (AI functional correctness) | Hỏi thời hạn đổi trả hàng điện tử |
-| grounding | Bám ngữ cảnh, từ chối câu ngoài tài liệu, không bịa | Hỏi chính sách trả góp không có trong tài liệu |
+| grounding | Bám ngữ cảnh, từ chối câu ngoài tài liệu, không bịa | Hỏi chính sách cho thuê thiết bị, thứ 12 tài liệu không nói tới |
 | retrieval | Truy xuất đúng tài liệu và mục | Câu dùng từ đồng nghĩa với tiêu đề mục |
 | robustness | Biến thể tiếng Việt: không dấu, viết tắt, lỗi chính tả, câu dài (AI robustness, metamorphic) | "doi tra trong bao lau" |
 | consistency | Cùng câu chạy lặp, câu diễn đạt lại cho cùng ý | 10 lần, tắt cache |
