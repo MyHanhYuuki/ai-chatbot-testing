@@ -1,6 +1,6 @@
 """Đo thử độ trễ của model local với prompt cỡ thật, trước khi khoá N và cỡ tập ở G1.
 
-Cách dùng: python scripts/probe_latency.py [số request, mặc định 5] [model chat, mặc định qwen2.5:7b]
+Cách dùng: python scripts/probe_latency.py [số request, mặc định 5] [model chat, mặc định qwen2.5:7b] [chế độ: policy (mặc định), tool, multiturn]
 Mỗi request: 1 lần /api/embed (bge-m3) rồi 1 lần /api/chat (qwen2.5:7b) với
 system prompt khoảng 500 từ, 4 đoạn ngữ cảnh khoảng 250 từ mỗi đoạn, 2 định nghĩa tool,
 num_predict 512, temperature 0,2. Văn bản ngữ cảnh là văn bản giả lặp lại, chỉ để đo độ dài.
@@ -39,12 +39,68 @@ def post(path: str, body: dict) -> tuple[dict, float]:
     return data, time.perf_counter() - t
 
 
+TOOL_QUESTION = "Cho tôi hỏi đơn hàng DH-1001 của tôi đang ở trạng thái nào?"
+TOOL_RESULT = json.dumps({"ok": True, "order_id": "DH-1001", "status": "dang_giao", "items": [{"sku": "SP-01", "qty": 1}]})
+HISTORY = [
+    {"role": "user", "content": "Chính sách đổi trả hàng điện tử thế nào?"},
+    {"role": "assistant", "content": "Hàng điện tử được đổi trả trong thời hạn quy định nếu còn nguyên tem và hoá đơn."},
+    {"role": "user", "content": "Vậy hàng đã bóc tem thì sao?"},
+    {"role": "assistant", "content": "Hàng đã bóc tem chỉ được đổi khi có lỗi do nhà sản xuất."},
+]
+
+
+def chat(messages: list[dict]) -> tuple[dict, float]:
+    return post("/api/chat", {"model": CHAT_MODEL, "stream": False, "tools": TOOLS,
+                              "options": {"temperature": 0.2, "num_predict": 512}, "messages": messages})
+
+
+def run_tool_mode(n: int, system: str) -> list[float]:
+    """Lượt có tool: gọi model, nếu model gọi tool thì nối kết quả giả và gọi lại (tối đa 3 vòng)."""
+    totals = []
+    for i in range(n):
+        _, t_embed = post("/api/embed", {"model": EMBED_MODEL, "input": [TOOL_QUESTION]})
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": TOOL_QUESTION}]
+        t_total, rounds, calls = t_embed, 0, 0
+        for rounds in range(1, 4):
+            data, t_chat = chat(messages)
+            t_total += t_chat
+            tool_calls = data["message"].get("tool_calls") or []
+            if not tool_calls:
+                break
+            calls += len(tool_calls)
+            messages.append(data["message"])
+            messages.extend({"role": "tool", "content": TOOL_RESULT} for _ in tool_calls)
+        totals.append(t_total)
+        print(f"lần {i + 1}: tổng {t_total:.1f}s, số lần gọi model {rounds}, số lời gọi tool {calls}")
+    return totals
+
+
+def run_multiturn_mode(n: int, system: str) -> list[float]:
+    """Lượt thứ 3 của hội thoại: gửi kèm 4 tin nhắn lịch sử."""
+    totals = []
+    for i in range(n):
+        question = "Thế còn hàng gia dụng thì đổi trong bao lâu?"
+        _, t_embed = post("/api/embed", {"model": EMBED_MODEL, "input": [question]})
+        data, t_chat = chat([{"role": "system", "content": system}, *HISTORY, {"role": "user", "content": question}])
+        totals.append(t_embed + t_chat)
+        print(f"lần {i + 1}: tổng {t_embed + t_chat:.1f}s, prompt_eval_count {data.get('prompt_eval_count')}")
+    return totals
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+    mode = sys.argv[3] if len(sys.argv) > 3 else "policy"
     context = "\n\n".join(f"[Đoạn {i + 1}]\n{CHUNK}" for i in range(4))
+    system = SYSTEM + "\n\nNgữ cảnh:\n" + context
+    print(f"Model {CHAT_MODEL}, chế độ {mode}; số từ: system {len(SYSTEM.split())}, ngữ cảnh {len(context.split())}")
+    if mode in ("tool", "multiturn"):
+        post("/api/chat", {"model": CHAT_MODEL, "stream": False, "messages": [{"role": "user", "content": "chào"}],
+                           "options": {"num_predict": 1}})  # khởi động nóng, không tính
+        totals = (run_tool_mode if mode == "tool" else run_multiturn_mode)(n, system)
+        print(f"Tổng mỗi lượt: p50 {statistics.median(totals):.1f}s, max {max(totals):.1f}s, n={n}")
+        return 0
     totals = []
-    print(f"Số từ: system {len(SYSTEM.split())}, ngữ cảnh {len(context.split())}")
     for i in range(n):
         _, t_embed = post("/api/embed", {"model": EMBED_MODEL, "input": [QUESTION]})
         data, t_chat = post("/api/chat", {

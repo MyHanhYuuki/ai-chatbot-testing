@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", ".venv", "__pycache__", ".playwright-mcp"}
-# Mẫu và file biên bản đã khoá được miễn kiểm mở đầu (CLAUDE.md có tiêu đề riêng).
+# Chỉ CLAUDE.md được miễn kiểm mở đầu (file quy ước, có cấu trúc riêng).
 OPENING_EXEMPT = {"CLAUDE.md"}
 
 EMOJI = re.compile(

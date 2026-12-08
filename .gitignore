@@ -7,3 +7,8 @@ __pycache__/
 .env.*
 !.env.example
 node_modules/
+runtime/
+results/tmp/
+.promptfoo/
+test-results/
+playwright-report/
