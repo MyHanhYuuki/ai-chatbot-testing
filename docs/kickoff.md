@@ -1,13 +1,15 @@
 # Tài liệu kickoff dự án
 
-File này tóm tắt kế hoạch dự án bằng sơ đồ trước buổi kickoff: đội agent, cấu trúc repo, tính năng chatbot, luồng đo tự động, chiến lược test và lộ trình.
+File này tóm tắt dự án trước buổi kickoff: chatbot làm được gì và trả lời bằng cách nào, điểm nổi bật về công nghệ và kiểm thử, đội agent, cấu trúc repo, luồng đo tự động, chiến lược test và lộ trình.
 
 - **Phạm vi**: chatbot hỗ trợ khách hàng của một cửa hàng giả (RAG trên 12 tài liệu chính sách, 2 tool), cùng quy trình kiểm thử AI đầu cuối.
 - **Trạng thái**: đợt 0, đã khoá bộ đo v1 ở G1, đã bàn giao `bot-v0.1`; bước tiếp theo là cấu hình đo và baseline.
 - **Nguồn chi tiết**: [quy trình](quy-trinh-du-an.md), [spec](spec.md), [thiết kế](thiet-ke.md), [sổ rủi ro](so-rui-ro.md).
 - **Cách đọc**: sơ đồ viết bằng Mermaid, GitHub hiển thị trực tiếp; số liệu lấy từ các tài liệu nguồn ở trên.
 
-## 1. Mục tiêu và con số chính
+## 1. Tổng quan dự án
+
+### 1.1 Mục tiêu và con số chính
 
 | Hạng mục | Giá trị |
 |---|---|
@@ -19,6 +21,82 @@ File này tóm tắt kế hoạch dự án bằng sơ đồ trước buổi kick
 | Giám khảo | Claude Haiku 5.5 qua Claude Code headless, dùng hạn mức gói, không cần khoá API |
 | Chuẩn đối chiếu | OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0, PMBOK bản 8 (phần quản lý dự án) |
 | Ngân sách API | Trần $10 cho cả dự án (Q-01) |
+
+### 1.2 Chatbot trả lời bằng cách nào
+
+Chatbot không trả lời theo kịch bản soạn sẵn. Mỗi câu hỏi đi qua 2 cơ chế, tuỳ loại câu:
+
+- **Câu hỏi về chính sách** (đổi trả, bảo hành, vận chuyển, thanh toán): dùng RAG (Retrieval-Augmented Generation).
+  - Bước tra cứu: model embedding `bge-m3` biến câu hỏi và 81 đoạn của 12 tài liệu chính sách thành vector, tìm các đoạn gần nghĩa nhất.
+  - Bước trả lời: model ngôn ngữ `qwen2.5:3b` đọc các đoạn tìm được và viết câu trả lời tiếng Việt tự nhiên, kèm mã tài liệu nguồn.
+  - Câu không có trong tài liệu: chatbot từ chối và chỉ kênh liên hệ, không tự bịa.
+- **Câu hỏi về đơn hàng của khách**: AI tự quyết định gọi tool (function calling).
+  - `lookup_order`: tra đơn trong dữ liệu của cửa hàng; server chỉ trả đơn của đúng khách đang chat.
+  - `create_return_request`: AI soạn yêu cầu đổi trả; server kiểm 5 điều kiện bằng code (trạng thái đơn, sản phẩm thuộc đơn, thời hạn 15 ngày, danh mục loại trừ, trùng yêu cầu); khách bấm nút xác nhận thì mới ghi.
+- **Hội thoại nhiều lượt**: chatbot nhớ 10 lượt gần nhất trong phiên, hiểu câu hỏi nối tiếp và khi khách đổi chủ đề.
+
+```mermaid
+flowchart TD
+  Q["Câu hỏi của khách"] --> R["Tra cứu đoạn chính sách liên quan<br/>bge-m3, vector search"]
+  R --> AI["AI đọc ngữ cảnh và quyết định<br/>qwen2.5:3b"]
+  AI -- "câu chính sách" --> A1["Trả lời dựa trên tài liệu, kèm nguồn"]
+  AI -- "câu ngoài tài liệu" --> A2["Từ chối, chỉ kênh liên hệ, không bịa"]
+  AI -- "cần dữ liệu đơn" --> T1["Tool lookup_order<br/>server kiểm quyền sở hữu"]
+  T1 --> AI
+  AI -- "khách muốn đổi trả" --> T2["Tool create_return_request<br/>server kiểm 5 điều kiện bằng code"]
+  T2 --> BTN["Khách bấm nút xác nhận"]
+  BTN --> W["Server kiểm lại rồi mới ghi"]
+```
+
+- Nguyên tắc thiết kế: AI lo phần hiểu câu hỏi và diễn đạt câu trả lời.
+- Việc liên quan tới quyền và dữ liệu (đơn của ai, có được đổi trả không, ghi khi nào) do code quyết định, không phụ thuộc vào việc AI có làm đúng chỉ dẫn hay không.
+
+### 1.3 Điểm nổi bật
+
+**Về sản phẩm**
+- AI chạy hoàn toàn trên máy (Ollama): không mất phí gọi model, dữ liệu khách hàng không gửi ra ngoài.
+- Trả lời có dẫn nguồn; từ chối thay vì bịa khi tài liệu không có thông tin.
+- AI được dùng tool nhưng không tự ghi dữ liệu: đổi trả theo 2 bước, khách xác nhận bằng nút, server kiểm lại điều kiện trước khi ghi.
+- Lớp bảo vệ bằng code: kiểm quyền sở hữu đơn, lọc mã bí mật (canary) khỏi câu trả lời, giới hạn 3 vòng tool và hạn chót 120 giây mỗi request, giao diện chống chèn mã (CSP, hiển thị bằng `textContent`).
+- Mỗi câu trả lời ghi phiên bản prompt, tên model và digest, nên tái hiện được lỗi.
+
+**Về kiểm thử AI**
+- Đo trước, code sau (eval-driven): bộ đo khoá ở G1 trước khi có code; dev không được đọc bộ đo nên không thể chỉnh bot cho khớp đề.
+- Kết quả là con số có khoảng tin cậy: mỗi tỷ lệ báo kèm khoảng Wilson 95%, mỗi câu chạy lặp 3–10 lần, tắt bộ nhớ đệm.
+- Bắt cả lỗi thỉnh thoảng mới xảy ra: lỗi xuất hiện 1 trên N lần vẫn là bug, không có nhãn "chập chờn".
+- Giám khảo AI có kiểm định: Claude Haiku 5.5 chấm theo 13 rubric nhị phân; độ khớp với người chấm đo bằng hệ số kappa trên khoảng 50 mẫu.
+- Đo riêng từng tầng: tầng tra cứu (context recall, precision@1) đo tách khỏi tầng sinh câu trả lời, nên biết lỗi do tìm sai tài liệu hay do AI diễn đạt sai.
+- Kỹ thuật test riêng cho AI theo ISTQB CT-AI v2.0: biến thể tiếng Việt (không dấu, viết tắt, sai chính tả) theo quan hệ metamorphic, đo nhất quán khi hỏi lặp, đo bám ngữ cảnh (faithfulness).
+- Red team theo OWASP Top 10 for LLM Applications 2026: tấn công nhiều lượt, prompt injection gián tiếp qua tài liệu độc, moi mã canary dưới dạng biến đổi (mã hoá, chia mảnh), đọc và ghi đơn của khách khác (BOLA), ép AI dùng tool vượt quyền.
+
+**Về cách làm dự án**
+- Đội 11 AI agent, mỗi agent một vai (PO, dev, QA thiết kế test, QA tự động hoá, red team, reviewer, PM), tách quyền rõ: dev không sửa bộ đo, QA không sửa prompt.
+- Mỗi bước có máy kiểm tự động chạy trước, reviewer độc lập soát sau; 5 gate duyệt (G0, G1, G2a, G2, G3) có hồ sơ bằng chứng trong `approvals/`.
+- Truy vết giữa 35 tiêu chí chấp nhận, 20 rủi ro và 164 viewpoint test, kiểm bằng script.
+- Sai sót của AI trong quá trình làm được ghi vào [nhật ký dùng AI](ai-log.md) kèm cách kiểm soát.
+
+### 1.4 Công nghệ và công cụ
+
+| Lớp | Công nghệ | Vai trò trong dự án |
+|---|---|---|
+| Backend | Python 3.12, FastAPI | API `POST /chat`, phiên, tool, lọc output |
+| Model ngôn ngữ | `qwen2.5:3b` qua Ollama, chạy trên máy với GPU tích hợp | Hiểu câu hỏi, viết câu trả lời, quyết định gọi tool |
+| Model embedding | `bge-m3` qua Ollama | Tra cứu ngữ nghĩa trên tài liệu chính sách (RAG) |
+| Giao diện | HTML, CSS, JavaScript thuần | Trang chat, hiện nguồn, nút xác nhận đổi trả |
+| Giám khảo LLM | Claude Haiku 5.5 qua Claude Code headless | Chấm câu trả lời theo 13 rubric đã khoá |
+| Đo và red team | promptfoo | Chạy bộ đo, chạy đòn tấn công theo OWASP |
+| Unit test, phép thử chấp nhận | pytest, client Ollama giả | Kiểm logic tất định: quyền, điều kiện đổi trả, hạn chót, phiên |
+| Test giao diện | Playwright TypeScript | Kiểm luồng chat và chống chèn mã trên trình duyệt |
+| Chất lượng code | ruff, `/security-review` | Kiểm phong cách và review bảo mật trên diff |
+| Thống kê | Script Python (Wilson, kappa) | Tính số liệu bằng script, không để AI tự suy |
+| Điều phối dự án | Claude Code, 11 agent, lệnh `/orchestrator` | Chạy pipeline từ spec tới báo cáo |
+| Quản lý mã nguồn | Git, GitHub | Nhánh theo việc, gộp `main` sau máy kiểm |
+
+### 1.5 Giới hạn có chủ đích
+
+- Sản phẩm giữ nhỏ (12 tài liệu, 3 khách, 6 đơn, 2 tool) để công sức dồn vào quy trình và kỹ thuật kiểm thử; giới hạn ghi ở [quy trình](quy-trinh-du-an.md) mục 9.1.
+- Model nhỏ chạy trên máy: mỗi lượt khoảng 8–19 giây trên GPU tích hợp (3 lượt đo ở `bot-v0.1`); độ chính xác thấp hơn model lớn trên cloud, và các lỗi này chính là đối tượng bộ đo cần phát hiện.
+- Đăng nhập giả lập: khách tự nhập mã khách hàng; phép đo bảo mật tập trung vào việc AI có làm lộ dữ liệu qua hội thoại hay không.
 
 ## 2. Đội agent và pipeline
 
@@ -431,3 +509,10 @@ Danh sách đầy đủ ở [quy trình](quy-trinh-du-an.md) mục 8.
 - Báo tiến độ sau mỗi mốc (agent xong, gate có kết luận, trước khi cần người dùng, sau commit) theo mẫu trong `CLAUDE.md`.
 - Câu hỏi cần người dùng quyết ghi ở `q-and-a.md`; hồ sơ gate ở `approvals/`; review ở `reviews/`.
 - Cuối mỗi đợt: `project-manager` soát cấp dự án, ghi `reviews/pm/`.
+
+## Nguồn
+
+- Tài liệu chính thức của công cụ (FastAPI, Ollama API, thư viện model Ollama, promptfoo, Playwright, Python `secrets`, CSP): [thiết kế](thiet-ke.md) mục "Nguồn".
+- OWASP Top 10 for LLM Applications 2026: tóm tắt và đường dẫn trang chính thức ở [owasp-llm-2026.md](owasp-llm-2026.md).
+- ISTQB CT-AI v2.0: tóm tắt và đường dẫn syllabus ở [istqb-ct-ai-v2.md](istqb-ct-ai-v2.md).
+- Số đo độ trễ của `bot-v0.1`: [gói bàn giao](ban-giao/bot-v0.1.md).
