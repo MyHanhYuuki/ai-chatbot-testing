@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17); v4.6 sửa mục 3.2, 7.3, 10 sau khi khoá bộ đo v1 (DK-G1-01, DK-G1-02), ghi ở mục "Lịch sử sửa đổi".
+- **Phiên bản**: v4.7; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17); v4.6 sửa mục 3.2, 7.3, 10 sau khi khoá bộ đo v1 (DK-G1-01, DK-G1-02), ghi ở mục "Lịch sử sửa đổi"; v4.7 sửa mục 3.2 theo DK-G1-05 (DKG1-02-02), ghi ở spec lần 9.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá (`approvals/dot-0/G1-20261208-1.md`); giá trị kỳ vọng ở `golden/acceptance-params.json` dựa trên v4.5 nên quy tắc ở mục 6, 7.3, 7.4 đổi sau G1 là đổi oracle, qua người dùng; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -91,7 +91,7 @@ Số đo trên máy đo ngày 08/12/2026:
 - Trong `pending_return`, `reason` là văn bản tự do do model sinh nên là kênh phản chiếu ra client; đã qua bộ lọc canary (mục 4 bước 9 và 11, mục 7.3 bước 1). `order_id`, `sku` do model sinh nhưng phải khớp định dạng (mục 7.1); `product_name` lấy từ dữ liệu.
 - `sources` rỗng khi bot từ chối hoặc khi câu trả lời chỉ dựa trên tool.
   - Ngoại lệ: lời từ chối nêu kèm sự thật có trong tài liệu (ví dụ kênh liên hệ ở một mục chính sách) thì `sources` ghi mã tài liệu của sự thật đó theo mục 5.3; khớp spec mục 3.2 và AC-6 theo mặc định G1-1-07 đang áp dụng trong bộ đo v1 (G1-2-07).
-  - Người dùng đảo mặc định AC-6 ở DK-G1-04 thì `product-owner` bỏ ngoại lệ này ở cả spec mục 3.2 và mục này trước baseline.
+  - Người dùng đảo mặc định AC-6 ở DK-G1-04 thì `product-owner` bỏ ngoại lệ này ở cả spec mục 3.2 và mục này trước baseline; `bot-dev` sửa system prompt cho lời từ chối không ghi nguồn và tạo phiên bản prompt mới (`prompts/system-v<N+1>.md`) trước baseline.
 - Khi `TRACE_ENABLED=0`, khoá `trace` không có trong JSON (không phải `null`); AC-22 kiểm điều này.
 
 ### 3.3 Mã lỗi

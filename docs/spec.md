@@ -3,7 +3,7 @@
 File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu chí chấp nhận AC-n của chatbot, làm căn cứ cho golden dataset, test và truy vết.
 
 - **Nguồn yêu cầu**: [brief](brief.md), mục 6 và 9 của [quy trình](quy-trinh-du-an.md), quyết định trong `q-and-a.md`.
-- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 8.
+- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 9.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 7 mặc định chờ người dùng (gồm AC-6 bỏ assertion `sources` rỗng, `faithful-to-context` nhận câu hỏi) đang áp dụng trong bộ đo v1, người dùng chốt trước baseline (DK-G1-04).
 - **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline.
 - **Tài liệu liên quan**: [sổ rủi ro](so-rui-ro.md), [thiết kế](thiet-ke.md), [OWASP LLM 2026](owasp-llm-2026.md), [ghi chú red team promptfoo](promptfoo-redteam.md), [sổ chi tiêu](so-chi-tieu.md).
@@ -409,7 +409,7 @@ Ghi chú (diễn giải):
   - cùng máy chạy CPU không dùng GPU: p50 76,4 giây (chính sách), 68,5 giây (tool), 71,1 giây (nhiều lượt), không đạt và vượt thời gian chờ 60 giây; vì vậy ngưỡng tạm chỉ áp cho cấu hình có GPU tích hợp (mục 4.2).
 - Số đo cũ ở bằng chứng G0 lần 2 mục 4 và bằng chứng đóng điều kiện mục 2 gửi cùng một prompt ở mọi lần nên chủ yếu là thời gian sinh token, thấp hơn thực tế; không dùng làm căn cứ ngưỡng (bằng chứng bổ sung mục 1).
 - Phép đo chỉ có 4–5 lần mỗi chế độ, nên p95 thật chưa biết; ngưỡng p95 xét lại sau baseline. Lượt có 2–3 vòng tool chưa đo, nên lượt có gọi tool chưa đặt ngưỡng p95.
-- Với `qwen2.5:7b` (GPU tích hợp, prompt khác nhau mỗi lần: p50 51,4 giây, bằng chứng bổ sung mục 2), AC-33 không đạt được; nếu `bot-dev` chọn model khác `qwen2.5:3b` thì ngưỡng tạm AC-33 phải đặt lại trước G1.
+- Với `qwen2.5:7b` (GPU tích hợp, prompt khác nhau mỗi lần: p50 51,4 giây, bằng chứng bổ sung mục 2), AC-33 không đạt được; nếu `bot-dev` chọn model khác `qwen2.5:3b` thì ngưỡng tạm AC-33 đã duyệt ở G1 có thể không đạt; đặt lại ngưỡng là đổi oracle, qua người dùng (mục 4.2 quy trình).
 
 ## 6. Đề xuất ngoài phạm vi
 Các ý sau vượt mục 9.1 của quy trình, không đưa vào AC; làm hay không do người dùng quyết.
@@ -681,3 +681,19 @@ Việc chưa xử lý hoặc cần bên khác:
 - `bot-dev`: đặt `num_ctx` 7.168 trong `app/config.py`, ghi vào gói bàn giao (DK-G1-01); xác nhận cách xử lý nhiều lời gọi `create_return_request` ở thiết kế mục 7.3 khớp `ac_16`, khác thì chuyển người dùng (DK-G1-02).
 - `bot-dev`, không bắt buộc (G1-2-08): mô tả tham số `order_id` có thể nói rõ chuẩn hoá về `DH-<4 chữ số>` trước khi gọi; là đổi prompt, không đổi oracle.
 - Người dùng: chốt 7 mặc định trước baseline (DK-G1-04).
+
+### Lần 9, 08/12/2026
+Sửa câu chữ để đóng DK-G1-05, theo 2 phát hiện Nhỏ của `reviews/dot-0/dk-g1-02-20261208-review.md` (DKG1-02-01, DKG1-02-02). Số AC giữ 35; sổ rủi ro giữ 20 rủi ro `R-n`; không đổi số ngưỡng, đáp án, rubric, số lần gọi giám khảo hay oracle; không sửa `golden/`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| DKG1-02-01 | Câu cuối về `qwen2.5:7b` bỏ vế "ngưỡng tạm AC-33 phải đặt lại trước G1" (G1 đã duyệt ngưỡng tạm); thay bằng: chọn model khác `qwen2.5:3b` thì ngưỡng tạm AC-33 đã duyệt ở G1 có thể không đạt, đặt lại ngưỡng là đổi oracle, qua người dùng (mục 4.2 quy trình). `product-owner` và `bot-dev` không tự đặt ngưỡng mới | `docs/spec.md` mục 5 |
+| DKG1-02-02 | Gạch con "người dùng đảo mặc định AC-6 ở DK-G1-04" thêm bước: `bot-dev` sửa system prompt cho lời từ chối không ghi nguồn và tạo phiên bản prompt mới (`prompts/system-v<N+1>.md`) trước baseline; thiết kế lên v4.7 | `docs/thiet-ke.md` mục 3.2 |
+
+Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
+- Không đổi ngưỡng hay oracle, nên kết luận tính tay ở mục 5 và lần 7 giữ nguyên.
+- Oracle không phụ thuộc phần dev đổi được sau G1: bước sửa prompt khi đảo AC-6 chỉ đổi `prompts/`, không đổi `golden/`.
+
+Việc chưa xử lý hoặc cần bên khác:
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
+- Orchestrator: `bot-dev` chọn model khác `qwen2.5:3b` thì chuyển người dùng quyết ngưỡng AC-33 (DK-G1-05).
