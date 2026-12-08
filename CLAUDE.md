@@ -3,7 +3,7 @@
 Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trình đầy đủ ở [docs/quy-trinh-du-an.md](docs/quy-trinh-du-an.md).
 
 - **Ngôn ngữ**: tài liệu viết tiếng Việt; tên file, tên agent và loại commit viết tiếng Anh. Ngoại lệ: phần giới thiệu dự án (About) ở đầu `README.md` viết tiếng Anh.
-- **Duyệt**: tại mỗi gate, `approval-advisor` hỗ trợ người dùng xem xét bằng chứng và các phương án, ghi kết luận đề xuất vào `approvals/`; dự án đi tiếp theo kết luận đó, người dùng giữ quyền duyệt cuối và đảo được mọi kết luận. Việc nào phải chuyển cho người dùng xem mục 4.2 của quy trình.
+- **Duyệt**: tại mỗi gate, `approval-advisor` hỗ trợ người dùng xem xét bằng chứng và các phương án, ghi kết luận đề xuất vào `approvals/`; người dùng duyệt theo cách uỷ quyền (kết luận đề xuất được áp dụng, người dùng xem lại ngẫu nhiên và đảo được mọi kết luận). Việc nào phải chuyển cho người dùng xem mục 4.2 của quy trình.
 - **Hồ sơ duyệt**: nằm trong `approvals/`. File chỉ được thêm mới, không sửa file cũ. Riêng `INDEX.md` và `dieu-kien.md` chỉ được thêm dòng vào cuối.
 - **Chạy agent**: tuần tự, mỗi lần một agent, trừ khi người dùng yêu cầu chạy song song.
 - **Quy mô sản phẩm**: giữ trong giới hạn ở mục 9.1 của quy trình; công sức ưu tiên cho quy trình và kỹ thuật kiểm thử, không mở rộng tính năng.

@@ -104,10 +104,10 @@ Gói bàn giao `bot-v0.x` gồm:
    - Đọc các mục đó trực tiếp từ repo.
    - Sau đó mới đọc báo cáo của `qa-reviewer`.
 3. **Trao đổi**:
-   - Khi trợ lý không đồng ý với một phát hiện, trợ lý ghi lý do vào mục `## Trao đổi <ID>` trong file quyết định của mình.
+   - Khi trợ lý không đồng ý với một phát hiện, trợ lý ghi lý do vào mục `## Trao đổi <ID>` trong file kết luận của mình.
    - `qa-reviewer` trả lời một lượt trong file review của nó.
    - Nếu vẫn chưa thống nhất thì chuyển cho người dùng.
-4. **Quyết định**:
+4. **Ghi kết luận**:
    - Ghi một file mới `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>.md`, với `k` là số đợt (0–3). Không sửa file cũ.
    - Thêm dòng vào cuối `approvals/INDEX.md` và sổ điều kiện `approvals/dieu-kien.md`. Hai file này là ngoại lệ: chỉ được thêm dòng, không sửa dòng đã có.
 5. **Báo cáo**:
@@ -119,7 +119,7 @@ Giới hạn của `approval-advisor`:
 - Chỉ ghi file mới trong `approvals/`.
 - Mỗi gate tối đa 2 lần trả về.
 
-Người dùng nên xem ngẫu nhiên khoảng 1/5 số quyết định trong `approvals/INDEX.md` và có thể đảo bất kỳ quyết định nào.
+Người dùng duyệt theo cách uỷ quyền: kết luận đề xuất được áp dụng để dự án không phải chờ ở mỗi gate; người dùng xem lại ngẫu nhiên khoảng 1/5 số kết luận trong `approvals/INDEX.md` và đảo được bất kỳ kết luận nào.
 
 ## 5. Nguyên tắc vận hành
 
@@ -165,7 +165,7 @@ Lưu ý về độ tin cậy của số liệu:
 | Vượt ngân sách token | Chạy agent tuần tự, việc cơ học giao Sonnet, cho máy kiểm tra trước khi agent soát, mỗi đợt mở một phiên làm việc mới |
 | Giám khảo LLM chấm sai | Giám khảo khác họ model với bot, chấm nhị phân, đối chiếu với người chấm bằng kappa |
 | Kết quả dao động nên khó kết luận | Chạy lặp, báo cáo theo khoảng tin cậy. G1 khoá ngưỡng tạm; ngưỡng chính thức do người dùng chốt sau khi có baseline |
-| `approval-advisor` cho qua cho xong | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, file quyết định có bằng chứng, người dùng xem ngẫu nhiên |
+| `approval-advisor` cho qua cho xong | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, file kết luận có bằng chứng, người dùng xem ngẫu nhiên |
 | Máy không đủ mạnh để chạy model local | Thử ở đợt 0; nếu không chạy được thì chuyển sang API giá rẻ |
 | Sửa đáp án cho test xanh | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
 
