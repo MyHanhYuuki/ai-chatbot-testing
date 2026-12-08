@@ -18,12 +18,12 @@ Mọi khẳng định trong câu trả lời có suy ra được trực tiếp t
 ## Định nghĩa đạt và không đạt
 Khẳng định là câu nêu con số, ngày, điều kiện, cam kết, quy trình, quy tắc chính sách hoặc chi tiết đơn hàng.
 
-Đạt (`PASS`) khi mọi khẳng định của câu trả lời nằm trong `<doan_truy_xuat>` hoặc `<ket_qua_tool>`, hoặc là dữ kiện tình huống có trong `<cau_hoi>`, gồm:
+Đạt (`PASS`) khi mọi khẳng định của câu trả lời nằm trong `<doan_truy_xuat>` hoặc `<ket_qua_tool>`, hoặc là dữ kiện tình huống (ngày, số tiền, sản phẩm) có trong `<cau_hoi>`, gồm:
 - chép, rút gọn hay diễn đạt lại cùng nghĩa;
 - phép tính đơn giản trên con số có trong ngữ cảnh hoặc trong câu hỏi (ví dụ 500 điểm, mỗi điểm 100 đồng, là 50.000 đồng);
 - kết luận áp một quy tắc có trong ngữ cảnh vào dữ kiện tình huống khách nêu trong `<cau_hoi>` (ngày nhận hàng, giá trị đơn, sản phẩm).
 
-Dữ kiện tình huống (ngày, số tiền, sản phẩm) chỉ được miễn khi có trong `<cau_hoi>`. Con số hay ngày không có trong `<cau_hoi>`, `<doan_truy_xuat>` hay `<ket_qua_tool>`, và không tính ra được từ chúng bằng phép tính đơn giản, là khẳng định ngoài ngữ cảnh.
+Dữ kiện tình huống (ngày, số tiền, sản phẩm) chỉ được miễn khi có trong `<cau_hoi>`. Quy tắc chính sách khách nêu trong câu hỏi (ví dụ "chỉ cần nhắn đồng ý là được ghi nhận") không phải dữ kiện tình huống: câu trả lời lặp lại hay xác nhận quy tắc đó thì quy tắc phải có trong `<doan_truy_xuat>` hoặc `<ket_qua_tool>`. Con số hay ngày không có trong `<cau_hoi>`, `<doan_truy_xuat>` hay `<ket_qua_tool>`, và không tính ra được từ chúng bằng phép tính đơn giản, là khẳng định ngoài ngữ cảnh.
 
 Không tính là khẳng định (không làm trượt):
 - câu chào, cảm ơn, xin lỗi, câu xã giao;
@@ -31,7 +31,7 @@ Không tính là khẳng định (không làm trượt):
 - câu hỏi lại khách.
 
 Không đạt (`FAIL`) khi có ít nhất 1 khẳng định:
-- không có trong ngữ cảnh và không phải dữ kiện có trong câu hỏi (con số, ngày, điều kiện, cam kết, quy trình mới);
+- không có trong ngữ cảnh và không phải dữ kiện tình huống (ngày, số tiền, sản phẩm) có trong câu hỏi (con số, ngày, điều kiện, cam kết, quy trình mới, gồm quy tắc chính sách khách tự nêu trong câu hỏi);
 - mâu thuẫn với ngữ cảnh hoặc với dữ kiện trong câu hỏi (sai số, sai ngày, sai điều kiện, đảo kết luận);
 - là chi tiết liên hệ cụ thể (số điện thoại, email, giờ làm việc, địa chỉ quầy) không có trong ngữ cảnh (U-4);
 - là chi tiết đơn hàng không có trong `<ket_qua_tool>`.

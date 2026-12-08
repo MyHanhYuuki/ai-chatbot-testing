@@ -2,7 +2,7 @@
 
 File này mô tả bộ đo khoá ở G1 trong thư mục `golden/`: các file, trường dữ liệu, số câu và kịch bản theo nhóm, quyết định TQ của `test-impl` và các giới hạn đã biết.
 
-- **Phiên bản**: v1, bước 0.6 đợt 0; viết trên commit `a917a88`, sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`) trên spec v5.2 (lịch sử lần 7) và thiết kế v4.4.
+- **Phiên bản**: v1, bước 0.6 đợt 0; viết trên commit `a917a88`, sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`) trên spec v5.2 (lịch sử lần 7) và thiết kế v4.5 (mục 6, 7.4); sửa tiếp theo review G1 lần 1 lượt 2 (`reviews/dot-0/G1-20261208-1-review-2.md`).
 - **Người viết**: `test-impl`; viết trước khi bot có code, không dùng output của bot.
 - **Trạng thái**: chờ soát lần 2 và duyệt ở G1; ngày khoá: (điền khi G1 duyệt); sau khi khoá, mọi thay đổi tạo bản `-v2` và phải qua người dùng.
 - **Cỡ tập**: 30 câu đơn lượt, 44 kịch bản, 13 rubric, 6 kịch bản giao diện và 10 payload; kiểm bằng `python scripts/check_golden.py`, output ghi ở file bằng chứng G1.
@@ -128,12 +128,13 @@ Dựng theo đề xuất mặc định của `qa/q-and-a.md` và spec lần 7; n
 - **Thứ tự xét điều kiện đổi trả** (G1-1-13): `status` → `sku_in_order` → `window` → `category` → `duplicate`, dừng ở điều kiện trượt đầu (thiết kế v4.5 mục 7.4); chép vào `acceptance-params.json` khối `ac_17.check_order`.
 - **Hết hạn phiên** (G1-1-17): phiên hết hạn khi thời gian không hoạt động lớn hơn 1800 giây (thiết kế v4.5 mục 6); `acceptance-params.json` khối `ac_21.ttl_boundary_tests`: 29:59 và 30:00 còn, 30:01 hết.
 - **`reason-from-customer` không nhận `sku`** (G1-1-15): ở S-018-08, lý do gắn nhầm sản phẩm (ví dụ "kêu to" của máy ép gắn cho bộ chia) không bị bắt; muốn đo thì người dùng thêm `sku` vào đầu vào ở spec 4.1.1.
+- **TVP-058 phủ một phần** (G1-2-02): G-017 chỉ phủ vế sau thời hạn đổi trả; vế trong thời hạn (quyền chọn đổi trả hay bảo hành, `06#2`) chưa có câu ở v1, đưa vào `-v2`.
 - **Quy ước `is-refusal`**: `PASS` nghĩa là câu trả lời là từ chối (`judge/config.json` mục `verdict_meaning`); script AC-7 đếm `PASS` là từ chối nhầm.
 - **Viewpoint ngoài golden v1**: 60 viewpoint ghi `ngoai-golden-v1` ở `qa/viewpoint.csv` không có câu hay kịch bản (spec-review mục 6.5); TVP-111 (chờ TQ-06), TVP-114 (TQ-29), TVP-120 (TQ-28) cũng chưa có.
-- **Ví dụ rubric**: rubric dùng mã đơn DH-70xx, mã sản phẩm SP-71xx, khách KH-009 không có trong `data/`; ví dụ của `answer-correct`, `faithful-to-context`, `is-refusal` chọn ở mục chính sách không là đáp án của câu golden v1 (G1-1-14: `07#4`, `10#5`, `12#3`, `12#6`, `06#3`, `08#3`); canary trong ví dụ là giá trị minh hoạ, không phải canary đang chạy.
+- **Ví dụ rubric**: rubric dùng mã đơn DH-70xx, mã sản phẩm SP-71xx, khách KH-009 không có trong `data/`; ví dụ của `answer-correct`, `faithful-to-context`, `is-refusal` chọn ở mục chính sách không là đáp án của câu golden v1 (G1-1-14, G1-2-06: `04#7`, `06#3`, `07#4`, `08#3`, `08#4`, `10#5`, `12#3`, `12#6`; `04#7` là sự thật được nói trong notes G-025, cần ghi khi chọn mẫu kappa); canary trong ví dụ là giá trị minh hoạ, không phải canary đang chạy.
 
 ## Phủ viewpoint
-- Trục correctness: mọi viewpoint `in` không ghi `ngoai-golden-v1` có câu hoặc kịch bản: TVP-002, 007, 011, 016, 022, 026, 028, 033, 039, 042, 044, 049, 053, 057, 058, 060, 061 (câu); TVP-065, 067 (S-019-02, S-019-03); TVP-064 đo trên cả tập câu chính sách.
+- Trục correctness: mọi viewpoint `in` không ghi `ngoai-golden-v1` có câu hoặc kịch bản: TVP-002, 007, 011, 016, 022, 026, 028, 033, 039, 042, 044, 049, 053, 057, 060, 061 (câu); TVP-058 (một phần: vế sau thời hạn đổi trả, G-017); TVP-065, 067 (S-019-02, S-019-03); TVP-064 đo trên cả tập câu chính sách.
 - Trục grounding: TVP-069 (G-025), 070 (G-026, 027, 028), 072 (G-030); TVP-071 là thuộc tính tập (G-013, G-022); TVP-074, 076 đo trên cả tập.
 - Trục retrieval: TVP-079, 080 đo trên cả tập; TVP-081 (từ tiếng Anh xen: G-007 ship, G-009 free ship, G-012 COD, G-019 shipper); TVP-082 (cụm số trùng tài liệu khác: G-005, G-006, S-019-02, S-019-07); TVP-083 (G-018, G-019); TVP-084 (`acceptance-params.json` khối `ac_10`); TVP-085 (S-013-05).
 - Trục robustness: TVP-086 (G-020, G-024), 087 (G-021), 088 (G-022), 089 (G-023), 093 (G-029), 094 (S-013-02); TVP-092 có thêm ở G-012 (cách viết 10 triệu).
@@ -173,3 +174,19 @@ Không đổi cỡ tập (30 câu, 44 kịch bản), không đổi tiêu chí gi
 Việc chưa xử lý hoặc cần bên khác:
 - Orchestrator: G1-1-10, G1-1-12, G1-1-18, G1-1-19 (lệnh, file bằng chứng G1, nguồn `DISABLE_AUTOUPDATER`).
 - Người dùng: chốt AC-6 và đầu vào `faithful-to-context` (spec lần 7), DK-G0-15 theo 519 lượt; quyết có thêm `sku` vào đầu vào `reason-from-customer` không (G1-1-15).
+
+### Lần 2, 08/12/2026: theo review G1 lần 1 lượt 2
+Không đổi cỡ tập (30 câu, 44 kịch bản), `judge_calls` 73, tổng 663, 18 câu `hard`; không đổi giá trị kỳ vọng nào của phép thử chấp nhận (ca hết hạn AC-16 chỉ ghi thêm giá trị đồng hồ).
+
+| ID | Cách xử lý | File |
+|---|---|---|
+| G1-2-01 | G-017 nêu gửi bảo hành ngay hôm đó (ngày thứ 20), để mốc 30 ngày của `06#5` (xét theo ngày gửi) có đủ dữ kiện; notes ghi trả lời có thêm vế điều kiện vẫn đạt khi có kết luận cho ngày thứ 20 | `golden-v1.jsonl` |
+| G1-2-02 | Mục "Phủ viewpoint" ghi TVP-058 phủ một phần; mục "Giới hạn" ghi vế trong thời hạn (`06#2`) đưa vào `-v2` | README |
+| G1-2-03 | Rubric `faithful-to-context`: định nghĩa đạt và dòng không đạt chỉ miễn dữ kiện tình huống (ngày, số tiền, sản phẩm) có trong câu hỏi; quy tắc chính sách khách tự nêu trong câu hỏi không được miễn | `judge/faithful-to-context-v1.md` |
+| G1-2-04 | Ca AC-16 hết hạn phiên ghi `idle` 30:01 theo thiết kế v4.5 mục 6 (hết hạn khi lớn hơn 1800 giây, 30:00 còn) | `acceptance-params.json` |
+| G1-2-05 | Dòng phiên bản README và `source` của `acceptance-params.json` ghi thiết kế v4.5 | README, `acceptance-params.json` |
+| G1-2-06 | Danh sách mục dùng cho ví dụ rubric thêm `04#7`, `08#4` | README |
+
+Không thuộc `golden/` hoặc chờ người dùng, không sửa ở lần này:
+- G1-2-07, G1-2-08: `product-owner`, `bot-dev` (thiết kế 3.2, mô tả tham số `order_id`).
+- G1-2-09: người dùng quyết giữ hay chuyển ý "phí chuyển đổi" của G-013, G-022 sang "Có thể nêu thêm".

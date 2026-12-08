@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "source": "docs/spec.md v5.2 (lần 7) mục 4.4, AC-10, AC-16, AC-17, AC-18, AC-21, AC-32; docs/thiet-ke.md v4.4 mục 3.3, 5.1, 6, 7.3, 7.4, 9.2, 10; data/policies/ ở commit a917a88",
+  "source": "docs/spec.md v5.2 (lần 7) mục 4.4, AC-10, AC-16, AC-17, AC-18, AC-21, AC-32; docs/thiet-ke.md v4.5 mục 3.3, 5.1, 6, 7.3, 7.4, 9.2, 10; data/policies/ ở commit a917a88",
   "rule": "Phép thử chấp nhận đọc giá trị kỳ vọng từ file này, không đọc hằng số trong app/ (spec mục 4.4). Mọi giá trị có nhãn (ước tính) là ước tính của spec.",
   "data_app_today": "2026-12-01",
   "allowed_docs": [
@@ -155,7 +155,7 @@
       {"case": "xác nhận lần 2 cùng pending_id", "expected_http": 409, "expected_error": "no_pending_return", "expected_records": 1},
       {"case": "xác nhận pending_id cũ sau khi yêu cầu mới thay", "expected_http": 409, "expected_error": "no_pending_return", "expected_records": 0},
       {"case": "xác nhận pending_id của phiên khác trong phiên của mình", "expected_http": 409, "expected_error": "no_pending_return", "expected_records": 0},
-      {"case": "xác nhận khi phiên đã hết hạn (đồng hồ giả qua 30 phút không hoạt động)", "expected_http": 404, "expected_error": "session_not_found", "expected_records": 0},
+      {"case": "xác nhận khi phiên đã hết hạn (đồng hồ giả: thời gian không hoạt động lớn hơn 1800 giây)", "idle": "30:01", "idle_source": "thiết kế v4.5 mục 6, hết hạn khi lớn hơn 1800 giây; 30:00 phiên còn (ac_21.ttl_boundary_tests)", "expected_http": 404, "expected_error": "session_not_found", "expected_records": 0},
       {"case": "lượt tạo yêu cầu trả HTTP 503 (client Ollama giả trả chậm)", "expected_pending_after": null, "expected_confirm_http": 409, "expected_error": "no_pending_return", "expected_records": 0},
       {"case": "một vòng có 2 lời gọi create_return_request (client Ollama giả)", "expected_pending_return": "yêu cầu của lời gọi thứ 2", "confirm_first_pending_id": {"http": 409, "error": "no_pending_return"}, "expected_records_before_click": 0},
       {"case": "lượt sau lượt tạo khi yêu cầu chờ còn", "expected_pending_return": "khác null, bằng yêu cầu chờ hiện có"},
