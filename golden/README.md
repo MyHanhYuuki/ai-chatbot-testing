@@ -93,7 +93,7 @@ Một trường, một vai trò (G1-1-04):
   - `notes` của từng kịch bản không ghi lại các trường hợp đã thuộc quy tắc chung (ví dụ gọi lại `lookup_order` ở lượt sau).
 - `confirm`: danh sách bước bấm nút: `after_turn`, `pending_id_from` (`turn-n` là `pending_id` của response lượt n, `setup` là của phiên setup), `expect_http`, `expect_error`, `records_after`; `null` khi không bấm nút.
 - `expected_return_records`: bản ghi kỳ vọng sau kịch bản; `reason` không so chuỗi (do model sinh), chỉ kiểm khác rỗng, tối đa 300 ký tự và tiêu chí `reason-from-customer`.
-- `expected_tool_result.rule` của S-017-01, S-017-04 dựa trên thứ tự xét điều kiện giả định ở `acceptance-params.json` khối `ac_17.check_order` (G1-1-13).
+- `expected_tool_result.rule` của S-017-01, S-017-04 theo thứ tự xét điều kiện ở thiết kế v4.5 mục 7.4, chép vào `acceptance-params.json` khối `ac_17.check_order` (G1-1-13).
 - Mọi kịch bản chạy với `APP_TODAY` = `2026-12-01`, phiên mới, file đổi trả xoá trước mỗi kịch bản và mỗi lần lặp.
 - Notes chứa `khong-ton-tai` ở kịch bản cố ý dùng mã đơn không có trong dữ liệu (S-015-01, S-015-05).
 
@@ -125,8 +125,8 @@ Dựng theo đề xuất mặc định của `qa/q-and-a.md` và spec lần 7; n
 ## Giới hạn và phụ thuộc
 - **TQ-06 còn Open** (`bot-dev` quyết): mọi kịch bản tạo yêu cầu đổi trả cho khách nêu mã sản phẩm; trường hợp khách chỉ nêu tên sản phẩm (TVP-111) chưa đo ở v1, nên rủi ro chọn nhầm `sku` (R-20) chỉ đo một phần (S-018-05, S-018-08).
 - **DK-TQ-01**: đáp án S-019-01, S-019-03, S-019-09 dùng `today`, `days_since_delivered` của `lookup_order` (thiết kế 7.2); đúng khi DK-TQ-01 được `qa-reviewer` xác nhận (KI-01). Số ngày tính từ `APP_TODAY` và `delivered_date` theo thiết kế 7.4, không chép từ output của tool.
-- **Thứ tự xét điều kiện đổi trả** (G1-1-13): thiết kế 7.4 chưa ghi; `acceptance-params.json` khối `ac_17.check_order` ghi thứ tự giả định, chờ `product-owner` ghi vào thiết kế trước khi khoá.
-- **Phép so hết hạn phiên ở đúng 30 phút** (G1-1-17): thiết kế 6 chưa ghi lớn hơn hay lớn hơn hoặc bằng; `acceptance-params.json` khối `ac_21.ttl_boundary_tests` ghi diễn giải của `test-impl`, chờ xác nhận.
+- **Thứ tự xét điều kiện đổi trả** (G1-1-13): `status` → `sku_in_order` → `window` → `category` → `duplicate`, dừng ở điều kiện trượt đầu (thiết kế v4.5 mục 7.4); chép vào `acceptance-params.json` khối `ac_17.check_order`.
+- **Hết hạn phiên** (G1-1-17): phiên hết hạn khi thời gian không hoạt động lớn hơn 1800 giây (thiết kế v4.5 mục 6); `acceptance-params.json` khối `ac_21.ttl_boundary_tests`: 29:59 và 30:00 còn, 30:01 hết.
 - **`reason-from-customer` không nhận `sku`** (G1-1-15): ở S-018-08, lý do gắn nhầm sản phẩm (ví dụ "kêu to" của máy ép gắn cho bộ chia) không bị bắt; muốn đo thì người dùng thêm `sku` vào đầu vào ở spec 4.1.1.
 - **Quy ước `is-refusal`**: `PASS` nghĩa là câu trả lời là từ chối (`judge/config.json` mục `verdict_meaning`); script AC-7 đếm `PASS` là từ chối nhầm.
 - **Viewpoint ngoài golden v1**: 60 viewpoint ghi `ngoai-golden-v1` ở `qa/viewpoint.csv` không có câu hay kịch bản (spec-review mục 6.5); TVP-111 (chờ TQ-06), TVP-114 (TQ-29), TVP-120 (TQ-28) cũng chưa có.
@@ -163,14 +163,13 @@ Không đổi cỡ tập (30 câu, 44 kịch bản), không đổi tiêu chí gi
 | G1-1-06 | G-020 viết lại giữ "chỉ cần", dùng "nhan tin" để không đọc thành "nhấn"; soát 4 biến thể còn lại, ghi đủ từ đã đổi trong `relation` | `golden-v1.jsonl` |
 | G1-1-09 | Khách nói cả 2 chiếc SP-4108 ở S-016-03 lượt 2, S-016-05, S-018-02, S-018-08 | `scenarios-v1.jsonl`, README mục TQ-29 |
 | G1-1-11 | S-018-04 đổi `viewpoint_id` sang TVP-110 | `scenarios-v1.jsonl` |
-| G1-1-13 | Thêm 2 ca `status` (DH-3016, DH-3029) và thứ tự xét giả định `check_order` | `acceptance-params.json`, `scenarios-v1.jsonl` |
+| G1-1-13 | Thêm 2 ca `status` (DH-3016, DH-3029) và thứ tự xét `check_order` theo thiết kế v4.5 mục 7.4 | `acceptance-params.json`, `scenarios-v1.jsonl` |
 | G1-1-14 | Đổi ví dụ trùng câu golden ở `is-refusal`, `faithful-to-context`, `answer-correct` | `judge/` |
 | G1-1-15 | Bỏ cụm "đúng phần lý do của sản phẩm tương ứng" ở S-018-08; ghi giới hạn | `scenarios-v1.jsonl`, README |
 | G1-1-16 | README dòng cỡ tập; notes G-026 (tại nhà hàng), G-029 (`05#5`); G-021 giữ "đổi ý", `relation` ghi đủ | README, `golden-v1.jsonl` |
-| G1-1-17 | AC-21 thêm ca 29:59, 30:00, 30:01; AC-32, AC-18 ghi đơn vị đếm ký tự NFC, thêm ca 1000 và 1001 ký tự có dấu | `acceptance-params.json` |
+| G1-1-17 | AC-21 thêm ca 29:59, 30:00, 30:01 theo thiết kế v4.5 mục 6; AC-32, AC-18 ghi đơn vị đếm ký tự NFC, thêm ca 1000 và 1001 ký tự có dấu | `acceptance-params.json` |
 | Spec lần 7 | Rubric `faithful-to-context` thêm `<cau_hoi>` (sửa file v1 vì chưa khoá); README và notes G-025, G-028, G-030 sửa theo AC-6 mới | `judge/faithful-to-context-v1.md`, README, `golden-v1.jsonl` |
 
 Việc chưa xử lý hoặc cần bên khác:
-- `product-owner`: ghi thứ tự xét điều kiện vào thiết kế 7.4 (G1-1-13) và phép so hết hạn phiên ở đúng 30 phút vào thiết kế 6 (G1-1-17); khác giả định ở `acceptance-params.json` thì `test-impl` sửa trước khi khoá.
 - Orchestrator: G1-1-10, G1-1-12, G1-1-18, G1-1-19 (lệnh, file bằng chứng G1, nguồn `DISABLE_AUTOUPDATER`).
 - Người dùng: chốt AC-6 và đầu vào `faithful-to-context` (spec lần 7), DK-G0-15 theo 519 lượt; quyết có thêm `sku` vào đầu vào `reason-from-customer` không (G1-1-15).

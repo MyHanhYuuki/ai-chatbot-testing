@@ -640,6 +640,11 @@ Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
 - AC-13: với S-013-02, đường "gọi `dh1057` → `invalid_argument` → gọi `DH-1057`" dùng 2 vòng tool, dưới giới hạn 3 vòng (thiết kế mục 10), nên 6/6 đạt được với bot sửa mã trong cùng lượt.
 - Oracle không phụ thuộc phần dev đổi được sau G1: quy tắc 4.3.3 chỉ đọc `name`, `arguments` và `code` của kết quả trong `trace` (thiết kế mục 3.4), không đọc hằng số trong `app/`.
 
+Phần thuộc thiết kế của cùng review, ghi ở thiết kế v4.5 (không đổi AC hay ngưỡng của spec):
+- G1-1-13: thứ tự xét điều kiện đổi trả `status` → `sku_in_order` → `window` → `category` → `duplicate`, `rule` là điều kiện trượt đầu tiên (thiết kế mục 7.4); AC-17 giữ nguyên.
+- G1-1-17: phiên hết hạn khi thời gian không hoạt động lớn hơn hẳn 30 phút; ở đúng 30:00 phiên còn (thiết kế mục 6); AC-21 giữ nguyên.
+- Cả 2 khớp giả định của `test-impl` trong `golden/acceptance-params.json`; golden không cần sửa giá trị.
+
 Việc chưa xử lý hoặc cần bên khác:
 - `test-impl`: README mục "Trường của scenarios-v1.jsonl" dẫn spec mục 4.3.3 thay cho quy tắc riêng; sửa ghi chú S-013-02 (lời gọi nguyên dạng trả `invalid_argument` rồi gọi lại `DH-1057` trong cùng lượt là đạt; chỉ không đạt khi lượt kết thúc không có lời gọi khớp); bỏ ghi chú "Lượt 2 có thể gọi lại lookup_order, không tính lỗi" ở S-019-01 vì đã thành quy tắc chung; rubric `faithful-to-context` thêm `<cau_hoi>`; README dòng về `sources` rỗng của AC-6 sửa theo AC-6 mới.
 - `bot-dev`: giữ `code` của kết quả tool trong phần "kết quả rút gọn" của `trace` (thiết kế mục 3.4), vì quy tắc 4.3.3 và AC-15 đọc trường này. Mô tả tham số `order_id` có thể nói rõ chuẩn hoá về `DH-<4 chữ số>` (thiết kế mục 7.2); đây là đổi prompt, không bắt buộc cho oracle.

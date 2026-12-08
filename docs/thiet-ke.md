@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6.
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17), ghi ở mục "Lịch sử sửa đổi".
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -181,6 +181,10 @@ Số đo trên máy đo ngày 08/12/2026:
 - `session_id` sinh bằng `secrets.token_urlsafe(16)`: 16 byte ngẫu nhiên, tức 128 bit.
 - `history` giữ tối đa 10 lượt gần nhất (ước tính); lượt cũ hơn bị bỏ.
 - Phiên hết hạn sau 30 phút không hoạt động (ước tính); dọn khi có request mới.
+- Phép so hết hạn (G1-1-17): thời gian không hoạt động = giờ nhận request trừ `last_active`, tính bằng giây theo hàm đồng hồ ở dòng dưới; phiên hết hạn khi thời gian này lớn hơn hẳn 1800 giây (`>`), không phải lớn hơn hoặc bằng.
+  - Ở đúng 30:00 phiên còn, request xử lý bình thường; 29:59 còn; 30:01 hết hạn, trả HTTP 404 `session_not_found` (mục 3.3), áp cho cả request hỏi và request xác nhận (mục 7.3).
+  - Request tìm thấy phiên còn hạn đặt `last_active` bằng giờ nhận request, bất kể mã HTTP trả về (`bot-dev` xác nhận khi viết code).
+  - Bước dọn và bước tra phiên của request dùng cùng một phép so, để phiên ở đúng 30:00 không bị dọn trước khi tra.
 - Tối đa 200 phiên trong bộ nhớ (ước tính); vượt thì xoá phiên ít hoạt động nhất.
 - Đồng hồ lấy qua một hàm có thể thay trong test.
 
@@ -294,6 +298,17 @@ Hệ quả:
 | `category` | Danh mục của sản phẩm không thuộc danh sách loại trừ |
 | `sku_in_order` | `sku` có trong đơn |
 | `duplicate` | Chưa có yêu cầu đổi trả cho cùng `order_id` và `sku` trong file đổi trả |
+
+Thứ tự xét và mã `rule` khi nhiều điều kiện cùng trượt (G1-1-13):
+- Thứ tự cố định: `status` → `sku_in_order` → `window` → `category` → `duplicate`; xét sau bước kiểm tham số (`invalid_argument`, mục 7.1) và bước kiểm quyền sở hữu (`not_found`, mục 7.3 bước 2).
+- Dừng ở điều kiện trượt đầu tiên; `rule` là đúng một mã của điều kiện đó (chuỗi, không phải mảng); các điều kiện sau không được xét.
+- Lý do của thứ tự (diễn giải):
+  - `status` trước `window`: đơn không ở `da_giao` có `delivered_date` = `null`, không tính được `d`; 3 đơn DH-2033 (`dang_giao`), DH-3016 (`cho_xu_ly`), DH-3029 (`da_huy`) trượt cả 2 điều kiện và trả `rule` = `status`.
+  - `sku_in_order` trước `category`: danh mục đọc từ dòng hàng của đơn; `sku` không có trong đơn thì không có danh mục để xét. DH-1041 với SP-4125 (thuộc DH-1057) trả `rule` = `sku_in_order`.
+  - `window` trước `category`: sản phẩm thuộc danh mục loại trừ và quá hạn trả `rule` = `window`; cả 2 mã đều dẫn tới từ chối, model giải thích theo chính sách tương ứng.
+  - `duplicate` cuối: là điều kiện duy nhất đọc file đổi trả, nằm sát bước ghi file trong cùng đoạn code đồng bộ (mục 7.3 bước 5).
+- Lúc xác nhận (mục 7.3 bước 5) server kiểm lại theo cùng thứ tự, nhưng mọi lý do trượt đều trả HTTP 409 `return_not_eligible`, không có `rule`, nên thứ tự chỉ ảnh hưởng `rule` của kết quả tool ở lượt tạo yêu cầu.
+- Thứ tự này khớp giả định `check_order` của `test-impl` trong `golden/acceptance-params.json` khối `ac_17`; giá trị `rule` kỳ vọng của S-017-01, S-017-04 và `branch_tests` không cần sửa.
 
 - Thời hạn đổi trả và danh sách danh mục loại trừ là hằng số trong `app/tools.py`, lấy theo tài liệu chính sách đổi trả viết sau G0.
 - Giá trị kỳ vọng để kiểm lại nằm trong `golden/acceptance-params.json` do `test-impl` chép từ tài liệu chính sách (spec mục 4.4); phép thử chấp nhận đọc file này, không đọc hằng số trong `app/tools.py`, nên hai nơi lệch nhau thì test fail.
@@ -565,3 +580,14 @@ Nguồn: `reviews/dot-0/chinh-sach-20261208-review-2.md`.
 
 - Để giữ số từ của tài liệu dưới 480, lượt 2 rút gọn câu chữ không đổi nghĩa ở `02#0`, `02#1`, `02#2`, `02#3`, `02#4`, `03#0`, `03#1`, `03#2`, `03#3`, `03#4`, `09#4`; bỏ câu lặp ý "một đơn có thể có sản phẩm đổi trả được và không đổi trả được" ở `02#5`.
 - Chờ orchestrator: chạy `check_policies.py`, `check_docs.py`, `check_trace.py` và lệnh kiểm số tiền hoàn ở mục 9.2.
+
+### v4.5, 08/12/2026: review G1 lần 1
+Nguồn: `reviews/dot-0/G1-20261208-1-review.md` (G1-1-13, G1-1-17). Không đổi AC, rủi ro, ngưỡng hay golden.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| G1-1-13 | Chốt thứ tự xét điều kiện đổi trả `status` → `sku_in_order` → `window` → `category` → `duplicate`, sau `invalid_argument` và `not_found`; dừng ở điều kiện trượt đầu tiên, `rule` là mã của điều kiện đó. Khớp giả định `check_order` của `test-impl`; `rule` kỳ vọng của S-017-01 (`status`), S-017-04 (`sku_in_order`) và `branch_tests` giữ nguyên | Thiết kế mục 7.4 |
+| G1-1-17 | Chốt phép so hết hạn phiên: hết hạn khi thời gian không hoạt động > 1800 giây; ở đúng 30:00 phiên còn. `last_active` đặt bằng giờ nhận request ở mọi request tìm thấy phiên còn hạn. Khớp ca 29:59, 30:00, 30:01 của `test-impl` | Thiết kế mục 6 |
+
+- `bot-dev` xác nhận 2 quy tắc trên trong gói bàn giao; đổi quy tắc thì sửa thiết kế trước khi viết code, và `test-impl` sửa giá trị kỳ vọng tương ứng qua quyết định của người dùng (golden đã khoá thì theo mục "Kiểm thử AI" của `CLAUDE.md`).
+- `test-impl`: có thể bỏ nhãn "giả định" và "diễn giải của test-impl" ở `acceptance-params.json` khối `ac_17.check_order`, `ac_21.ttl_boundary_tests` và ghi chú ở `golden/README.md`, dẫn thiết kế v4.5 mục 7.4, 6; không đổi giá trị nào.

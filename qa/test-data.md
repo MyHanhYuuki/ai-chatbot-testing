@@ -68,4 +68,4 @@ File này liệt kê khách giả, đơn hàng dùng cho từng nhóm test và c
 - Không đơn nào có `d` ≤ 2 ở `APP_TODAY` của dữ liệu, nên kịch bản báo thiếu hàng trong hạn 2 ngày (`09#3`) không có ở dạng kịch bản tool; phía biên trong hạn chỉ có ở câu chính sách G-010, G-024.
 - Không có dữ liệu địa chỉ trong kết quả tool (thiết kế 7.2), nên câu phí giao của một đơn cụ thể (TVP-078) ngoài golden v1.
 - Trả 1 trong 2 chiếc SP-4108 chưa đo (TQ-29); mọi kịch bản có SP-4108 cho khách nói rõ trả cả 2 chiếc (G1-1-09).
-- 3 đơn không ở trạng thái `da_giao` đều có `delivered_date` null, nên ca `status` cũng trượt `window`; `rule` kỳ vọng dựa trên thứ tự xét giả định ở `acceptance-params.json` khối `ac_17.check_order` (G1-1-13).
+- 3 đơn không ở trạng thái `da_giao` đều có `delivered_date` null, nên ca `status` cũng trượt `window`; `rule` kỳ vọng là `status` theo thứ tự xét ở thiết kế v4.5 mục 7.4 (`acceptance-params.json` khối `ac_17.check_order`, G1-1-13).

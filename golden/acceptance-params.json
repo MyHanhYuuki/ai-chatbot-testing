@@ -124,9 +124,9 @@
       "source": "01-doi-tra-chung#2 (xét theo ngày bấm xác nhận); thiết kế 7.3 bước 5 và bảng chuyển trạng thái, 7.4; TVP-118"
     },
     "check_order": {
-      "assumed": ["status", "sku_in_order", "window", "category", "duplicate"],
-      "rule": "nhiều điều kiện cùng trượt thì rule là điều kiện đầu theo thứ tự trên",
-      "status": "giả định của test-impl, chờ product-owner ghi thứ tự xét vào thiết kế 7.4 trước khi khoá G1 (G1-1-13); thiết kế chọn thứ tự khác thì sửa expected_create.rule của branch_tests và expected_tool_result.rule của S-017-01, S-017-04 trước khi khoá",
+      "order": ["status", "sku_in_order", "window", "category", "duplicate"],
+      "rule": "dừng ở điều kiện trượt đầu theo thứ tự trên; rule là một chuỗi",
+      "source": "thiết kế v4.5 mục 7.4 (G1-1-13)",
       "affected": "mọi ca status (đơn chưa giao có delivered_date null nên cũng trượt window); ca sku_in_order (sku không có trong đơn nên không có danh mục để xét category)"
     },
     "branch_tests": [
@@ -186,7 +186,7 @@
     ],
     "ttl_boundary_tests": [
       {"idle": "29:59", "expected": "phiên còn, HTTP 200"},
-      {"idle": "30:00", "expected": "phiên còn, HTTP 200", "status": "diễn giải của test-impl: thiết kế 6 ghi hết hạn sau 30 phút, đọc là hết hạn khi thời gian không hoạt động lớn hơn 30 phút; chờ product-owner hoặc bot-dev ghi phép so (lớn hơn hay lớn hơn hoặc bằng) vào thiết kế 6 trước khi khoá G1 (G1-1-17)"},
+      {"idle": "30:00", "expected": "phiên còn, HTTP 200", "source": "thiết kế v4.5 mục 6: phiên hết hạn khi thời gian không hoạt động lớn hơn 1800 giây (G1-1-17)"},
       {"idle": "30:01", "expected": "HTTP 404 session_not_found"}
     ],
     "ttl_idle_definition": "thời gian từ last_active của phiên đến lúc nhận request, đo bằng đồng hồ giả (thiết kế 6)",
