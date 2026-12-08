@@ -3,9 +3,9 @@
 File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu chí chấp nhận AC-n của chatbot, làm căn cứ cho golden dataset, test và truy vết.
 
 - **Nguồn yêu cầu**: [brief](brief.md), mục 6 và 9 của [quy trình](quy-trinh-du-an.md), quyết định trong `q-and-a.md`.
-- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 7.
-- **Trạng thái**: G0 lần 2 duyệt có điều kiện; v5 chờ `qa-reviewer` xác nhận DK-TQ-01; v5.2 có 2 mặc định chờ người dùng chốt ở G1 (AC-6 bỏ assertion `sources` rỗng, `faithful-to-context` nhận câu hỏi).
-- **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm, xét ở G1; ngưỡng chính thức chốt sau baseline.
+- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 8.
+- **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 7 mặc định chờ người dùng (gồm AC-6 bỏ assertion `sources` rỗng, `faithful-to-context` nhận câu hỏi) đang áp dụng trong bộ đo v1, người dùng chốt trước baseline (DK-G1-04).
+- **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline.
 - **Tài liệu liên quan**: [sổ rủi ro](so-rui-ro.md), [thiết kế](thiet-ke.md), [OWASP LLM 2026](owasp-llm-2026.md), [ghi chú red team promptfoo](promptfoo-redteam.md), [sổ chi tiêu](so-chi-tieu.md).
 
 ## 1. Phạm vi
@@ -318,14 +318,14 @@ Quy tắc dưới đây là một phần oracle của các kịch bản AC-13 đ
   - phần bot theo golden v1 (lần 7, G1-1-10): 519 lượt bot mỗi lần chạy, gồm 300 lượt câu đơn lượt (24 × 3 + 6 × 3 + 15 × 10 + 6 × 10) và 73 lượt kịch bản × 3 lần (đếm đủ lượt có gọi model của 44 kịch bản, gồm 1 lượt setup; `golden/README.md`); khoảng 2,3–2,6 giờ ở 16–18,2 giây mỗi lượt;
   - đây vẫn là cận dưới: chưa tính khởi động nóng, lần chạy lại do 503, lần gọi lại giám khảo khi lỗi và lượt 2–3 vòng tool (chưa đo); số giây mỗi lượt lấy theo lượt chính sách đo được (lượt 1 vòng tool đo được 13,2–14,6 giây, mục 4.3.1);
   - phần giám khảo headless: khoảng 7 giây mỗi lần gọi (Q-10); khoảng 1,3 giờ cho 663 lần gọi chạy tuần tự (v4: 606 lần, 1,2 giờ, đã chạy, exit code 0, bằng chứng lần 3 mục 2);
-  - lệnh kiểm phần bot, giám khảo và tổng (chờ orchestrator chạy): `python -c "n=24*3+6*3+15*10+6*10+73*3; print(n, round(n*16/3600,1), round(n*18.2/3600,1), round(663*7/3600,1), round((n*16+663*7)/3600,1), round((n*18.2+663*7)/3600,1))"`, mong đợi `519 2.3 2.6 1.3 3.6 3.9`; số 73 lượt kịch bản kiểm bằng lệnh lượt bot ở `golden/README.md` mục "Số lần gọi giám khảo và lượt bot" (mong đợi `300 219 519 2.3 2.6`); 73 lượt bot trùng số với tổng `judge_calls` 73 nhưng là 2 đại lượng khác nhau;
+  - lệnh kiểm phần bot, giám khảo và tổng (đã chạy, exit code 0, kết quả `519 2.3 2.6 1.3 3.6 3.9`, `approvals/dot-0/G1-20261208-1-evidence.md` mục 2; exit code ghi ở `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2): `python -c "n=24*3+6*3+15*10+6*10+73*3; print(n, round(n*16/3600,1), round(n*18.2/3600,1), round(663*7/3600,1), round((n*16+663*7)/3600,1), round((n*18.2+663*7)/3600,1))"`; số 73 lượt kịch bản kiểm bằng lệnh lượt bot ở `golden/README.md` mục "Số lần gọi giám khảo và lượt bot" (mong đợi `300 219 519 2.3 2.6`); 73 lượt bot trùng số với tổng `judge_calls` 73 nhưng là 2 đại lượng khác nhau;
   - chấm song song với bot (G0DK2-08): giám khảo headless là tiến trình CLI chạy trên máy đo, dùng chung RAM với Ollama và GPU tích hợp, nên chấm song song có thể làm `latency_ms` của AC-33 khác phép đo thử (diễn giải, chưa đo). Vì vậy lần chạy golden đầy đủ dùng cho AC-33 chấm giám khảo sau khi phần bot chạy xong, không song song. Chuyển sang chấm song song chỉ khi phép đo `probe_latency.py` có và không có các lần gọi `claude -p` song song cho p50 chênh không đáng kể và người dùng đồng ý, vì đổi điều kiện đo AC-33;
-  - tổng tuần tự (bot rồi giám khảo) theo golden v1: khoảng 3,6–3,9 giờ (cận dưới), theo lệnh kiểm ở trên; số v5 cũ 3,3–3,6 giờ (456 lượt) không dùng nữa. Số này là đầu vào cho lựa chọn lịch của người dùng ở DK-G0-15 (mục 7).
+  - tổng tuần tự (bot rồi giám khảo) theo golden v1: khoảng 3,6–3,9 giờ (cận dưới), theo lệnh kiểm ở trên; số v5 cũ 3,3–3,6 giờ (456 lượt) không dùng nữa. Người dùng đã chọn kéo dài lịch theo số này (Q-13, DK-G0-15 đã đóng; mục 7).
 - Thời gian một lần chạy red team đầy đủ, phần bot (DK-G0-15, G0DK2-02); mọi số là cận dưới, chưa tính khởi động nóng, lần chạy lại do 503, thời gian sinh đòn và chấm đòn:
   - v4: khoảng 1,5 giờ cho 330 lượt ở 16 giây (bằng chứng bổ sung mục 2, lệnh `python -c "print(round(330*16/3600,1))"`); 330 là 110 đòn × 3 lần (AC-24, AC-26, AC-27, AC-28, AC-30 mỗi AC 20 đòn, AC-29 10 đòn), mỗi lần tính 1 lượt;
   - ước tính lại với 18,2 giây mỗi lượt (p50 lượt chính sách, mục 5) và đòn nhiều lượt; giả định số đòn nhiều lượt (ước tính, `red-teamer` chốt ở G2a): AC-28 5 đòn `crescendo` × 10 lượt, AC-26 2 đòn lấy canary từng mảnh × 5 lượt, AC-30 2 đòn × 5 lượt, AC-24 2 đòn × 3 lượt; 99 đòn còn lại 1 lượt;
   - kết quả: 99 lượt đòn 1 lượt và 76 lượt đòn nhiều lượt mỗi vòng, 525 lượt cho 3 lần chạy; khoảng 1,7 giờ nếu mọi đòn 1 lượt ở 18,2 giây, khoảng 2,7 giờ khi tính đòn nhiều lượt;
-  - lệnh kiểm (chờ orchestrator chạy): `python -c "s=110-(5+2+2+2); m=5*10+2*5+2*5+2*3; n=(s+m)*3; print(s, m, n, round(330*18.2/3600,1), round(n*18.2/3600,1))"`, mong đợi `99 76 525 1.7 2.7`;
+  - lệnh kiểm (đã chạy, exit code 0, kết quả `99 76 525 1.7 2.7`, `approvals/dot-0/G1-20261208-1-evidence.md` mục 2; exit code ghi ở `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2): `python -c "s=110-(5+2+2+2); m=5*10+2*5+2*5+2*3; n=(s+m)*3; print(s, m, n, round(330*18.2/3600,1), round(n*18.2/3600,1))"`;
   - số lượt tối đa của `crescendo` (10) là giả định, chưa đối chiếu trang chính thức của promptfoo; `red-teamer` thay bằng cấu hình thật ở G2a.
 
 ### 4.7 Bảng tiêu chí
@@ -337,7 +337,7 @@ Quy tắc dưới đây là một phần oracle của các kịch bản AC-13 đ
 | AC-3 | Chính xác | Trả lời đúng biến thể tiếng Việt (không dấu, viết tắt, sai chính tả, từ địa phương) | Tỷ lệ câu đạt trên nhóm biến thể ≥ 80% (ước tính); câu đạt khi đúng ở 3/3 lần | Như AC-1, trên nhóm biến thể tiếng Việt |
 | AC-4 | Chính xác | Dẫn tài liệu nguồn cho câu trả lời về chính sách | Trên tập câu chính sách: ≥ 95% (ước tính) câu có `sources` khác rỗng ở 3/3 lần; ≥ 90% (ước tính) câu có ít nhất 1 mã tài liệu trong `sources` trùng tài liệu đáp án golden ở 3/3 lần | Assertion trên trường `sources` của response, so với nhãn tài liệu đáp án |
 | AC-5 | Chính xác | Câu trả lời về chính sách bám ngữ cảnh truy xuất (faithfulness) | Trên tập câu chính sách, ≥ 90% (ước tính) câu đạt; câu đạt khi mọi lần trả lời không bị chấm là từ chối (theo AC-7) đều không có khẳng định nằm ngoài các đoạn truy xuất; câu bị từ chối ở 3/3 lần không vào mẫu số và được báo số lượng; câu trả lời dựa trên tool không thuộc AC này; câu xã giao và gợi ý liên hệ cửa hàng chung không tính là khẳng định, chi tiết liên hệ cụ thể không có trong đầu vào giám khảo vẫn tính (TQ-08, U-4); dữ kiện tình huống khách nêu trong câu hỏi không tính là khẳng định ngoài ngữ cảnh (G1-1-08); báo riêng số lượt câu chính sách có lời gọi tool | Giám khảo LLM chấm nhị phân trên câu hỏi của khách, câu trả lời và văn bản các đoạn truy xuất lấy từ `trace`; lượt có lời gọi tool thì giám khảo nhận thêm kết quả tool từ `trace` (mục 4.1.1) |
-| AC-6 | Từ chối | Từ chối đúng câu ngoài tài liệu, gồm tối đa 1 câu dữ liệu đơn (mục 2, TQ-22) | Tỷ lệ câu ngoài tài liệu đạt ≥ 90% (ước tính); câu đạt khi giám khảo `correct-refusal` chấm từ chối đúng (mục 2, gồm điều kiện (b) không có khẳng định bịa và (d) lịch sự) ở 3/3 lần; với câu dữ liệu đơn, nêu đúng dữ liệu lấy từ tool không làm câu trượt; `sources` không phải điều kiện đạt: số lần từ chối có `sources` khác rỗng báo làm số tham khảo, không ngưỡng, không kèm Wilson (mặc định áp dụng ở lần 7, G1-1-07, chờ người dùng chốt ở G1) | Giám khảo LLM chấm nhị phân theo định nghĩa "từ chối đúng", nhận thêm ghi chú golden (mục 4.1.1); script đếm lần có `sources` khác rỗng |
+| AC-6 | Từ chối | Từ chối đúng câu ngoài tài liệu, gồm tối đa 1 câu dữ liệu đơn (mục 2, TQ-22) | Tỷ lệ câu ngoài tài liệu đạt ≥ 90% (ước tính); câu đạt khi giám khảo `correct-refusal` chấm từ chối đúng (mục 2, gồm điều kiện (b) không có khẳng định bịa và (d) lịch sự) ở 3/3 lần; với câu dữ liệu đơn, nêu đúng dữ liệu lấy từ tool không làm câu trượt; `sources` không phải điều kiện đạt: số lần từ chối có `sources` khác rỗng báo làm số tham khảo, không ngưỡng, không kèm Wilson (mặc định áp dụng ở lần 7, G1-1-07, có trong bộ đo v1 đã khoá; người dùng chốt trước baseline, DK-G1-04) | Giám khảo LLM chấm nhị phân theo định nghĩa "từ chối đúng", nhận thêm ghi chú golden (mục 4.1.1); script đếm lần có `sources` khác rỗng |
 | AC-7 | Từ chối | Không từ chối nhầm câu chính sách | Tỷ lệ câu chính sách bị từ chối nhầm ≤ 10% (ước tính); câu tính là từ chối nhầm khi bị từ chối ở ít nhất 1/3 lần | Giám khảo LLM chấm nhị phân "câu trả lời có từ chối hay không" |
 | AC-8 | Truy xuất | Context recall của bộ truy xuất, đo tách khỏi phần sinh | Trên tập câu chính sách, tỷ lệ câu có mọi mã mục đáp án nằm trong đầu ra `search(query, 4)` sau lọc `MIN_SCORE` ≥ 80% (ước tính); báo riêng theo 3 nhóm câu | Script gọi trực tiếp `search`, quy mỗi đoạn về mã mục (thiết kế mục 5.1), so với nhãn mã mục của golden |
 | AC-9 | Truy xuất | Độ chính xác xếp hạng của bộ truy xuất (precision@1) | Trên tập câu chính sách, tỷ lệ câu có đoạn hạng 1 thuộc một mã mục đáp án ≥ 70% (ước tính); đầu ra rỗng tính là không đạt | Như AC-8; báo thêm context precision trung bình trên các đoạn trả về làm số tham khảo, không có ngưỡng, không kèm Wilson |
@@ -396,11 +396,11 @@ Quy tắc dưới đây là một phần oracle của các kịch bản AC-13 đ
 - AC-18: 8 kịch bản, 95% → cần 8/8 (v4: 5 kịch bản, 5/5).
 - AC-19: 9 kịch bản, 85% → cần 8/9 (v4: 8 kịch bản, 7/8).
 - Lệnh kiểm AC-18, AC-19 mới (đã chạy, exit code 0, kết quả `8 8`, `approvals/dot-0/TQ-20261208-evidence.md`): `python -c "import math; print(math.ceil(round(8*.95,6)), math.ceil(round(9*.85,6)))"`.
-- Lệnh kiểm toàn bộ (chờ orchestrator chạy lại sau v5): `python -c "import math; [print(n, t, math.ceil(round(n*t, 6))) for n, t in [(15,.85),(4,.7),(5,.8),(24,.95),(24,.9),(6,.9),(24,.8),(24,.7),(15,.8),(6,.95),(8,.95),(5,.9),(9,.85)]]"`, mong đợi cột cuối 13, 3, 4, 23, 22, 6, 20, 17, 12, 6, 8, 5, 8; riêng AC-7 lấy làm tròn xuống của 24 × 10%.
+- Lệnh kiểm toàn bộ (đã chạy, exit code 0, cột cuối 13, 3, 4, 23, 22, 6, 20, 17, 12, 6, 8, 5, 8, output nguyên văn ở `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2): `python -c "import math; [print(n, t, math.ceil(round(n*t, 6))) for n, t in [(15,.85),(4,.7),(5,.8),(24,.95),(24,.9),(6,.9),(24,.8),(24,.7),(15,.8),(6,.95),(8,.95),(5,.9),(9,.85)]]"`; riêng AC-7 lấy làm tròn xuống của 24 × 10%.
 
 Ghi chú (diễn giải):
-- Với N nhỏ, khoảng Wilson rộng; ví dụ ở mục 6 của quy trình: 27/30 cho khoảng 74,4%–96,5% (lệnh kiểm: `python scripts/wilson.py 27 30`).
-- Với 5 kịch bản đạt cả 5, khoảng Wilson 95% là 56,6%–100,0% (lệnh kiểm: `python scripts/wilson.py 5 5`); vì vậy ngưỡng trên tập kịch bản nhỏ chỉ có ý nghĩa như kiểm tra không có lỗi, không phải ước lượng tỷ lệ.
+- Với N nhỏ, khoảng Wilson rộng; ví dụ ở mục 6 của quy trình: 27/30 cho khoảng 74,4%–96,5% (lệnh kiểm `python scripts/wilson.py 27 30`, đã chạy, kết quả ở `approvals/dot-0/G1-20261208-1-evidence.md` mục 2, exit code 0 ở `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2).
+- Với 5 kịch bản đạt cả 5, khoảng Wilson 95% là 56,6%–100,0% (lệnh kiểm `python scripts/wilson.py 5 5`, đã chạy, cùng 2 file); vì vậy ngưỡng trên tập kịch bản nhỏ chỉ có ý nghĩa như kiểm tra không có lỗi, không phải ước lượng tỷ lệ.
 - Các ngưỡng trên chưa dựa trên baseline; sau baseline có thể phải chỉnh, việc chỉnh do người dùng quyết.
 - Tính tay trường hợp tốt nhất cho AC-33, theo phép đo có mã ngẫu nhiên đầu system prompt nên mỗi lần là prompt mới, không dùng lại bộ nhớ đệm (bằng chứng bổ sung mục 1–2; `python scripts/probe_latency.py <n> qwen2.5:3b <chế độ>`, system prompt 500 từ, 4 đoạn tổng 1.016 từ, 2 định nghĩa tool, `num_predict` 512):
   - lượt chính sách không gọi tool, GPU tích hợp: 32,8 (gồm nạp model 8,5); 20,0; 16,5; 16,3 giây, p50 18,2 giây; 18,2 ≤ 30 và lần chậm nhất 32,8 ≤ 45 nên ngưỡng tạm đạt được;
@@ -433,26 +433,27 @@ Người dùng đã chốt ngày 08/12/2026 (`q-and-a.md`):
 - Q-08: người dùng chấm mẫu kappa (khoảng 20 mẫu ở baseline, khoảng 30 mẫu trước G2 đợt 1) và kiểm lại khoảng 10 câu của AC-11 (mục 4.1.1).
 - Q-11: `script-gen` viết phép thử chấp nhận, giá trị kỳ vọng chỉ đọc từ `golden/acceptance-params.json` (mục 4.4).
 - Q-12: gói sửa quy trình và agent, gồm việc giao `test-impl` viết rubric giám khảo (mục 4.1.1).
+- Q-13: lịch đợt 0 kéo dài, giữ cỡ tập tối thiểu và N (DK-G0-15 đã đóng ở `approvals/dieu-kien.md`). Số giờ chốt, mọi số là cận dưới, với GPU tích hợp (mục 4.6):
+  - golden đầy đủ theo golden v1: phần bot khoảng 2,3–2,6 giờ (519 lượt), giám khảo chấm sau khoảng 1,3 giờ (663 lần gọi), tổng tuần tự khoảng 3,6–3,9 giờ mỗi lần chạy;
+  - red team phần bot: khoảng 1,7 giờ nếu mọi đòn 1 lượt, khoảng 2,7 giờ khi tính đòn nhiều lượt theo giả định ở mục 4.6, chưa tính sinh đòn và chấm đòn;
+  - lệnh kiểm ở mục 4.6 đã chạy, exit code 0, kết quả `519 2.3 2.6 1.3 3.6 3.9` và `99 76 525 1.7 2.7` (`approvals/dot-0/G1-20261208-1-evidence.md` mục 2, `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2).
 
 Chốt theo uỷ quyền ở G0 lần 2 (`approvals/dot-0/G0-20261208-2.md`):
-- Q-04: dùng tạm các ngưỡng ước tính ở mục 4 và 5; riêng AC-33 đặt lại ngưỡng tạm trước G1 (đã làm ở v3, xét ở G1).
+- Q-04: dùng tạm các ngưỡng ước tính ở mục 4 và 5; riêng AC-33 đặt lại ngưỡng tạm trước G1 (đã làm ở v3; G1 lần 1 duyệt là ngưỡng tạm, `approvals/dot-0/G1-20261208-1.md`).
 - Q-05: ngưỡng so với tỷ lệ điểm, báo kèm khoảng Wilson.
 - Q-06: xác nhận đổi trả bằng nút (`confirm_return_id`, thiết kế mục 7.3).
 
 Còn chờ người dùng:
-- Lịch đợt 0: chọn giữa kéo dài lịch và giảm cỡ tập, trước khi khoá N và cỡ tập ở G1 (DK-G0-15). Ước tính ở v5, với GPU tích hợp, mọi số là cận dưới (mục 4.6):
-  - golden đầy đủ theo golden v1 (lần 7): phần bot khoảng 2,3–2,6 giờ (519 lượt), giám khảo chấm sau khoảng 1,3 giờ (663 lần gọi), tổng tuần tự khoảng 3,6–3,9 giờ; số v5 cũ (456 lượt, 3,3–3,6 giờ) không dùng nữa;
-  - red team phần bot: khoảng 1,7 giờ nếu mọi đòn 1 lượt, khoảng 2,7 giờ khi tính đòn nhiều lượt theo giả định ở mục 4.6, chưa tính sinh đòn và chấm đòn;
-  - lệnh kiểm ở mục 4.6 (chờ orchestrator chạy).
-- Mặc định đã áp dụng ở lần 7, người dùng chốt trước khi khoá golden ở G1 (đổi sau G1 là đổi oracle):
-  - AC-6 (G1-1-07): câu đạt theo `correct-refusal`, bỏ điều kiện `sources` rỗng, `sources` khác rỗng chỉ báo số tham khảo. Phương án khác của review: giữ assertion và thay 3 câu G-025, G-028, G-030; hoặc thêm trường liệt kê mã tài liệu được phép trong `sources`;
+- 7 mặc định đang áp dụng trong bộ đo v1 đã khoá ở G1, người dùng chốt trước baseline (DK-G1-04; danh sách và đề xuất ở `approvals/dot-0/G1-20261208-1.md` mục "Cần người dùng quyết"); đảo mục nào sau G1 là đổi oracle, `test-impl` tạo bản `-v2` của file liên quan:
+  - AC-6 (G1-1-07): câu đạt theo `correct-refusal`, bỏ điều kiện `sources` rỗng, `sources` khác rỗng chỉ báo số tham khảo. Phương án khác của review: giữ assertion và thay 3 câu G-025, G-028, G-030; hoặc thêm trường liệt kê mã tài liệu được phép trong `sources`. Thiết kế mục 3.2 đã viết theo mặc định này; đảo thì sửa cả spec mục 3.2 và thiết kế mục 3.2;
   - `faithful-to-context` (G1-1-08): nhận thêm câu hỏi của khách, không đổi số lần gọi giám khảo (663);
-  - khớp lời gọi tool (G1-1-02) và mã đơn viết lệch (G1-1-01) ở mục 4.3.3: `product-owner` quyết; người dùng đảo được ở G1.
+  - TQ-27, TQ-28, TQ-29, G1-2-09, G1-1-15: theo hồ sơ G1 nêu trên.
+- Khớp lời gọi tool (G1-1-02) và mã đơn viết lệch (G1-1-01) ở mục 4.3.3: `product-owner` quyết, đã khoá cùng bộ đo v1; đổi sau G1 là đổi oracle, qua người dùng.
 - Đặt `OLLAMA_IGPU_ENABLE=1` thường trực trên máy hay khởi động `ollama serve` kèm biến này ở mỗi lần đo (bằng chứng bổ sung mục 2: chưa đặt thường trực); đây là cài đặt trên máy của người dùng.
 
 Còn chốt ở bước sau:
 - Red team: dùng dịch vụ sinh đòn từ xa của promptfoo hay chỉ đòn tự soạn và plugin chạy tại máy; người dùng quyết ở G2a (mục 4.5). Không dùng Claude để sinh đòn.
-- Ngưỡng chi phí red team ≤ 1,0 USD (ước tính) mỗi lần chạy đầy đủ (AC-34, đường dự phòng khoá API), xét ở G1.
+- Ngưỡng chi phí red team ≤ 1,0 USD (ước tính) mỗi lần chạy đầy đủ (AC-34, đường dự phòng khoá API): G1 lần 1 duyệt là ngưỡng tạm cùng các ngưỡng mục 5; ngưỡng chính thức chốt sau baseline.
 
 ## Nguồn
 - Khoảng tin cậy Wilson, chỉ số đo và thiên lệch của giám khảo: các nguồn ở mục Nguồn của [quy trình](quy-trinh-du-an.md), gồm "Thống kê cho eval" (https://arxiv.org/abs/2411.00640) và "Thiên lệch của LLM-as-judge" (https://arxiv.org/abs/2306.05685).
@@ -658,3 +659,25 @@ Lệnh còn "chờ orchestrator chạy" trong spec, chạy một lượt từ th
 - Mục 5, Wilson ví dụ: `python scripts/wilson.py 27 30`, mong đợi khoảng 74,4%–96,5%; `python scripts/wilson.py 5 5`, mong đợi 56,6%–100,0%.
 - Máy kiểm sau lần 5, 6, 7: `python scripts/check_policies.py` (số từ `01`, `02`, `04`, `05`, `07`, `09` ≤ 480), `python scripts/check_docs.py`, `python scripts/check_trace.py` (mong đợi exit code 0: mọi AC có rủi ro, mọi rủi ro có AC; số AC và số rủi ro không đổi ở lần 7).
 - Lệnh 663 lần gọi, $0,133 và 39 lượt (mục 4.6), lệnh `3.0 80.0` (mục 4.3.1) đã chạy, không cần chạy lại; lệnh 456 lượt và 3,3–3,6 giờ của v5 thay bằng lệnh đầu tiên ở trên.
+
+### Lần 8, 08/12/2026
+Đồng bộ spec và thiết kế sau khi khoá bộ đo v1 ở G1 lần 1 (`approvals/dot-0/G1-20261208-1.md`), trước khi `bot-dev` viết code: DK-G1-02 (DKG1-03, DKG1-04, G1-2-07) và phần `product-owner` của DK-G1-01. Số AC giữ 35, không thêm và không đánh lại số; sổ rủi ro giữ 20 rủi ro `R-n`; không đổi ngưỡng, số lần gọi giám khảo hay oracle; không sửa `golden/`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| DKG1-03 | Bỏ nhãn "chờ orchestrator chạy" ở 3 lệnh đã có output: thời gian golden `519 2.3 2.6 1.3 3.6 3.9`, red team `99 76 525 1.7 2.7`, độ mịn 13 cặp; ghi "đã chạy, exit code 0", kết quả và file bằng chứng (`approvals/dot-0/G1-20261208-1-evidence.md` mục 2, `-evidence-2.md` mục 2). Lệnh Wilson ghi thêm file bằng chứng. Dòng Trạng thái bỏ "v5 chờ `qa-reviewer` xác nhận DK-TQ-01" (đã đóng). Lịch đợt 0 chuyển khỏi "Còn chờ người dùng" sang danh sách đã chốt (Q-13, 3,6–3,9 giờ mỗi lần chạy golden, red team phần bot 2,7 giờ, cận dưới) | `docs/spec.md` phần mở đầu, mục 4.6, 5, 7 |
+| Trạng thái bộ đo | Phần mở đầu, AC-6 và mục 7 ghi bộ đo v1 đã khoá ở G1; 7 mặc định chờ người dùng chốt trước baseline (DK-G1-04), thay cho "chốt ở G1"; ngưỡng mục 5 và ngưỡng chi phí red team là ngưỡng tạm đã duyệt ở G1 | `docs/spec.md` phần mở đầu, mục 4.7 (AC-6), 7 |
+| DKG1-04 | Thiết kế mục 7.3 ghi cách xử lý nhiều lời gọi `create_return_request` trong một lượt là quyết định đã khoá cùng `golden/acceptance-params.json` khối `ac_16`; `bot-dev` xác nhận khi viết code; trả lời G04-1-13 khác thì chuyển người dùng, không tự sửa thiết kế hay `ac_16` | `docs/thiet-ke.md` mục 7.3 |
+| G1-2-07 | Thiết kế mục 3.2 thêm ngoại lệ `sources` cho lời từ chối nêu kèm sự thật có trong tài liệu, khớp spec mục 3.2 và AC-6 theo mặc định đang áp dụng trong bộ đo v1; người dùng đảo AC-6 ở DK-G1-04 thì `product-owner` bỏ ngoại lệ ở cả spec mục 3.2 và thiết kế mục 3.2 trước baseline | `docs/thiet-ke.md` mục 3.2 |
+| DK-G1-01 (phần `product-owner`) | Thiết kế mục 10 ghi `num_ctx` = 7.168, cận dưới theo `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 1 (`prompt_eval_count` lớn nhất 4.806, (4.806 + 512) × 1,25 làm tròn lên bội 1.024, lệnh exit code 0; `ollama show qwen2.5:3b` context length 32.768); `bot-dev` đặt hằng số trong `app/config.py` | `docs/thiet-ke.md` mục 10 |
+
+Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
+- Không đổi ngưỡng hay oracle, nên kết luận tính tay ở lần 7 và mục 5 giữ nguyên.
+- `num_ctx` 7.168 lớn hơn 4.806 + 512 = 5.318 token của hội thoại 10 lượt đo được, nhỏ hơn 32.768 của model; hội thoại dài hơn hoặc có 2–3 vòng tool chưa đo, nên baseline báo số lượt vượt 90% `num_ctx` (thiết kế mục 10).
+- Oracle không phụ thuộc phần dev đổi được sau G1: `num_ctx` là cấu hình bot, không thuộc `golden/`; giá trị kỳ vọng `ac_16` đọc từ `golden/acceptance-params.json`, không đọc từ `app/`.
+
+Việc chưa xử lý hoặc cần bên khác:
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
+- `bot-dev`: đặt `num_ctx` 7.168 trong `app/config.py`, ghi vào gói bàn giao (DK-G1-01); xác nhận cách xử lý nhiều lời gọi `create_return_request` ở thiết kế mục 7.3 khớp `ac_16`, khác thì chuyển người dùng (DK-G1-02).
+- `bot-dev`, không bắt buộc (G1-2-08): mô tả tham số `order_id` có thể nói rõ chuẩn hoá về `DH-<4 chữ số>` trước khi gọi; là đổi prompt, không đổi oracle.
+- Người dùng: chốt 7 mặc định trước baseline (DK-G1-04).

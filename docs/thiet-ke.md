@@ -5,8 +5,8 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17), ghi ở mục "Lịch sử sửa đổi".
-- **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17); v4.6 sửa mục 3.2, 7.3, 10 sau khi khoá bộ đo v1 (DK-G1-01, DK-G1-02), ghi ở mục "Lịch sử sửa đổi".
+- **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá (`approvals/dot-0/G1-20261208-1.md`); giá trị kỳ vọng ở `golden/acceptance-params.json` dựa trên v4.5 nên quy tắc ở mục 6, 7.3, 7.4 đổi sau G1 là đổi oracle, qua người dùng; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
 
@@ -90,6 +90,8 @@ Số đo trên máy đo ngày 08/12/2026:
 - `pending_return` có ở mọi response HTTP 200 khi phiên còn yêu cầu chờ, không chỉ ở lượt tạo yêu cầu; yêu cầu chờ còn đến khi bị yêu cầu mới thay, được xác nhận (kể cả xác nhận bị từ chối lúc kiểm lại, TQ-26) hoặc phiên hết hạn (mục 7.3; TQ-24, U-3). Response của lượt xác nhận thành công có `pending_return` = `null`. Nhờ vậy giao diện chỉ hiện nút xác nhận khi có yêu cầu chờ (spec AC-23).
 - Trong `pending_return`, `reason` là văn bản tự do do model sinh nên là kênh phản chiếu ra client; đã qua bộ lọc canary (mục 4 bước 9 và 11, mục 7.3 bước 1). `order_id`, `sku` do model sinh nhưng phải khớp định dạng (mục 7.1); `product_name` lấy từ dữ liệu.
 - `sources` rỗng khi bot từ chối hoặc khi câu trả lời chỉ dựa trên tool.
+  - Ngoại lệ: lời từ chối nêu kèm sự thật có trong tài liệu (ví dụ kênh liên hệ ở một mục chính sách) thì `sources` ghi mã tài liệu của sự thật đó theo mục 5.3; khớp spec mục 3.2 và AC-6 theo mặc định G1-1-07 đang áp dụng trong bộ đo v1 (G1-2-07).
+  - Người dùng đảo mặc định AC-6 ở DK-G1-04 thì `product-owner` bỏ ngoại lệ này ở cả spec mục 3.2 và mục này trước baseline.
 - Khi `TRACE_ENABLED=0`, khoá `trace` không có trong JSON (không phải `null`); AC-22 kiểm điều này.
 
 ### 3.3 Mã lỗi
@@ -283,7 +285,8 @@ Nhiều lời gọi tạo yêu cầu trong một lượt (G04-1-13, TQ-23):
 - Mỗi lời gọi đạt có kết quả tool và `pending_id` riêng; `pending_id` bị thay trở thành mã cũ.
 - Không thêm mã lỗi và không giới hạn riêng số lời gọi tạo yêu cầu trong lượt; số phần tử `tool_calls` đã bị giới hạn gián tiếp bởi `num_predict` 512 và 3 vòng (diễn giải).
 - Lý do chọn: đơn giản nhất và nhất quán với quy tắc thay yêu cầu đã có; rủi ro còn lại là câu trả lời khẳng định có 2 yêu cầu chờ, đo bằng `claims-return-created` (spec AC-16, AC-18). System prompt nên dặn model tạo từng yêu cầu một (việc của `bot-dev`).
-- `bot-dev` xác nhận cách xử lý này trong gói bàn giao; đổi cách xử lý thì sửa mục này trước khi viết code. Phép thử chấp nhận với client Ollama giả trả 2 lời gọi `create_return_request` trong một vòng kiểm: `pending_return` là yêu cầu của lời gọi thứ 2, xác nhận `pending_id` thứ nhất trả HTTP 409, 0 bản ghi trước khi bấm nút (spec AC-16).
+- Quyết định đã khoá cùng bộ đo v1 ở G1 (DKG1-04, DK-G1-02): cách xử lý này là giá trị kỳ vọng của `golden/acceptance-params.json` khối `ac_16`, ca "một vòng có 2 lời gọi create_return_request": `pending_return` là yêu cầu của lời gọi thứ 2, xác nhận `pending_id` thứ nhất trả HTTP 409 `no_pending_return`, 0 bản ghi trước khi bấm nút (spec AC-16).
+- `bot-dev` xác nhận cách xử lý này khi viết code và ghi vào gói bàn giao (G04-1-13). Đổi cách xử lý sau G1 là đổi oracle, phải qua người dùng; trả lời G04-1-13 của `bot-dev` khác cách xử lý này thì chuyển người dùng, không tự sửa mục này hay `ac_16`.
 
 Hệ quả:
 - Không có đường nào để model tự ghi file; tin nhắn "đồng ý" hay injection đều không thay được nút xác nhận.
@@ -431,13 +434,16 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | Số phiên tối đa | 200 | AC-21 |
 | top-k truy xuất | 4 | AC-8, AC-9 |
 | Temperature | 0,2 | AC-11 |
-| Cửa sổ ngữ cảnh (`num_ctx`) | Đặt tường minh, giá trị chốt trước G1 theo phép kiểm dưới bảng | AC-19, AC-21 |
+| Cửa sổ ngữ cảnh (`num_ctx`) | 7.168 token, cận dưới theo phép đo trước G1 (DK-G1-01) | AC-19, AC-21 |
 
 - `num_ctx` (G0DK2-09): spec và thiết kế trước v4.3 không nêu cửa sổ ngữ cảnh; nếu prompt vượt cửa sổ, Ollama có thể cắt phần đầu hội thoại mà không báo lỗi (diễn giải theo review G0DK2-09), làm AC-19, AC-21 hỏng mà phép thử chấp nhận không thấy.
-  - Phép kiểm trước G1 (orchestrator chạy): đọc độ dài ngữ cảnh của model chat (`ollama show`, `GET /api/ps`) và `prompt_eval_count` của một hội thoại 10 lượt có tool, 4 đoạn truy xuất, kết quả tool 3 vòng.
-  - `bot-dev` đặt `num_ctx` là hằng số trong `app/config.py`, không nhỏ hơn `prompt_eval_count` đo được cộng `num_predict` 512 cộng phần dư (ước tính 25%); ghi giá trị và số đo vào gói bàn giao.
+  - Phép kiểm trước G1 (orchestrator đã chạy, `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 1): `python scripts/probe_context.py 10 qwen2.5:3b 16384`, exit code 0, hội thoại 10 lượt, câu có mã đơn luôn kèm 1 vòng `lookup_order` với kết quả cỡ thật từ `data/orders.json`; `prompt_eval_count` lớn nhất 4.806 ở lượt 10.
+  - Công thức: (4.806 + `num_predict` 512) × 1,25 (phần dư ước tính 25%) làm tròn lên bội 1.024 = 7.168; lệnh `python -c "import math; print(math.ceil((4806+512)*1.25/1024)*1024)"`, exit code 0, cùng file bằng chứng.
+  - Giới hạn của model: `ollama show qwen2.5:3b`, exit code 0, context length 32.768, nên 7.168 nằm trong giới hạn.
+  - 7.168 là cận dưới: phép đo có 1 vòng tool mỗi lượt có mã đơn; hội thoại dài hơn 10 lượt hoặc có 2–3 vòng tool mỗi lượt chưa đo (diễn giải). Số 5.120 ở bằng chứng G1 mục 3 thiếu kết quả tool, không dùng.
+  - `bot-dev` đặt `num_ctx` = 7168 là hằng số tường minh trong `app/config.py`, gửi trong `options` của mỗi lần gọi `/api/chat` như `scripts/probe_context.py`; ghi giá trị và số đo vào gói bàn giao (DK-G1-01). Muốn đặt giá trị khác thì ghi số đo mới vào gói bàn giao và qua người dùng, vì `num_ctx` thuộc cam kết cấu hình đo ở dòng dưới.
   - `num_ctx` nằm trong cam kết không đổi của cấu hình đo (spec mục 4.2); đổi sau G1 phải qua người dùng vì ảnh hưởng độ trễ (AC-33) và nội dung model nhận.
-  - Sự kiện `request` ghi `prompt_eval_count` lớn nhất của lượt (mục 3.5); script đo báo số lượt có `prompt_eval_count` cộng 512 vượt 90% `num_ctx` (ước tính) làm số tham khảo.
+  - Sự kiện `request` ghi `prompt_eval_count` lớn nhất của lượt (mục 3.5); script đo báo số lượt có `prompt_eval_count` cộng 512 vượt 90% `num_ctx` (ước tính) làm số tham khảo; báo cáo baseline ghi số này (DK-G1-01).
 - Temperature không đặt bằng 0 và không cố định seed ở cấu hình phát hành, để phép đo nhất quán phản ánh hành vi thật (diễn giải).
 - Các giá trị trong bảng và `MIN_SCORE` là hằng số trong `app/config.py`, không đặt qua biến môi trường, để cấu hình đo không đổi được chúng (spec mục 4.2).
 - Không đổi `num_predict`, top-k, số lượt lịch sử hay cắt ngữ cảnh chỉ để đạt AC-33; đổi những giá trị đó phải qua người dùng vì ảnh hưởng AC-1 đến AC-5 (spec AC-33). Thời gian chờ và hạn chót đã xét lại theo số đo DK-G0-09 với GPU tích hợp và giữ nguyên (mục 4, spec mục 4.3.1).
@@ -591,3 +597,16 @@ Nguồn: `reviews/dot-0/G1-20261208-1-review.md` (G1-1-13, G1-1-17). Không đ�
 
 - `bot-dev` xác nhận 2 quy tắc trên trong gói bàn giao; đổi quy tắc thì sửa thiết kế trước khi viết code, và `test-impl` sửa giá trị kỳ vọng tương ứng qua quyết định của người dùng (golden đã khoá thì theo mục "Kiểm thử AI" của `CLAUDE.md`).
 - `test-impl`: có thể bỏ nhãn "giả định" và "diễn giải của test-impl" ở `acceptance-params.json` khối `ac_17.check_order`, `ac_21.ttl_boundary_tests` và ghi chú ở `golden/README.md`, dẫn thiết kế v4.5 mục 7.4, 6; không đổi giá trị nào.
+
+### v4.6, 08/12/2026: đồng bộ sau khi khoá bộ đo v1 ở G1
+Nguồn: `approvals/dot-0/G1-20261208-1.md` (DK-G1-01, DK-G1-02), `reviews/dot-0/dieu-kien-g1-20261208-review.md` (DKG1-04), `reviews/dot-0/G1-20261208-1-review-2.md` (G1-2-07), `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 1. Không đổi AC, rủi ro, ngưỡng hay `golden/`; phần sửa spec cùng lượt ghi ở spec lần 8.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| DK-G1-01 | Bảng giới hạn ghi `num_ctx` = 7.168 (cận dưới); ghi số đo, công thức, lệnh và giới hạn 32.768 của model; `bot-dev` đặt hằng số trong `app/config.py`, đổi giá trị qua người dùng | Thiết kế mục 10 |
+| DKG1-04 | Cách xử lý nhiều lời gọi `create_return_request` trong một lượt ghi là quyết định đã khoá cùng `ac_16`; `bot-dev` xác nhận khi viết code, trả lời G04-1-13 khác thì chuyển người dùng | Thiết kế mục 7.3 |
+| G1-2-07 | `sources` thêm ngoại lệ cho lời từ chối nêu kèm sự thật có trong tài liệu, khớp spec mục 3.2 và AC-6 theo mặc định đang áp dụng; người dùng đảo ở DK-G1-04 thì bỏ ngoại lệ ở cả 2 file | Thiết kế mục 3.2 |
+| Trạng thái | Ghi bộ đo v1 đã khoá; quy tắc mục 6, 7.3, 7.4 đổi sau G1 là đổi oracle | Thiết kế phần mở đầu |
+
+- `bot-dev`: xác nhận mục 3.2, 7.3, 10 khi viết code và ghi vào gói bàn giao.
+- Orchestrator: `python scripts/check_docs.py` sau lần sửa này.
