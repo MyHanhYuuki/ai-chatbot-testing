@@ -12,3 +12,4 @@ File này liệt kê mọi quyết định của `approval-advisor` theo thứ t
 | 08/12/2026 | G0 | 0 | 2 | Duyệt có điều kiện | 7 | `approvals/dot-0/G0-20261208-2.md` |
 | 08/12/2026 | G0 | 0 | Đóng điều kiện | Duyệt có điều kiện (commit `578be51`; đóng 5, đóng một phần 5, mở mới DK-G0-11 đến DK-G0-19) | 2 | `approvals/dot-0/G0-20261208-dong-dieu-kien.md` |
 | 08/12/2026 | Câu hỏi bước 0.4 (Q-15, 9 mục TQ) | 0 | 1 | Duyệt có điều kiện (commit `cdf825d`; duyệt 9/9, mở DK-TQ-01, DK-TQ-02) | 4 | `approvals/dot-0/TQ-20261208.md` |
+| 08/12/2026 | G1 | 0 | 1 | Duyệt có điều kiện (commit `068b6e8`, khoá bộ đo v1; đóng 6, đóng một phần DK-G0-18, mở DK-G1-01 đến DK-G1-04) | 7 | `approvals/dot-0/G1-20261208-1.md` |
