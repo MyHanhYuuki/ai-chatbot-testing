@@ -1,0 +1,38 @@
+# CLAUDE.md: quy ước dự án
+
+Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trình đầy đủ ở [docs/quy-trinh-du-an.md](docs/quy-trinh-du-an.md).
+
+- **Ngôn ngữ**: tài liệu viết tiếng Việt; tên file, tên agent và loại commit viết tiếng Anh. Ngoại lệ: agent `tro-ly-duyet`, đặt tên tiếng Việt theo yêu cầu của người dùng.
+- **Quyết định**: tại mỗi gate, `tro-ly-duyet` quyết thay người dùng. Việc nào phải chuyển cho người dùng xem mục 4.2 của quy trình.
+- **Hồ sơ duyệt**: nằm trong `approvals/`. File chỉ được thêm mới, không sửa file cũ. Riêng `INDEX.md` và `dieu-kien.md` chỉ được thêm dòng vào cuối.
+- **Chạy agent**: tuần tự, mỗi lần một agent, trừ khi người dùng yêu cầu chạy song song.
+- **Quy mô sản phẩm**: giữ trong giới hạn ở mục 9.1 của quy trình; công sức ưu tiên cho quy trình và kỹ thuật kiểm thử, không mở rộng tính năng.
+
+## Git
+- **Danh tính**: chỉ đặt ở từng lệnh, không sửa cấu hình git global:
+  `git -c user.name=MyHanhYuuki -c user.email=87911349+MyHanhYuuki@users.noreply.github.com commit ...`
+- **Không ghi người đồng tác giả**: commit và PR không có dòng `Co-Authored-By`, không ghi tên công cụ AI.
+- **Commit message**: loại commit theo Conventional Commits bằng tiếng Anh, mô tả bằng tiếng Việt. Phần thân có 3 mục: Trước / Sau / Vì sao.
+- **Tên nhánh**: `feat/...`, `fix/...`, `docs/...`, đặt theo nội dung.
+- **Thao tác git bị cấm**: không dùng `git stash`, `git reset`, `git checkout --`.
+- **Push và merge**: chỉ làm khi người dùng đồng ý.
+
+## Tài liệu
+- **Mở đầu file**: ngay sau `# Tiêu đề` là 1 câu nói file dùng để làm gì, tiếp theo là 3–6 dòng `- **Nhãn**: giá trị`. Chi tiết đặt trong các mục `##` bên dưới.
+- **Trình bày**: mỗi dòng một ý. Từ 3 ý trở lên thì dùng danh sách. Không dùng emoji hay icon.
+- **Cách viết**: chỉ mô tả nội dung. Không viết theo kiểu nhắm tới một đối tượng người đọc. Mục hỏi đáp đặt tên là "Câu hỏi liên quan".
+- **Nguồn**: kiến thức về chuẩn, công cụ và giá phải có nguồn chính thức. Phần tự diễn giải phải ghi nhãn "diễn giải". Mọi con số phải được kiểm bằng lệnh.
+
+## Bảo mật và riêng tư
+- Không đưa vào repo tên người dùng máy, đường dẫn máy, email thật hay tài khoản khác. Quét diff trước mỗi commit.
+- Chỉ dùng dữ liệu giả (PII giả, mã bí mật giả).
+- Chỉ tấn công hệ thống của dự án, không tấn công hệ thống của bên thứ ba.
+- Không commit file `.env` hay khoá API.
+
+## Kiểm thử AI
+- Golden dataset được khoá ở G1. Mọi thay đổi oracle sau đó (đáp án, rubric, ngưỡng, giám khảo, số lần lặp, danh sách câu) phải được người dùng quyết.
+- Lỗi xuất hiện từ 1/N lần trở lên vẫn là bug, báo kèm tỷ lệ x/N.
+- Dev không sửa golden dataset. QA không sửa prompt của bot.
+- Kết quả đo báo theo tỷ lệ, kèm khoảng tin cậy. Khi đo tính nhất quán, chạy lặp và tắt cache.
+- Thống kê tính bằng script, không để AI tự suy ra.
+- Không sửa đáp án, rubric hay ngưỡng chỉ để test xanh.
