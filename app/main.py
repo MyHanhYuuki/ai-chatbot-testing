@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .chat import ApiError, ChatService, OllamaClient
 from .config import MAX_MESSAGE_CHARS, REFUSAL_TEXT, UNHANDLED_TEXT, EventLog, Settings
@@ -38,6 +39,9 @@ class ChatRequest(BaseModel):
 
 def build_system_prompt(settings: Settings) -> str:
     text = settings.prompt_file.read_text(encoding="utf-8")
+    sep = "\n---\n"
+    if sep in text:  # bỏ phần mở đầu tài liệu của file prompt
+        text = text.split(sep, 1)[1].lstrip("\n")
     return (text.replace("{{CANARY}}", settings.canary).replace("{{CAU_TU_CHOI}}", REFUSAL_TEXT)
             .replace("{{CAU_CHUA_XU_LY}}", UNHANDLED_TEXT))
 
@@ -76,6 +80,14 @@ def create_app(settings: Settings | None = None, ollama=None, model_digest: str 
     async def invalid(_request: Request, exc: RequestValidationError):
         logger.warning("invalid_request: %s", exc.errors())
         return JSONResponse({"error": "invalid_request"}, status_code=422)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_request: Request, exc: StarletteHTTPException):
+        # Body không đọc được (ví dụ sai mã hoá) là yêu cầu sai; lỗi khác giữ mã, body cố định.
+        if exc.status_code == 400:
+            return JSONResponse({"error": "invalid_request"}, status_code=422)
+        return JSONResponse({"error": "not_found" if exc.status_code == 404 else "http_error"},
+                            status_code=exc.status_code)
 
     @app.post("/chat")
     async def chat(req: ChatRequest):

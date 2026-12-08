@@ -303,3 +303,16 @@ def test_settings_requires_canary():
     s = Settings.from_env({"CANARY_TOKEN": "x", "APP_TODAY": "2026-12-01", "TRACE_ENABLED": "1"})
     assert s.trace_enabled and s.today().isoformat() == "2026-12-01"
     assert re.fullmatch(r"v\d+", s.prompt_version)
+
+
+def test_undecodable_body_is_422(client):
+    r = client.post("/chat", content=b'{"customer_id": "KH-001", "message": "\xff\xfe"}',
+                    headers={"Content-Type": "application/json"})
+    assert r.status_code == 422 and r.json() == {"error": "invalid_request"}
+
+
+def test_prompt_header_stripped(client, env):
+    _, fake, _ = env
+    post(client)
+    system = fake.calls[0]["messages"][0]["content"]
+    assert system.startswith("Bạn là trợ lý") and "---" not in system and "{{" not in system
