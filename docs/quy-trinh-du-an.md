@@ -27,13 +27,13 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
 | Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
 | Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; sau G0 viết 12 tài liệu chính sách và dữ liệu giả (chủ duy nhất của dữ liệu sản phẩm); trả lời câu hỏi về yêu cầu của QA; cuối dự án viết system card | Opus |
-| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa | Sonnet |
+| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, chờ người dùng xem lại) | Sonnet |
 | QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
-| | `script-gen` | Viết cấu hình đo (promptfoo, script), phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng | Sonnet |
-| | `executor` | Chạy đo chính thức, lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, hạ tầng; không có nhãn "chập chờn" | Sonnet |
-| | `bug-reporter` | Viết bug report có tỷ lệ tái hiện, phiên bản model/prompt, mã OWASP | Sonnet |
-| QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam | Opus |
+| | `script-gen` | Viết cấu hình đo (promptfoo, script), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
+| | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng), hạ tầng; không có nhãn "chập chờn" | Sonnet |
+| | `bug-reporter` | Viết bug report có tỷ lệ tái hiện (cùng oracle với lần đo), phiên bản model/prompt, mã OWASP; theo dõi vòng đời bug | Sonnet |
+| QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam (chủ sở hữu `redteam/` và `evals/redteam*.yaml`) | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
 | Hỗ trợ duyệt | `approval-advisor` | Hỗ trợ người dùng xem xét ở các gate: soát bằng chứng, cân nhắc phương án, ghi kết luận đề xuất trước khi người dùng duyệt (mục 4) | Opus |
 | Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, giữ quyền duyệt cuối ở mọi gate, quyết các việc được chuyển lên | |
@@ -60,11 +60,14 @@ Những việc không dùng agent:
   → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → người dùng chốt ngưỡng chính thức
 
 Đợt 1 – CHẤT LƯỢNG
-  executor → G2 (triage) → bug-reporter → bot-dev sửa → đo lại
+  executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
+  → executor đo xác nhận trên câu, kịch bản của bug → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
+  (tối đa 2 vòng sửa cho một bug; mặc định theo PM-20261208-39, chờ người dùng xem lại)
   → người dùng chấm thêm khoảng 30 mẫu trước G2 (đủ khoảng 50 mẫu kappa)
 
 Đợt 2 – BẢO MẬT
-  red-teamer → G2a (kế hoạch tấn công) → executor → G2 → bug-reporter
+  red-teamer → máy kiểm cấu hình (redteam generate --strict) → qa-reviewer → G2a (kế hoạch tấn công)
+  → script-gen (chấm đòn) → qa-reviewer → executor → G2 → bug-reporter
 
 Đợt 3 – HOÀN THIỆN
   Test UI (Playwright), CI, system card → project-manager soát cuối đợt → qa-reviewer → G3 → phát hành
@@ -74,7 +77,7 @@ Gói bàn giao `bot-v0.x` gồm:
 - commit;
 - phiên bản prompt;
 - digest của model;
-- chỉ số baseline.
+- chỉ số baseline (ghi ở `results/<run_id>/triage.md`, gói bàn giao dẫn tới sau bước 0.9).
 
 ## 4. Điểm duyệt
 
@@ -160,7 +163,7 @@ Lưu ý về độ tin cậy của số liệu:
 | Hạng mục | Ước tính |
 |---|---|
 | Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi, ước lượng lại sau khi khoá cỡ bộ đo ở G1 (PM-20261208-11) |
-| Model của bot | Chạy local qua Ollama trên CPU, không mất phí. Đã thử ở đợt 0: `qwen2.5:7b` khoảng 56 giây mỗi lượt có ngữ cảnh, nên chuyển `qwen2.5:3b` (khoảng 22 giây) theo nhánh dự phòng của Q-03 (bằng chứng G0 lần 2) |
+| Model của bot | Chạy local qua Ollama với GPU tích hợp (`OLLAMA_IGPU_ENABLE=1`, Q-14), không mất phí; `qwen2.5:3b` p50 18,2 giây mỗi lượt chính sách (thiết kế mục 2) |
 | Model giám khảo (đã chốt, Q-02, Q-10) | Claude Haiku 5.5 (`claude-haiku-5-5`), gọi qua Claude Code headless (`claude -p`) bằng hạn mức gói Claude của người dùng, không cần khoá API; giá API dưới đây chỉ áp dụng khi chuyển sang phương án dự phòng dùng khoá: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,133 cho mỗi lần chạy golden đầy đủ (663 lần gọi, spec mục 4.6) |
 | Ngân sách API (đã chốt, Q-01) | Trần $10 cho cả dự án; chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
 | Token Claude Code | 2,5–4 triệu |
@@ -179,7 +182,7 @@ Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
 | Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, hoặc p50 lượt có ngữ cảnh quá 30 giây | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ |
 | Phiên làm việc đứt giữa chừng, mất công của agent | Orchestrator | Agent dừng trước khi ghi file (ai-log #5) | Agent ghi từng file ngay khi xong; lệnh điều phối có mục "Tiếp tục" suy trạng thái từ file |
 | Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
-| Hạn mức gói Claude không đủ cho giám khảo headless, hoặc hook của plugin chạy theo từng lần chấm | Orchestrator, `script-gen` | Một lần chạy golden bị chặn vì hết hạn mức, hoặc nhật ký hoạt động bị ghi hàng trăm phiên | Đếm trước số lần chấm; gộp nhiều câu vào một lần gọi nếu rubric cho phép; phương án dự phòng là khoá API (`scripts/check_judge_key.py`), người dùng quyết (Q-10) |
+| Hạn mức gói Claude không đủ cho giám khảo headless, hoặc hook của plugin chạy theo từng lần chấm | Orchestrator, `script-gen` | Một lần chạy golden bị chặn vì hết hạn mức, hoặc nhật ký hoạt động bị ghi hàng trăm phiên | Đếm trước số lần chấm (663 mỗi lần chạy golden); runner chấm theo đợt, dừng và tiếp tục được khi hết hạn mức (`--resume`); không gộp nhiều lượt vào một lần gọi (đổi oracle); chuyển khoá API là đổi `transport`, người dùng quyết (Q-10) |
 | Công cụ chưa cài hoặc lỗi trên Windows (mã hoá ký tự, CRLF) | Orchestrator | Script lỗi `UnicodeEncodeError`, máy kiểm báo CRLF | Script đặt `stdout` UTF-8; `.gitattributes` `eol=lf`; `scripts/check_docs.py` kiểm CRLF |
 | `approval-advisor` cho qua cho xong | Người dùng | Kết luận chọn ngẫu nhiên bị người dùng đảo | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, người dùng xem ngẫu nhiên (`approvals/nguoi-dung-xem-lai.md`) |
 | Sửa đáp án cho test xanh | `approval-advisor` | Diff chạm `golden/` sau G1 | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
