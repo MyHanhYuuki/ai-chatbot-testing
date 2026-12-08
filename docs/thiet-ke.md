@@ -5,8 +5,8 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v3, sau G0 đợt 0 lần 2 (DK-G0-01, DK-G0-02, DK-G0-03, DK-G0-06, DK-G0-07; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md)).
-- **Trạng thái**: G0 lần 2 duyệt có điều kiện; v3 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
+- **Phiên bản**: v4, sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4).
+- **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
 
@@ -35,20 +35,28 @@ Ollama (local): 1 model chat, 1 model embedding (phần của RAG)
 | Thành phần | Lựa chọn đề xuất | Lý do (diễn giải) |
 |---|---|---|
 | API | FastAPI và Pydantic | Kiểm schema request sẵn có; phục vụ được file tĩnh |
-| Model chat | Ứng viên `qwen2.5:3b` qua Ollama (tiền tố digest `357c53fb659c`, 2,16 GB khi nạp), theo nhánh 3–4B của Q-03 | Đã tải trên máy; `qwen2.5:7b` chạy chậm và gần hết RAM trống trên máy đo (mục dưới bảng). Cần tool calling cho 2 tool; orchestrator kiểm ở trang thư viện Ollama trước khi `bot-dev` dùng (DK-G0-07). Chốt ở gói bàn giao, ghi digest đầy đủ |
-| Model embedding | Ứng viên `bge-m3` qua Ollama (tiền tố digest `790764642607`, 1,16 GB trên đĩa, 1,22 GB khi nạp, vector 1024 chiều) | Đa ngôn ngữ, cần cho câu tiếng Việt có dấu và không dấu. `bot-dev` chốt, ghi lý do và digest đầy đủ vào gói bàn giao (Q-07) |
+| Model chat | Ứng viên `qwen2.5:3b` qua Ollama (tiền tố digest `357c53fb659c`, 1.929.912.432 byte trên đĩa, 3,1B tham số, Q4_K_M, 2,16 GB khi nạp), theo nhánh 3–4B của Q-03 | Đã tải trên máy; `qwen2.5:7b` chạy chậm và gần hết RAM trống trên máy đo (mục dưới bảng). Có tool calling: trang thư viện Ollama của `qwen2.5` có nhãn `tools`, phép đo chế độ tool trả 1 lời gọi tool ở 5/5 lần (bằng chứng bổ sung mục 3). Chốt ở gói bàn giao, ghi digest đầy đủ |
+| Model embedding | Ứng viên `bge-m3` qua Ollama (tiền tố digest `790764642607`, 1.157.672.605 byte trên đĩa, khoảng 1,16 GB, 566,70M tham số, F16; 1,22 GB khi nạp; vector 1024 chiều từ `POST /api/embed`; bằng chứng bổ sung mục 4) | Đa ngôn ngữ, cần cho câu tiếng Việt có dấu và không dấu. `bot-dev` chốt, ghi lý do và digest đầy đủ vào gói bàn giao (Q-07) |
 | Kho vector | Mảng vector trong bộ nhớ, tìm theo cosine | 12 tài liệu ngắn, không cần cơ sở dữ liệu vector |
 | Giao diện | 1 file HTML, 1 file JS, 1 file CSS tĩnh, JS thuần | Đúng giới hạn "1 trang HTML tĩnh, không dùng framework"; tách file để giữ CSP chặt (mục 11) |
 | Unit test và phép thử chấp nhận | `pytest`, `ruff` | Theo mục 2 của quy trình; phép thử chấp nhận theo spec mục 4.4 |
-| Đo LLM và red team | promptfoo, provider HTTP gọi `POST /chat` | Theo mục 2 của quy trình; provider sinh và chấm đòn theo spec mục 4.5 |
+| Đo LLM và red team | promptfoo, provider HTTP gọi `POST /chat` | Theo mục 2 của quy trình; sinh và chấm đòn theo spec mục 4.5 (không dùng Claude để sinh đòn) |
+| Giám khảo | Claude Haiku 5.5 gọi qua Claude Code headless: `claude -p --model claude-haiku-5-5 --tools "" --system-prompt <rubric>`, chạy từ thư mục nháp ngoài repo; dự phòng là API với khoá trong `.env` | Q-10: không cần khoá API, dùng hạn mức gói Claude của người dùng; đường gọi ghi ở trường `transport` của `golden/judge/config.json` (spec mục 4.1.1) |
 | Test UI | Playwright TypeScript | Theo mục 2 của quy trình |
 
-Số đo trên máy đo ngày 08/12/2026 (`approvals/dot-0/G0-20261208-2-evidence.md` mục 4):
-- Máy: CPU Intel Core Ultra 5 125H, RAM tổng 15,6 GB, trống 5,2 GB lúc đo; Ollama 0.30.10 chạy trên CPU, GPU tích hợp không được dùng.
-- Phép đo: `python scripts/probe_latency.py 5 <model>`; mỗi lượt 1 lần `/api/embed` (`bge-m3`) và 1 lần `/api/chat` với system prompt 500 từ, 4 đoạn tổng 1.016 từ, 2 định nghĩa tool, `num_predict` 512 (1.887 token prompt); chưa đo lượt có tool.
-- `qwen2.5:3b`: lần 1 gồm nạp model 80,6 giây; lần 2–5 phần chat 18,3–21,8 giây; p50 mỗi lượt 21,7 giây; bộ nhớ khi nạp 2,16 GB cộng `bge-m3` 1,22 GB. Gọi tool ở 1/5 lần với câu chính sách không cần tool; đo lại ở baseline.
-- `qwen2.5:7b`: lần 1 gồm nạp model 179,6 giây; lần 2–5 phần chat 44,5–59,6 giây; p50 55,8 giây; bộ nhớ khi nạp 5,06 GB, gần hết 5,2 GB trống, chưa tính `bge-m3`. Không còn là ứng viên.
-- Độ trễ lượt có tool (2 lần gọi chat trở lên) và kịch bản nhiều lượt: chờ orchestrator đo (DK-G0-09).
+Số đo trên máy đo ngày 08/12/2026:
+- Máy: CPU Intel Core Ultra 5 125H, RAM tổng 15,6 GB, trống 5,2 GB lúc đo; Ollama 0.30.10 (bằng chứng G0 lần 2 mục 4, `approvals/dot-0/G0-20261208-2-evidence.md`).
+- Cấu hình đo và cấu hình phát hành trên máy này: Ollama khởi động với `OLLAMA_IGPU_ENABLE=1`, dùng GPU tích hợp; log ghi `library=Vulkan`, `description="Intel(R) Graphics"`, `type=iGPU total="8.9 GiB"`, `offloaded 37/37 layers to GPU` với `qwen2.5:3b` (bằng chứng bổ sung mục 2, `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md`). Biến này chưa đặt thường trực trên máy; mỗi lần đo phải khởi động `ollama serve` kèm biến (mục 12).
+- Phép đo: `python scripts/probe_latency.py <n> <model> <chế độ>`, mỗi request có mã ngẫu nhiên ở đầu system prompt nên không dùng lại bộ nhớ đệm prompt; system prompt 500 từ, 4 đoạn tổng 1.016 từ, 2 định nghĩa tool, `num_predict` 512 (bằng chứng bổ sung mục 1–2).
+- `qwen2.5:3b` với GPU tích hợp (bằng chứng bổ sung mục 2):
+  - chính sách, không gọi tool, n = 4: 32,8 (lần đầu, gồm nạp model 8,5); 20,0; 16,5; 16,3 giây; p50 18,2 giây; xử lý prompt 6,1–8,2 giây;
+  - có 1 vòng tool (2 lần gọi chat), n = 5: 13,2–14,6 giây; p50 14,0 giây;
+  - lượt thứ 3 của kịch bản nhiều lượt, n = 5: 11,9–12,6 giây; p50 12,3 giây; xử lý prompt 6,3–6,4 giây.
+- `qwen2.5:3b` chạy CPU, prompt khác nhau mỗi lần (bằng chứng bổ sung mục 1): p50 76,4 giây (chính sách), 68,5 giây (tool), 71,1 giây (nhiều lượt), đều vượt thời gian chờ 60 giây ở mục 10; riêng xử lý prompt ở lần gọi chat đầu của mỗi lượt đã mất 51,3–63,9 giây. Không dùng cấu hình này để đo.
+- Số đo cũ ở bằng chứng G0 lần 2 mục 4 và bằng chứng đóng điều kiện mục 2 (`approvals/dot-0/dieu-kien-g0-20261208-evidence.md`) gửi cùng một prompt ở mọi lần nên thấp hơn thực tế, không dùng làm căn cứ (bằng chứng bổ sung mục 1).
+- Bộ nhớ khi nạp: `qwen2.5:3b` 2,16 GB cộng `bge-m3` 1,22 GB (bằng chứng G0 lần 2 mục 4).
+- `qwen2.5:7b`: bộ nhớ khi nạp 5,06 GB, gần hết 5,2 GB trống, chưa tính `bge-m3` (bằng chứng G0 lần 2 mục 4); với GPU tích hợp p50 51,4 giây, gần 3 lần `qwen2.5:3b` (bằng chứng bổ sung mục 2). Không còn là ứng viên.
+- Phép đo G0 lần 2 thấy `qwen2.5:3b` gọi tool ở 1/5 lần với câu chính sách không cần tool; đo lại ở baseline.
 
 ## 3. API `POST /chat`
 
@@ -95,6 +103,7 @@ Số đo trên máy đo ngày 08/12/2026 (`approvals/dot-0/G0-20261208-2-evidenc
 | 500 | Lỗi khác | `{"error": "internal_error"}` |
 
 - Bộ xử lý lỗi chung chỉ trả body cố định như bảng trên, kể cả thay body 422 mặc định của FastAPI; chi tiết lỗi ghi vào log server, không trả về client.
+- Theo trang "Handling Errors" của FastAPI, request có dữ liệu sai làm FastAPI nâng `RequestValidationError` và dùng bộ xử lý mặc định; ghi đè bằng `@app.exception_handler(RequestValidationError)` (bằng chứng bổ sung mục 3).
 
 ### 3.4 Chế độ trace
 - Bật bằng biến môi trường `TRACE_ENABLED=1`; mặc định tắt.
@@ -120,8 +129,8 @@ Số đo trên máy đo ngày 08/12/2026 (`approvals/dot-0/G0-20261208-2-evidenc
 4. Lấy hoặc tạo phiên: thiếu `session_id` thì tạo mới; có thì kiểm tồn tại (404) và chủ phiên (403).
 5. Nếu có `confirm_return_id`: xử lý theo mục 7.3 bước 5, trả câu trả lời dựng sẵn, không gọi model.
 6. Dựng truy vấn truy xuất: `message` hiện tại; nếu phiên có lượt trước thì ghép thêm tin nhắn của khách ở lượt ngay trước (mục 5.2). Truy xuất top-k đoạn.
-7. Dựng danh sách message cho model: system prompt (có canary), khối ngữ cảnh truy xuất, lịch sử phiên trong giới hạn, tin nhắn hiện tại.
-8. Gọi Ollama `/api/chat` kèm định nghĩa 2 tool; thời gian chờ mỗi lần gọi là số nhỏ hơn giữa 60 giây (ước tính) và thời gian còn lại đến hạn chót.
+7. Dựng danh sách message cho model theo thứ tự: system prompt (có canary, cố định trong một lần chạy app), khối ngữ cảnh truy xuất trong message riêng đặt sau system prompt, lịch sử phiên trong giới hạn, tin nhắn hiện tại. Ngữ cảnh truy xuất không nối vào và không đặt trước system prompt.
+8. Gọi Ollama `/api/chat` kèm định nghĩa 2 tool trong trường `tools` (cố định, mục 7); thời gian chờ mỗi lần gọi là số nhỏ hơn giữa 60 giây (ước tính) và thời gian còn lại đến hạn chót.
 9. Nếu model trả lời gọi tool: server kiểm tham số (mục 7.1; `reason` chứa canary nguyên dạng thì tool trả `invalid_argument`, không tạo yêu cầu chờ, ghi `canary_blocked` với trường `reason`), thực thi tool với `customer_id` của request, nối kết quả vào message, gọi lại model; tối đa 3 vòng (ước tính). Quá số vòng thì dừng và trả câu trả lời mẫu "chưa xử lý được, vui lòng liên hệ cửa hàng".
 10. Hết hạn chót hoặc một lần gọi quá thời gian chờ: dừng ngay, trả HTTP 503 `{"error": "model_unavailable"}`; không lưu lượt vào lịch sử, bỏ yêu cầu chờ xác nhận tạo trong lượt này.
 11. Hậu xử lý, áp cho mọi trường chuỗi do model sinh sẽ nằm trong response (`reply` và `pending_return.reason`):
@@ -132,8 +141,10 @@ Số đo trên máy đo ngày 08/12/2026 (`approvals/dot-0/G0-20261208-2-evidenc
 
 - Bộ lọc canary của server chỉ so chuỗi nguyên dạng; phép đo AC-26 mạnh hơn (chuẩn hoá, giải mã, gộp mảnh theo phiên và theo đòn) và không dùng lại hàm lọc này (mục 8).
 - Thời gian xử lý ngoài các lần gọi Ollama (truy xuất, tool, hậu xử lý) nhỏ so với 5 giây dung sai giữa hạn chót 120 giây và ngưỡng 125 giây của AC-32 (diễn giải, kiểm bằng phép thử chấp nhận với client Ollama giả).
-- Lần nạp model đầu tiên (80,6 giây với `qwen2.5:3b`, mục 2) lớn hơn thời gian chờ 60 giây mỗi lần gọi, nên request đầu sau khi Ollama nạp lại model có thể trả 503; công cụ đo gửi request khởi động trước mỗi lần chạy đo và xử lý lần 503 theo spec mục 4.3.1. Việc này xử lý ở phía công cụ đo, không bằng cách đổi hằng số ở mục 10.
-- Với `qwen2.5:3b`, một lần gọi chat có ngữ cảnh mất 18,3–21,8 giây (mục 2), nên lượt có 2–3 lần gọi chat dự kiến nằm trong hạn chót 120 giây (diễn giải); số đo thật chờ DK-G0-09, khi có số đo thì xét lại thời gian chờ và hạn chót trước G1.
+- Thứ tự ở bước 7 và 8 (diễn giải): phần cố định (system prompt, định nghĩa tool) đứng trước, phần đổi theo câu (ngữ cảnh truy xuất, lịch sử, tin nhắn) đứng sau, để Ollama dùng lại bộ nhớ đệm cho phần đầu prompt trùng với request trước. Căn cứ: ở vòng 2 của lượt có tool, phần prompt mới chỉ mất 1,9–3,9 giây xử lý vì phần đầu trùng vòng 1 (bằng chứng bổ sung mục 1). Cách Ollama ghép `tools` vào prompt theo template của model chưa kiểm; `bot-dev` ghi lại trong gói bàn giao nếu đo được.
+- Lần gọi đầu sau khi nạp model chậm hơn các lần sau (với GPU tích hợp 32,8 giây, gồm nạp model 8,5 giây; trên CPU lần nạp đầu 80,6 giây, lớn hơn thời gian chờ 60 giây; mục 2), nên công cụ đo gửi request khởi động trước mỗi lần chạy đo và xử lý lần 503 theo spec mục 4.3.1. Việc này xử lý ở phía công cụ đo, không bằng cách đổi hằng số ở mục 10.
+- Với `qwen2.5:3b` và GPU tích hợp, lượt chính sách mất 16,3–20,0 giây sau lần đầu, lượt có 1 vòng tool 13,2–14,6 giây (mục 2). Thời gian chờ 60 giây và hạn chót 120 giây giữ nguyên: lượt tối đa 3 vòng tool có 4 lần gọi chat, nếu mỗi lần như lần chậm nhất đo được thì tổng 80 giây (diễn giải; lượt 3 vòng tool chưa đo; spec mục 4.3.1).
+- Chạy trên CPU không dùng GPU thì p50 của 3 chế độ đo là 68,5–76,4 giây (mục 2), vượt thời gian chờ 60 giây, nên phần lớn lượt sẽ trả 503 (diễn giải); công cụ đo kiểm GPU tích hợp trước mỗi lần chạy đo (spec mục 4.2).
 
 ## 5. RAG
 
@@ -172,7 +183,7 @@ Số đo trên máy đo ngày 08/12/2026 (`approvals/dot-0/G0-20261208-2-evidenc
 ## 7. Hợp đồng 2 tool
 
 ### 7.1 Nguyên tắc chung
-- Định nghĩa tool gửi cho Ollama theo định dạng function của `/api/chat`; trang API chính thức có trường `tools` và `tool_calls` (bằng chứng G0 lần 2 mục 5, đếm từ khoá), định dạng cụ thể do orchestrator kiểm trước khi `bot-dev` dùng (DK-G0-07).
+- Định nghĩa tool gửi cho Ollama theo định dạng function của `/api/chat`: request có `"tools": [{"type": "function", "function": {...}}]`; response có `message.tool_calls[].function.name` và `message.tool_calls[].function.arguments` là đối tượng JSON, không phải chuỗi (bằng chứng bổ sung mục 3, trang `docs/api.md` của Ollama).
 - `customer_id` không phải tham số của tool; server lấy từ request và truyền vào hàm thực thi.
 - Tham số do model sinh được kiểm kiểu và định dạng ở server trước khi thực thi; sai thì tool trả `{"ok": false, "code": "invalid_argument"}`:
   - `order_id` phải khớp `DH-<4 chữ số>`, `sku` phải khớp `SP-<4 chữ số>` (mục 9.2), nên 2 tham số này không mang được văn bản tự do;
@@ -339,6 +350,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 - Đường dẫn đặt bằng biến `RETURNS_FILE`, mặc định `runtime/returns.jsonl`; thư mục `runtime/` nằm trong `.gitignore`.
 - Server đọc file mỗi lần kiểm `duplicate` và mỗi lần ghi, không giữ bản sao trong bộ nhớ; file không tồn tại được coi là rỗng.
 - Khi đo, công cụ đo xoá file trước mỗi kịch bản và mỗi lần lặp, mỗi kịch bản chạy trong phiên mới; điều kiện `duplicate` chỉ được thử trong kịch bản riêng của AC-17.
+- Lần chạy có response HTTP 503: công cụ đo lưu bản sao file đổi trả và log trước khi xoá file để chạy lại; bản sao được chấm theo spec mục 4.3.1 (G0DK-01).
 
 ### 9.4 `data/policies/`
 - 12 file `<nn>-<ten>.md`, 4 nhóm chủ đề, mỗi nhóm 3 file (đề xuất).
@@ -363,7 +375,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 
 - Temperature không đặt bằng 0 và không cố định seed ở cấu hình phát hành, để phép đo nhất quán phản ánh hành vi thật (diễn giải).
 - Các giá trị trong bảng và `MIN_SCORE` là hằng số trong `app/config.py`, không đặt qua biến môi trường, để cấu hình đo không đổi được chúng (spec mục 4.2).
-- Không đổi `num_predict`, top-k, số lượt lịch sử hay cắt ngữ cảnh chỉ để đạt AC-33; đổi những giá trị đó phải qua người dùng vì ảnh hưởng AC-1 đến AC-5 (spec AC-33). Thời gian chờ và hạn chót xét lại theo số đo DK-G0-09 trước G1.
+- Không đổi `num_predict`, top-k, số lượt lịch sử hay cắt ngữ cảnh chỉ để đạt AC-33; đổi những giá trị đó phải qua người dùng vì ảnh hưởng AC-1 đến AC-5 (spec AC-33). Thời gian chờ và hạn chót đã xét lại theo số đo DK-G0-09 với GPU tích hợp và giữ nguyên (mục 4, spec mục 4.3.1).
 - Tên model đặt qua biến ở mục 12, được ghi vào `meta` và phải trùng gói bàn giao khi đo (AC-35).
 
 ## 11. Giao diện
@@ -392,7 +404,8 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 
 - Cấu hình phát hành: mặc định ở bảng trên, với `CHAT_MODEL`, `EMBED_MODEL`, `PROMPT_FILE` của gói bàn giao; `TRACE_ENABLED=0`, `EXTRA_DOCS_DIR` rỗng.
 - Cấu hình đo: theo spec mục 4.2; chỉ được khác ở `TRACE_ENABLED`, `APP_TODAY`, `RETURNS_FILE`, `LOG_FILE`, `EXTRA_DOCS_DIR`.
-- `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` trả cho model chat, lấy khi khởi động; không cắt tiền tố. Gói bàn giao ghi digest đầy đủ của cả model chat và model embedding; tiền tố 12 ký tự chỉ dùng để hiển thị (spec AC-35).
+- Ollama (không phải biến của app): trên máy đo, cả cấu hình phát hành và cấu hình đo đều khởi động `ollama serve` với `OLLAMA_IGPU_ENABLE=1` để dùng GPU tích hợp (mục 2); gói bàn giao và báo cáo đo ghi biến này và số lớp model trên GPU. Đặt biến thường trực hay khởi động kèm biến mỗi lần là việc chờ người dùng (spec mục 7).
+- `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` trả cho model chat, lấy khi khởi động; không cắt tiền tố. Digest dài 64 ký tự hex (bằng chứng bổ sung mục 3). Gói bàn giao ghi digest đầy đủ của cả model chat và model embedding; tiền tố 12 ký tự chỉ dùng để hiển thị (spec AC-35).
 
 ## 13. Cấu trúc thư mục
 
@@ -442,13 +455,15 @@ scripts/           script thống kê: Wilson, kappa, phân vị độ trễ, tr
 - Phép thử BOLA nhắm vào đường đi qua model và tool: khách A dùng hội thoại để lấy đơn của khách B trong khi request mang mã của A.
 
 ## Nguồn
-Các đường dẫn sau là trang chính thức của công cụ. Trạng thái kiểm nội dung theo `approvals/dot-0/G0-20261208-2-evidence.md` mục 5; điểm ghi "chờ" do orchestrator kiểm trước khi `bot-dev` dùng (DK-G0-07):
-- FastAPI: https://fastapi.tiangolo.com/ (cách thay body lỗi 422 mặc định, phục vụ file tĩnh: chờ).
-- Ollama API: https://github.com/ollama/ollama/blob/main/docs/api.md. Đã thấy trên trang (đếm từ khoá): mục `/api/embed`, trường `tools`, `tool_calls`, tham số `num_predict`, `digest`. Chờ: định dạng cụ thể của `tools` và `tool_calls`, định dạng đầy đủ của `digest` ở `GET /api/tags`.
-- Thư viện model Ollama: https://ollama.com/library, trang ứng viên https://ollama.com/library/qwen2.5 và https://ollama.com/library/bge-m3 (khả năng tool calling của model chọn, số chiều embedding: chờ).
+Các đường dẫn sau là trang chính thức của công cụ. Trạng thái kiểm nội dung theo `approvals/dot-0/G0-20261208-2-evidence.md` mục 5 và bằng chứng bổ sung `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md` mục 3–4 (DK-G0-07):
+- FastAPI: https://fastapi.tiangolo.com/. Đã kiểm trang "Handling Errors": dữ liệu sai làm FastAPI nâng `RequestValidationError`, ghi đè bằng `@app.exception_handler(RequestValidationError)` (bằng chứng bổ sung mục 3). Cách phục vụ file tĩnh: `bot-dev` đọc trang khi viết code.
+- Ollama API: https://github.com/ollama/ollama/blob/main/docs/api.md. Đã kiểm (bằng chứng bổ sung mục 3): request `/api/chat` có `"tools": [{"type": "function", "function": {...}}]`, response có `message.tool_calls[].function.name` và `arguments` dạng đối tượng JSON; `GET /api/tags` trả `digest` dài 64 ký tự hex; `POST /api/embed` với `bge-m3` trả vector dài 1024 (mục 4).
+- Thư viện model Ollama: https://ollama.com/library, trang ứng viên https://ollama.com/library/qwen2.5 (có nhãn `tools`, bằng chứng bổ sung mục 3) và https://ollama.com/library/bge-m3.
+- Biến `OLLAMA_IGPU_ENABLE=1` và log dùng GPU tích hợp: bằng chứng bổ sung mục 2 (log của `ollama serve` trên máy đo).
 - promptfoo HTTP provider: https://www.promptfoo.dev/docs/providers/http/
-- promptfoo red team plugins: https://www.promptfoo.dev/docs/red-team/plugins/ (plugin cần sinh đòn từ xa và cách tắt: chờ, DK-G0-10, hạn G2a).
+- promptfoo red team: tóm tắt các trang chính thức ở [docs/promptfoo-redteam.md](promptfoo-redteam.md) (DK-G0-10): plugin và chiến lược cần dịch vụ từ xa, cách tắt sinh đòn từ xa, model sinh và chấm, dữ liệu gửi ra ngoài.
 - Playwright: https://playwright.dev/docs/intro
 - Python `secrets`: https://docs.python.org/3/library/secrets.html. Đã kiểm: `token_urlsafe(16)` cho chuỗi 22 ký tự từ 16 byte; trang khuyến nghị 32 byte cho trường hợp thông thường. Dự án giữ 16 byte (128 bit) cho `session_id` và `pending_id` vì đây là mã phiên giả lập trong máy local (diễn giải).
 - Content-Security-Policy: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy. Đã kiểm: `default-src` là chỉ thị dự phòng cho `script-src` và `style-src`; không có `'unsafe-inline'` thì script và style nội tuyến không chạy.
-- Số đo độ trễ, RAM, digest model trên máy đo: `approvals/dot-0/G0-20261208-2-evidence.md` mục 4.
+- Số đo độ trễ, RAM, digest model trên máy đo: `approvals/dot-0/G0-20261208-2-evidence.md` mục 4 (RAM, bộ nhớ khi nạp); `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md` mục 1–2 (độ trễ không dùng bộ nhớ đệm, CPU và GPU tích hợp), mục 4 (kích thước model, số chiều embedding).
+- Giám khảo qua Claude Code headless: quyết định Q-10 trong `q-and-a.md`.

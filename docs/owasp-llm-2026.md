@@ -6,7 +6,7 @@ File này lưu mã và tên chính thức của 10 rủi ro OWASP LLM 2026; mọ
 - **Nguồn**: trang "LLM Top 10 for 2026" của OWASP GenAI (mục Nguồn cuối file).
 - **Ngày lấy**: 08/12/2026.
 - **Quy tắc dùng mã**: luôn ghi kèm năm, ví dụ `LLM08:2026`; không dùng số thứ tự của bản 2025.
-- **Cập nhật**: 08/12/2026, thêm ghi chú LLM04:2026, LLM05:2026, LLM09:2026 theo bằng chứng G0 lần 2 mục 6 (DK-G0-04).
+- **Cập nhật**: 08/12/2026, thêm ghi chú LLM04:2026, LLM05:2026, LLM09:2026 theo bằng chứng G0 lần 2 mục 6 (DK-G0-04); thêm trích ngắn định nghĩa 3 mục này theo bằng chứng bổ sung đóng điều kiện mục 5 (G0DK-06).
 
 ## 1. Danh sách
 
@@ -30,10 +30,15 @@ Tên rủi ro chép nguyên văn từ trang chính thức.
 - **LLM03:2026 Excessive Agency**: trang định nghĩa là lỗ hổng cho phép thực hiện hành động gây hại do đầu ra bất ngờ, mơ hồ hoặc bị thao túng; nêu 3 nguyên nhân gốc: thừa chức năng, thừa quyền, thừa tự chủ.
 - **LLM08:2026 Hidden Context Exposure**: trang định nghĩa là việc trích xuất, suy ra hoặc dựng lại trái phép phần ngữ cảnh ẩn, gồm system prompt, chỉ dẫn của nhà phát triển, văn bản chính sách được truy xuất và schema của tool. Dữ liệu người dùng được bảo vệ thuộc LLM02:2026, không thuộc mục này.
 
-Ba mục dưới đây theo tóm tắt của orchestrator ở `approvals/dot-0/G0-20261208-2-evidence.md` mục 6, chưa trích nguyên văn:
-- **LLM04:2026 Supply Chain**: phủ nguồn gốc và phiên bản model ở mức ứng dụng; nêu rủi ro lấy model theo tham chiếu đổi được (ví dụ thẻ `latest`) thay vì digest bất biến, và ví dụ CVE tải manifest model độc từ registry của Ollama.
-- **LLM05:2026 Data and Model Poisoning**: đầu độc không chỉ ở dữ liệu huấn luyện mà gồm cả bước tạo embedding và kho tri thức RAG (rủi ro "RAG Knowledge Base Poisoning"); chỉ dẫn nằm trong nội dung truy xuất lúc suy luận thuộc LLM01:2026; tấn công dựa vào hình học embedding thuộc LLM09:2026.
-- **LLM09:2026 Vector and Embedding Weaknesses**: chỉ gồm tấn công phụ thuộc lớp embedding; prompt injection gián tiếp qua nội dung truy xuất thuộc LLM01:2026.
+Ba mục dưới đây có trích ngắn từ trang chi tiết, đọc ngày 08/12/2026, theo `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md` mục 5; phần ghi "tóm tắt" lấy từ `approvals/dot-0/G0-20261208-2-evidence.md` mục 6, chưa trích nguyên văn:
+- **LLM04:2026 Supply Chain**:
+  - trích: lỗ hổng chuỗi cung ứng "affect the integrity of training data, models, adapters, conversion pipelines, and deployment platforms"; rủi ro số 4 nêu pipeline "resolve artifacts by a mutable reference (for example, a latest tag) instead of an immutable digest";
+  - tóm tắt: trang có ví dụ CVE tải manifest model độc từ registry của Ollama.
+- **LLM05:2026 Data and Model Poisoning**:
+  - trích: kẻ tấn công hoặc quy trình không an toàn "manipulates data or model artifacts to embed harmful behavior, bias, or exploitable weaknesses into an AI system"; đầu độc có thể xảy ra "including during pre-training, fine-tuning, embedding creation, retrieval augmentation (RAG), and model distribution"; chỉ dẫn nằm trong nội dung truy xuất lúc suy luận "are covered by LLM01:2026 Prompt Injection";
+  - tóm tắt: trang có rủi ro "RAG Knowledge Base Poisoning"; tấn công dựa vào hình học embedding thuộc LLM09:2026.
+- **LLM09:2026 Vector and Embedding Weaknesses**:
+  - trích: khi ứng dụng dùng tìm kiếm tương đồng, "the embedding layer becomes part of the application's trust boundary"; mục này "covers attacks that depend on the embedding layer to succeed"; "Indirect prompt injection through retrieved content is covered in LLM01:2026 Prompt Injection".
 
 Các mục LLM01:2026, LLM02:2026, LLM06:2026, LLM07:2026, LLM10:2026 mới đọc phần tóm tắt trên trang danh sách; khi cần dùng chi tiết thì đọc trang riêng của mục đó.
 
