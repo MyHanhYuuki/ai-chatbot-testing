@@ -7,6 +7,18 @@ Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trì
 - **Hồ sơ duyệt**: nằm trong `approvals/`. File chỉ được thêm mới, không sửa file cũ. Riêng `INDEX.md` và `dieu-kien.md` chỉ được thêm dòng vào cuối.
 - **Chạy agent**: tuần tự, mỗi lần một agent, trừ khi người dùng yêu cầu chạy song song.
 - **Quy mô sản phẩm**: giữ trong giới hạn ở mục 9.1 của quy trình; công sức ưu tiên cho quy trình và kỹ thuật kiểm thử, không mở rộng tính năng.
+- **Điều phối**: làm theo `.claude/commands/orchestrator.md`; agent ghi từng file ngay khi xong, không dồn đến cuối.
+- **Máy kiểm trước, agent soát sau**: chạy `scripts/check_docs.py` (và máy kiểm của bước) trước khi gọi agent soát; còn lỗi thì trả lại bước đó sửa.
+
+## Báo tiến độ cho người dùng
+Chủ động báo sau mỗi mốc (agent xong, gate có kết luận, trước khi cần người dùng, sau commit). Ngắn gọn, theo thứ tự:
+- **Đã xong**: kèm bằng chứng (lệnh, số liệu, file); chưa kiểm thì không ghi là xong.
+- **Đang làm**: agent nào, chờ gì.
+- **Sắp làm**: các bước tiếp theo theo thứ tự.
+- **Đã áp dụng theo uỷ quyền**: các kết luận đề xuất của `approval-advisor` đã áp dụng, nêu rõ duyệt có điều kiện và phát hiện bị bác.
+- **Xem lại ngẫu nhiên**: sau mỗi gate, 1 kết luận do `python scripts/pick_review.py` chọn.
+- **Cần người dùng quyết**: kèm phương án đề xuất.
+Phần nào không có nội dung thì bỏ hẳn.
 
 ## Git
 - **Danh tính**: chỉ đặt ở từng lệnh, không sửa cấu hình git global:
@@ -22,6 +34,9 @@ Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trì
 - **Trình bày**: mỗi dòng một ý. Từ 3 ý trở lên thì dùng danh sách. Không dùng emoji hay icon.
 - **Cách viết**: chỉ mô tả nội dung. Không viết theo kiểu nhắm tới một đối tượng người đọc. Mục hỏi đáp đặt tên là "Câu hỏi liên quan".
 - **Nguồn**: kiến thức về chuẩn, công cụ và giá phải có nguồn chính thức. Phần tự diễn giải phải ghi nhãn "diễn giải". Mọi con số phải được kiểm bằng lệnh.
+- **Nhật ký AI**: AI có sai sót hoặc có quyết định quan trọng về quy trình thì thêm mục vào `docs/ai-log.md`.
+- **Đồng bộ agent và quy trình**: đổi `.claude/agents/*.md` hoặc `.claude/commands/*.md` thì cập nhật mục 2–3 của quy trình trong cùng commit; file agent mới qua một lượt soát trước khi dùng.
+- **Xuống dòng**: file văn bản dùng LF (`.gitattributes`); ghi file bằng Python thì dùng `write_bytes` hoặc tham số `newline` đặt LF; ghi xong thì chạy `scripts/check_docs.py`.
 
 ## Bảo mật và riêng tư
 - Không đưa vào repo tên người dùng máy, đường dẫn máy, email thật hay tài khoản khác. Quét diff trước mỗi commit.
