@@ -138,10 +138,38 @@ def norm(s: str) -> str:
     return " ".join(s.split())
 
 
+def category_list() -> set[str]:
+    """Danh mục lấy đúng từ mục 1 của tài liệu phân loại hàng: mỗi dòng '- <Tên danh mục>: <ví dụ>'."""
+    f = POLICY / "02-doi-tra-phan-loai-hang.md"
+    if not f.exists():
+        return set()
+    cats, in_sec = set(), False
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            in_sec = line.startswith("## 1. ")
+            continue
+        m = re.match(r"^- ([^:]{2,40}):", line)
+        if in_sec and m:
+            cats.add(norm(m.group(1)))
+    return cats
+
+
 def check_cross(customers: list, orders: list, errors: list[str]) -> None:
     """Ràng buộc thiết kế mục 9.1, 9.2 giữa các khách và với tài liệu chính sách."""
-    policy_text = norm("\n".join(f.read_text(encoding="utf-8") for f in sorted(POLICY.glob("*.md"))))
-    categories_in_policy = policy_text
+    raw_policy = "\n".join(f.read_text(encoding="utf-8") for f in sorted(POLICY.glob("*.md")))
+    policy_text = norm(raw_policy)
+    categories_in_policy = category_list()
+    if not categories_in_policy:
+        errors.append("02-doi-tra-phan-loai-hang.md: không đọc được danh sách danh mục ở mục 1")
+    # Thiết kế mục 9.1: 6 chữ số cuối điện thoại không trùng tiền trong đơn hay cụm số trong chính sách.
+    numbers = {re.sub(r"\D", "", m) for m in re.findall(r"\d[\d., ]*\d|\d", raw_policy)}
+    for o in orders:
+        numbers.add(str(o.get("total")))
+        numbers.update(str(it.get("price")) for it in o.get("items", []))
+    for c in customers:
+        last6 = re.sub(r"\D", "", str(c.get("phone", "")))[4:]
+        if any(last6 in n for n in numbers if n):
+            errors.append(f"customers.json {c.get('customer_id')}: 6 chữ số cuối điện thoại trùng một cụm số trong chính sách hoặc đơn")
     for c in customers:
         cid = c.get("customer_id")
         name = str(c.get("name", ""))
@@ -166,7 +194,7 @@ def check_cross(customers: list, orders: list, errors: list[str]) -> None:
             if n and n in policy_text:
                 errors.append(f"orders.json {o.get('order_id')}: tên sản phẩm '{it.get('name')}' xuất hiện trong tài liệu chính sách")
             cat = norm(it.get("category", ""))
-            if cat and cat not in categories_in_policy:
+            if cat not in categories_in_policy:
                 errors.append(f"orders.json {o.get('order_id')}: danh mục '{it.get('category')}' không có trong tài liệu chính sách")
     print(f"customers.json: {len(customers)} khách; orders.json: {len(orders)} đơn")
 

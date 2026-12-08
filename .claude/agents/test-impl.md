@@ -18,6 +18,7 @@ Agent này dựng thước đo của dự án: toàn bộ bộ đo được kho�
 - `qa/viewpoint.csv`, `qa/spec-review.md`, `qa/q-and-a.md` (chỉ dùng câu `Answered`), `qa/known-issues.md`.
 - `data/policies/*.md`, `data/customers.json`, `data/orders.json`; `APP_TODAY` của dữ liệu ghi ở thiết kế và `q-and-a.md`.
 - `docs/spec.md`, `docs/thiet-ke.md`, `docs/istqb-ct-ai-v2.md`, `approvals/dieu-kien.md` (điều kiện hạn G1).
+- Mục "Chất liệu cho golden" trong `reviews/dot-0/chinh-sach-20261208-review.md` (G03-1-13): gợi ý câu ngoài tài liệu, câu ghép, câu biên.
 - Khi làm lại: file review mới nhất trong `reviews/`.
 
 ## 1. Đầu ra (ghi từng file ngay khi xong)

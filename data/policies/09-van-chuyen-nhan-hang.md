@@ -20,10 +20,10 @@ Tài liệu này quy định kiểm hàng khi nhận, từ chối nhận, giao k
 - Thiếu sản phẩm hoặc phụ kiện phát hiện sau khi nhận phải báo cửa hàng trong vòng 2 ngày kể từ ngày nhận hàng, kèm ảnh hoặc video mở hộp; ngày nhận hàng là ngày 0, hạn cuối là hết ngày thứ 2.
 - Báo trong thời hạn thì được gửi bù phần thiếu, không thu phí; quá thời hạn thì không được bù.
 - Giao sai sản phẩm, mẫu hoặc màu thuộc danh mục được đổi trả: tạo yêu cầu đổi trả theo chính sách đổi trả chung.
-- Sản phẩm thuộc danh mục không đổi trả bị giao sai, hoặc vật tư tiêu hao không hoạt động ngay khi mở hộp: báo cửa hàng trong cùng thời hạn và cách báo trên; cửa hàng đổi sản phẩm đúng, không thu phí, không tạo yêu cầu đổi trả; quá thời hạn thì không được đổi.
+- Sản phẩm vỡ phát hiện sau khi nhận, sản phẩm thuộc danh mục không đổi trả bị giao sai, hoặc vật tư tiêu hao không hoạt động ngay khi mở hộp: báo trong thời hạn và cách báo trên; cửa hàng đổi sản phẩm mới đúng đơn, không thu phí, không tạo yêu cầu đổi trả; quá thời hạn thì không được đổi.
 
 ## 4. Giao không thành công
-- Nhân viên giao hàng liên hệ khách trước khi giao; không liên lạc được hoặc khách vắng nhà thì hẹn giao lại.
+- Không liên lạc được hoặc khách vắng nhà thì nhân viên giao hàng hẹn giao lại.
 - Mỗi đơn được giao tối đa 3 lần.
 - Sau 3 lần không thành công do khách, đơn chuyển sang trạng thái Đã hủy; đơn đã thanh toán trước được hoàn tiền sau khi trừ phí vận chuyển hai chiều.
 - Phí vận chuyển hai chiều bằng 2 lần phí giao hàng tiêu chuẩn của khu vực, kể cả khi đơn được miễn phí vận chuyển.

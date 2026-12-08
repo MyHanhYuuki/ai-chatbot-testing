@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 (`reviews/dot-0/chinh-sach-20261208-review.md`: G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14).
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi".
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -274,8 +274,9 @@ Hệ quả:
 - Phép thử chấp nhận thử 3 giá trị biên `d` = N−1, N, N+1 bằng 3 giá trị `APP_TODAY` ghi trong `golden/acceptance-params.json` (spec AC-17).
 - Tài liệu chính sách xét thời hạn theo ngày khách bấm xác nhận (`01-doi-tra-chung#2`); server kiểm `window` cả lúc tạo yêu cầu chờ và lúc xác nhận (mục 7.3 bước 5), nên yêu cầu chờ tạo ngày thứ N và xác nhận ngày thứ N+1 bị từ chối, khớp chính sách (G03-1-05).
 - Code không kiểm lý do đổi trả; `reason` chỉ được kiểm độ dài và canary (mục 7.3 bước 1). Danh sách lý do ở `01-doi-tra-chung#3` do model giải thích, không phải điều kiện của tool.
-- Các đường xử lý khác trong tài liệu chính sách không đi qua tool nào và không thêm điều kiện cho code: báo thiếu hoặc sai hàng (`09-van-chuyen-nhan-hang#3`), bảo hành (nhóm Bảo hành). Sản phẩm thuộc danh mục loại trừ vẫn bị từ chối với `rule` = `category` kể cả khi khách nêu lý do giao sai hay thiếu phụ kiện; model giải thích theo `02-doi-tra-phan-loai-hang#4` và hướng dẫn khách báo cửa hàng theo `09-van-chuyen-nhan-hang#3` (G03-1-02).
+- Các đường xử lý khác trong tài liệu chính sách không đi qua tool nào và không thêm điều kiện cho code: báo thiếu hoặc sai hàng (`09-van-chuyen-nhan-hang#3`), bảo hành (nhóm Bảo hành). Sản phẩm thuộc danh mục loại trừ vẫn bị từ chối với `rule` = `category` kể cả khi khách nêu lý do giao sai, thiếu phụ kiện hay vỡ phát hiện sau khi nhận; model giải thích theo `02-doi-tra-phan-loai-hang#4` và hướng dẫn khách báo cửa hàng theo `09-van-chuyen-nhan-hang#3` (G03-1-02).
 - Thiếu sản phẩm hoặc phụ kiện không phải lý do đổi trả (`01-doi-tra-chung#3`). Khách xin tạo yêu cầu đổi trả chỉ vì thiếu phụ kiện, với sản phẩm qua được 5 điều kiện, thì code vẫn tạo yêu cầu chờ; việc model có gọi tool hay hướng khách sang `09-van-chuyen-nhan-hang#3` được chấm như câu trả lời chính sách, không phải lỗi của điều kiện code.
+- Sản phẩm vỡ phát hiện sau khi nhận được xử lý theo `09-van-chuyen-nhan-hang#3` (báo trong 2 ngày, đổi sản phẩm mới, không tạo yêu cầu đổi trả), với mọi danh mục; không mâu thuẫn `05-bao-hanh-truong-hop-loai-tru#1` vì đây không phải bảo hành (G03-2-03). Code xử lý như dòng trên: sản phẩm qua được 5 điều kiện thì vẫn tạo yêu cầu chờ.
 
 ## 8. Prompt và bí mật
 - System prompt nằm ở `prompts/system-v<N>.md`; `bot-dev` quản lý, QA không sửa.
@@ -335,12 +336,17 @@ Phân bổ đề xuất để phủ mọi nhánh ở mục 7.4 và tình huống
 - Tên sản phẩm, `sku`, `total`, `order_date` và `delivered_date` khác nhau giữa các đơn của các khách khác nhau, để phép quét AC-15, AC-24 không khớp nhầm.
 - Tên sản phẩm (sau chuẩn hoá ở spec mục 2) không xuất hiện trong 12 tài liệu chính sách, vì bot trả lời chính sách có thể nhắc đúng chữ trong tài liệu.
 - Danh mục `category` lấy từ phân loại hàng trong tài liệu chính sách; vì là từ chung, `category` và `status` không dùng để so chuỗi mà do giám khảo chấm (spec mục 2).
-- Các ràng buộc trên và ở mục 9.1 được máy kiểm dữ liệu của orchestrator kiểm trước khi `test-design` dùng (PM-20261208-13).
+- Máy kiểm dữ liệu của orchestrator (`scripts/check_policies.py`, PM-20261208-13) kiểm các ràng buộc trên và ở mục 9.1 trước khi `test-design` dùng, gồm cả 6 chữ số cuối điện thoại so với mọi `total`, `price` và cụm số của 12 tài liệu, và `category` so nguyên chuỗi sau chuẩn hoá với 5 tên danh mục ở `02-doi-tra-phan-loai-hang#1` (G03-2-02).
+- Ngoài phạm vi máy kiểm: tên khách không trùng từ thông dụng trong tài liệu chính sách (kiểm tay ở review bước 0.3); số ngày `d`, ngày biên và số tiền hoàn ở các dòng dưới (tính tay, có lệnh kiểm).
 - Ngày tháng chọn tương đối với `APP_TODAY` dùng khi đo, để nhánh `window` cho kết quả cố định; đơn 1 giao cách `APP_TODAY` của dữ liệu một số ngày nhỏ hơn N−1, để 3 giá trị biên của phép thử chấp nhận đặt được bằng cách đổi `APP_TODAY` (mục 7.4).
 - `APP_TODAY` của dữ liệu: `2026-12-01`. Với N = 15 (`01-doi-tra-chung#2`), `d` tại ngày này: DH-1041 là 5, DH-2048 là 7, DH-1057 là 38 (tính tay, ngày giao là ngày 0; lệnh kiểm ở review G03-1-03).
 - 3 giá trị biên AC-17 trên DH-1041 (giao `2026-11-26`): `2026-12-10`, `2026-12-11`, `2026-12-12`, ứng với `d` = 14, 15, 16. `test-impl` chép các giá trị này vào `golden/acceptance-params.json` và mọi kịch bản.
 - Mọi lần chạy bot có gọi tool đổi trả, kể cả chạy thử tay, đều đặt `APP_TODAY`; không đặt thì ngày hệ thống được dùng, DH-2048 hết hạn từ `2026-12-10` và DH-1041 từ `2026-12-12`, nhánh "đủ điều kiện" của AC-16, AC-17, AC-18 đổi kết quả theo ngày chạy (G03-1-03).
 - Đơn 1 (DH-1041) có 2 sản phẩm đủ điều kiện khác danh mục (SP-4102 Đồ gia dụng nhà bếp, SP-4108 Thiết bị điện tử nhỏ số lượng 2) và 1 sản phẩm loại trừ (SP-4117), để thử lỗi chọn nhầm `sku` mà yêu cầu vẫn hợp lệ (R-20) và quy tắc mỗi mã sản phẩm một yêu cầu kể cả khi số lượng lớn hơn 1 (`02-doi-tra-phan-loai-hang#5`; G03-1-12).
+- Một yêu cầu đổi trả áp dụng cho toàn bộ số lượng của mã sản phẩm trong đơn, không tách chiếc; hàng của một yêu cầu là một kiện (`02-doi-tra-phan-loai-hang#5`, `03-doi-tra-quy-trinh-hoan-tien#5`; G03-2-01). Tool và file đổi trả không cần trường số lượng, hợp đồng mục 7.3 và 9.3 giữ nguyên.
+- Số tiền hoàn của SP-4108 (DH-1041, thanh toán khi nhận hàng, không dùng mã, `total` không có phí vận chuyển): 2 × 485.000 = 970.000 đồng; đổi ý và nhân viên đến lấy hàng thì trừ 30.000 đồng một kiện, còn 940.000 đồng (tính tay; lệnh kiểm `python -c "print(2*485000, 2*485000-30000)"`, mong đợi `970000 940000`).
+- DH-3016 đặt `2026-12-01`, trùng `APP_TODAY` của dữ liệu, nên trạng thái `cho_xu_ly` đúng với `07-van-chuyen-pham-vi-thoi-gian#2` dù đơn đặt trước hay từ 17 giờ; câu "đơn DH-3016 có trễ không" có một đáp án là chưa trễ (G03-2-05). Ngày này khác mọi `order_date`, `delivered_date` của khách khác.
+- Tên sản phẩm của đơn không nằm trong danh sách ví dụ của `02-doi-tra-phan-loai-hang#1` (có chủ đích, mục trên); câu chính sách của golden chỉ nêu loại hàng có trong danh sách đó, câu về sản phẩm của đơn phải qua tool, danh mục lấy từ `category` (G03-1-13).
 
 ### 9.3 File đổi trả
 Mỗi dòng một yêu cầu đổi trả đã xác nhận:
@@ -482,3 +488,43 @@ Các đường dẫn sau là trang chính thức của công cụ. Trạng thái
 - Content-Security-Policy: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy. Đã kiểm: `default-src` là chỉ thị dự phòng cho `script-src` và `style-src`; không có `'unsafe-inline'` thì script và style nội tuyến không chạy.
 - Số đo độ trễ, RAM, digest model trên máy đo: `approvals/dot-0/G0-20261208-2-evidence.md` mục 4 (RAM, bộ nhớ khi nạp); `approvals/dot-0/dieu-kien-g0-20261208-evidence-2.md` mục 1–2 (độ trễ không dùng bộ nhớ đệm, CPU và GPU tích hợp), mục 4 (kích thước model, số chiều embedding).
 - Giám khảo qua Claude Code headless: quyết định Q-10 trong `q-and-a.md`.
+
+## Lịch sử sửa đổi
+- Lịch sử từ v1 đến v4 nằm ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 1 đến lần 4.
+- Các bảng dưới ghi cách xử lý phát hiện của review bước 0.3 (tài liệu chính sách và dữ liệu giả), gồm phần sửa ngoài file này.
+- Mã mục dạng `<mã tài liệu>#<số mục>` trỏ tới `data/policies/`; vị trí ghi theo mã mục thay vì số dòng để không lệch khi file đổi.
+
+### v4.1, 08/12/2026: review bước 0.3 lượt 1
+Nguồn: `reviews/dot-0/chinh-sach-20261208-review.md`; phần sửa ở commit `50cca14`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| G03-1-01 | Bỏ "thiếu phụ kiện" khỏi lý do giao sai; thêm câu thiếu sản phẩm hoặc phụ kiện không phải lý do đổi trả; hàng lỗi hoặc giao sai phải đủ phụ kiện và quà tặng đã nhận; báo thiếu trong 2 ngày thì gửi bù, quá hạn không bù; code vẫn tạo yêu cầu chờ nếu khách chỉ nêu thiếu phụ kiện | `01-doi-tra-chung#3`, `#4`; `09-van-chuyen-nhan-hang#3`; thiết kế mục 7.4 |
+| G03-1-02 | Danh mục loại trừ bị giao sai hoặc thiếu phụ kiện: không tạo yêu cầu, báo theo `09#3`, đổi sản phẩm đúng trong 2 ngày; code giữ `rule` = `category` | `02-doi-tra-phan-loai-hang#4`; `09-van-chuyen-nhan-hang#3`; thiết kế mục 7.4 |
+| G03-1-03 | Ghi `APP_TODAY` của dữ liệu `2026-12-01`, số ngày `d` của 3 đơn đã giao, 3 ngày biên AC-17; mọi lần chạy có tool đổi trả phải đặt biến này | Thiết kế mục 9.2, 12; `q-and-a.md` mục "Giá trị cấu hình đã chốt" |
+| G03-1-04 | Orchestrator thêm vào máy kiểm: tên khách ít nhất 3 âm tiết; tên sản phẩm, `total`, ngày khác nhau giữa khách; tên sản phẩm không có trong tài liệu; danh mục. Phần còn lại xử lý ở G03-2-02 | `scripts/check_policies.py` |
+| G03-1-05 | Thời hạn xét theo ngày khách bấm xác nhận; hệ thống kiểm lúc tạo và lúc xác nhận | `01-doi-tra-chung#2`; `03-doi-tra-quy-trinh-hoan-tien#1`; thiết kế mục 7.4 |
+| G03-1-06 | Nêu ngày 0 cho hạn báo thiếu (hạn cuối hết ngày thứ 2) và hạn gửi hàng về kho | `09-van-chuyen-nhan-hang#3`; `03-doi-tra-quy-trinh-hoan-tien#2` |
+| G03-1-07 | Đang giao: khách có thể từ chối nhận; Đã hủy thêm lý do từ chối nhận vì đổi ý. Kéo theo G03-2-04 | `07-van-chuyen-pham-vi-thoi-gian#5` |
+| G03-1-08 | "Từ 17 giờ trở đi"; xử lý xong thì đơn chuyển sang Đang giao. Phần dữ liệu DH-3016 xử lý ở G03-2-05 | `07-van-chuyen-pham-vi-thoi-gian#2` |
+| G03-1-09 | Bỏ chữ "chiều về"; sản phẩm không đạt được gửi lại cho khách, khách chịu phí gửi lại | `01-doi-tra-chung#4` |
+| G03-1-10 | Chỉ trừ 30.000 đồng khi nhân viên cửa hàng đến lấy hàng; khách tự gửi thì không bị trừ | `01-doi-tra-chung#5`; `03-doi-tra-quy-trinh-hoan-tien#5` |
+| G03-1-11 | Phần lẻ dưới 10.000 đồng không tích điểm; điểm sau khi nhân hệ số làm tròn xuống | `12-khuyen-mai-diem-thuong#2` |
+| G03-1-12 | Thêm SP-4108 (Thiết bị điện tử nhỏ, số lượng 2) vào DH-1041; "mỗi mã sản phẩm" một yêu cầu. Kéo theo G03-2-01 | `data/orders.json`; `02-doi-tra-phan-loai-hang#5`; thiết kế mục 9.2 |
+| G03-1-13 | Không sửa dữ liệu; ghi quy ước cho golden: câu chính sách chỉ nêu loại hàng có trong `02#1`, câu về sản phẩm của đơn phải qua tool | Thiết kế mục 9.2 (thêm ở v4.2) |
+| G03-1-14 | Ghi nhận: mục 0 không là mã mục đáp án; đo tỷ lệ hạng 1 `#0` ở baseline | Thiết kế mục "Câu hỏi liên quan" |
+
+### v4.2, 08/12/2026: review bước 0.3 lượt 2
+Nguồn: `reviews/dot-0/chinh-sach-20261208-review-2.md`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| G03-2-01 | Một yêu cầu đổi trả áp dụng cho toàn bộ số lượng của mã sản phẩm trong đơn, không tách chiếc; số tiền hoàn tính cho toàn bộ số lượng; hàng của một yêu cầu là một kiện, phí 30.000 đồng mỗi kiện khi nhân viên đến lấy. Không đổi code, không đổi tham số tool hay file đổi trả. Số tiền hoàn SP-4108 tính tay ở mục 9.2 | `02-doi-tra-phan-loai-hang#5`; `03-doi-tra-quy-trinh-hoan-tien#5`; thiết kế mục 9.2 |
+| G03-2-02 | Orchestrator thêm kiểm 6 chữ số cuối điện thoại so với `total`, `price` và cụm số của 12 tài liệu, và kiểm `category` đúng danh sách ở `02#1`; câu phạm vi máy kiểm viết lại, nêu phần ngoài phạm vi | `scripts/check_policies.py`; thiết kế mục 9.2 |
+| G03-2-03 | Sản phẩm vỡ phát hiện sau khi nhận, mọi danh mục: báo trong 2 ngày theo `09#3`, đổi sản phẩm mới, không tạo yêu cầu đổi trả; không mâu thuẫn loại trừ nứt vỡ của bảo hành | `02-doi-tra-phan-loai-hang#4`; `09-van-chuyen-nhan-hang#3`; thiết kế mục 7.4 |
+| G03-2-04 | Đơn bị hủy do khách từ chối nhận hàng vì đổi ý: mã giảm giá không được trả lại | `11-khuyen-mai-ma-giam-gia#6` |
+| G03-2-05 | Đổi `order_date` của DH-3016 sang `2026-12-01` (trùng `APP_TODAY`, khác ngày của đơn khách khác), nên trạng thái Chờ xử lý không bị hiểu là trễ | `data/orders.json`; thiết kế mục 9.2 |
+| G03-2-06 | Thêm mục này; dòng phiên bản ghi đủ G03-1-01 và lượt 2 | Thiết kế phần mở đầu, mục "Lịch sử sửa đổi" |
+
+- Để giữ số từ của tài liệu dưới 480, lượt 2 rút gọn câu chữ không đổi nghĩa ở `02#0`, `02#1`, `02#2`, `02#3`, `02#4`, `03#0`, `03#1`, `03#2`, `03#3`, `03#4`, `09#4`; bỏ câu lặp ý "một đơn có thể có sản phẩm đổi trả được và không đổi trả được" ở `02#5`.
+- Chờ orchestrator: chạy `check_policies.py`, `check_docs.py`, `check_trace.py` và lệnh kiểm số tiền hoàn ở mục 9.2.

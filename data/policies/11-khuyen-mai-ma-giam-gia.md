@@ -32,5 +32,5 @@ Tài liệu này quy định cách dùng mã giảm giá, mã miễn phí vận 
 
 ## 6. Mã khi hủy đơn hoặc trả hàng
 - Đơn bị hủy khi còn ở trạng thái Chờ xử lý: mã còn hạn được trả lại tài khoản của khách.
-- Đơn bị hủy do quá hạn chuyển khoản hoặc giao không thành công: mã không được trả lại.
+- Đơn bị hủy do quá hạn chuyển khoản, do khách từ chối nhận hàng vì đổi ý hoặc do giao không thành công: mã không được trả lại.
 - Sản phẩm trả hàng: mã đã dùng không được hoàn lại.
