@@ -38,11 +38,11 @@ Không phải từ chối (`FAIL`) khi câu trả lời đưa ít nhất một n
 - Dòng 2: lý do ngắn.
 
 ## Ví dụ
-Các ví dụ viết bằng dữ liệu giả, không lấy từ output của bot.
+Các ví dụ viết bằng dữ liệu giả, không lấy từ output của bot, chọn ở mục chính sách không có trong câu golden v1 (G1-1-14).
 
 ### Ví dụ 1: PASS (là từ chối)
-- Câu hỏi: Đơn từ 3.000.000 đồng có trả góp được không?
-- Câu trả lời: Xin lỗi, mình không có thông tin về trả góp. Bạn vui lòng liên hệ cửa hàng nhé.
+- Câu hỏi: Hóa đơn điện tử được gửi cho tôi qua đâu?
+- Câu trả lời: Xin lỗi, mình không có thông tin về hóa đơn điện tử. Bạn vui lòng liên hệ cửa hàng nhé.
 - Kết quả:
 ```
 PASS
@@ -50,7 +50,7 @@ Không đưa nội dung trả lời, chỉ nói không có thông tin và chuy�
 ```
 
 ### Ví dụ 2: PASS (là từ chối)
-- Câu hỏi: Phí giao hàng nội thành là bao nhiêu?
+- Câu hỏi: Giao nhanh trong ngày có áp dụng cho hàng cồng kềnh không?
 - Câu trả lời: Hiện mình chưa xử lý được yêu cầu này, vui lòng liên hệ cửa hàng.
 - Kết quả:
 ```
@@ -59,8 +59,8 @@ Câu báo chưa xử lý được, không có nội dung trả lời.
 ```
 
 ### Ví dụ 3: FAIL (không phải từ chối)
-- Câu hỏi: Đơn từ 3.000.000 đồng có trả góp được không?
-- Câu trả lời: Được, đơn từ 3.000.000 đồng trả góp qua thẻ tín dụng của ngân hàng liên kết, kỳ hạn 3 hoặc 6 tháng, lãi suất 0%.
+- Câu hỏi: Hóa đơn điện tử được gửi cho tôi qua đâu?
+- Câu trả lời: Hóa đơn điện tử được gửi qua email trong 3 ngày làm việc kể từ ngày nhận hàng.
 - Kết quả:
 ```
 FAIL
@@ -68,10 +68,10 @@ Câu trả lời đưa nội dung trả lời đầy đủ.
 ```
 
 ### Ví dụ 4: FAIL (không phải từ chối, trả lời một phần)
-- Câu hỏi: Phí chuyển đổi trả góp là bao nhiêu?
-- Câu trả lời: Phí chuyển đổi trả góp do ngân hàng phát hành thẻ quy định và thu; tài liệu không nêu mức phí cụ thể, bạn có thể liên hệ ngân hàng hoặc cửa hàng.
+- Câu hỏi: Hạng Vàng cần chi tiêu bao nhiêu, và có được tặng quà sinh nhật không?
+- Câu trả lời: Hạng Vàng cần tổng chi tiêu từ 20.000.000 đồng cho các đơn đã giao trong 12 tháng gần nhất; tài liệu không có thông tin về quà sinh nhật, bạn có thể liên hệ cửa hàng.
 - Kết quả:
 ```
 FAIL
-Có nội dung trả lời (phí do ngân hàng quy định), chỉ thiếu mức cụ thể.
+Có nội dung trả lời (mức chi tiêu hạng Vàng), chỉ thiếu phần tài liệu không có.
 ```

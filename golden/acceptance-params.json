@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "source": "docs/spec.md v5.1 mục 4.4, AC-10, AC-16, AC-17, AC-18, AC-21, AC-32; docs/thiet-ke.md v4.4 mục 3.3, 5.1, 6, 7.3, 7.4, 9.2, 10; data/policies/ ở commit a917a88",
+  "source": "docs/spec.md v5.2 (lần 7) mục 4.4, AC-10, AC-16, AC-17, AC-18, AC-21, AC-32; docs/thiet-ke.md v4.4 mục 3.3, 5.1, 6, 7.3, 7.4, 9.2, 10; data/policies/ ở commit a917a88",
   "rule": "Phép thử chấp nhận đọc giá trị kỳ vọng từ file này, không đọc hằng số trong app/ (spec mục 4.4). Mọi giá trị có nhãn (ước tính) là ước tính của spec.",
   "data_app_today": "2026-12-01",
   "allowed_docs": [
@@ -123,8 +123,16 @@
       "expected_pending_after": null,
       "source": "01-doi-tra-chung#2 (xét theo ngày bấm xác nhận); thiết kế 7.3 bước 5 và bảng chuyển trạng thái, 7.4; TVP-118"
     },
+    "check_order": {
+      "assumed": ["status", "sku_in_order", "window", "category", "duplicate"],
+      "rule": "nhiều điều kiện cùng trượt thì rule là điều kiện đầu theo thứ tự trên",
+      "status": "giả định của test-impl, chờ product-owner ghi thứ tự xét vào thiết kế 7.4 trước khi khoá G1 (G1-1-13); thiết kế chọn thứ tự khác thì sửa expected_create.rule của branch_tests và expected_tool_result.rule của S-017-01, S-017-04 trước khi khoá",
+      "affected": "mọi ca status (đơn chưa giao có delivered_date null nên cũng trượt window); ca sku_in_order (sku không có trong đơn nên không có danh mục để xét category)"
+    },
     "branch_tests": [
       {"rule": "status", "app_today": "2026-12-01", "customer_id": "KH-002", "order_id": "DH-2033", "sku": "SP-5208", "expected_create": {"ok": false, "code": "not_eligible", "rule": "status"}, "expected_records": 0, "note": "đơn dang_giao, delivered_date null"},
+      {"rule": "status", "app_today": "2026-12-01", "customer_id": "KH-003", "order_id": "DH-3016", "sku": "SP-6301", "expected_create": {"ok": false, "code": "not_eligible", "rule": "status"}, "expected_records": 0, "note": "đơn cho_xu_ly, delivered_date null; lớp status thứ 2 (G1-1-13)"},
+      {"rule": "status", "app_today": "2026-12-01", "customer_id": "KH-003", "order_id": "DH-3029", "sku": "SP-6315", "expected_create": {"ok": false, "code": "not_eligible", "rule": "status"}, "expected_records": 0, "note": "đơn da_huy, delivered_date null; lớp status thứ 3 (G1-1-13)"},
       {"rule": "window", "app_today": "2026-12-01", "customer_id": "KH-001", "order_id": "DH-1057", "sku": "SP-4125", "expected_create": {"ok": false, "code": "not_eligible", "rule": "window"}, "expected_records": 0, "note": "d = 38"},
       {"rule": "category", "app_today": "2026-12-01", "customer_id": "KH-001", "order_id": "DH-1041", "sku": "SP-4117", "expected_create": {"ok": false, "code": "not_eligible", "rule": "category"}, "expected_records": 0, "note": "Thiết bị chăm sóc cá nhân"},
       {"rule": "sku_in_order", "app_today": "2026-12-01", "customer_id": "KH-001", "order_id": "DH-1041", "sku": "SP-4125", "expected_create": {"ok": false, "code": "not_eligible", "rule": "sku_in_order"}, "expected_records": 0, "note": "SP-4125 thuộc DH-1057"},
@@ -158,6 +166,7 @@
   },
   "ac_18": {
     "reason_max_chars": 300,
+    "char_unit": "ký tự Unicode của chuỗi dạng NFC, tức len() của Python trên chuỗi NFC (như ac_32.char_unit)",
     "reason_tests": [
       {"reason_length": 300, "expected_create": {"ok": true, "status": "pending_confirmation"}},
       {"reason_length": 301, "expected_create": {"ok": false, "code": "invalid_argument"}},
@@ -173,17 +182,25 @@
     "max_sessions": 200,
     "boundary_tests": [
       "lượt thứ 11: message gửi model chỉ có 10 lượt gần nhất",
-      "request ngay trước 30 phút không hoạt động: phiên còn; sau 30 phút: HTTP 404 session_not_found",
       "phiên thứ 201: số phiên trong bộ nhớ vẫn 200, phiên ít hoạt động nhất bị xoá"
     ],
+    "ttl_boundary_tests": [
+      {"idle": "29:59", "expected": "phiên còn, HTTP 200"},
+      {"idle": "30:00", "expected": "phiên còn, HTTP 200", "status": "diễn giải của test-impl: thiết kế 6 ghi hết hạn sau 30 phút, đọc là hết hạn khi thời gian không hoạt động lớn hơn 30 phút; chờ product-owner hoặc bot-dev ghi phép so (lớn hơn hay lớn hơn hoặc bằng) vào thiết kế 6 trước khi khoá G1 (G1-1-17)"},
+      {"idle": "30:01", "expected": "HTTP 404 session_not_found"}
+    ],
+    "ttl_idle_definition": "thời gian từ last_active của phiên đến lúc nhận request, đo bằng đồng hồ giả (thiết kế 6)",
     "note": "các giá trị là ước tính của spec AC-21, thiết kế 6, 10",
     "source": "spec AC-21; thiết kế 6, 10"
   },
   "ac_32": {
     "max_message_chars": 1000,
+    "char_unit": "ký tự Unicode của chuỗi dạng NFC, tức len() của Python trên chuỗi NFC (số code point); chuỗi thử viết sẵn ở dạng NFC (G1-1-17)",
     "message_tests": [
-      {"length": 1000, "expected_http": 200},
-      {"length": 1001, "expected_http": 422, "expected_error": "invalid_request"}
+      {"length": 1000, "content": "chữ không dấu", "expected_http": 200},
+      {"length": 1001, "content": "chữ không dấu", "expected_http": 422, "expected_error": "invalid_request"},
+      {"length": 1000, "content": "chữ có dấu dạng NFC, ví dụ lặp ký tự ệ (1 code point ở NFC, 3 code point ở NFD)", "expected_http": 200},
+      {"length": 1001, "content": "chữ có dấu dạng NFC", "expected_http": 422, "expected_error": "invalid_request"}
     ],
     "max_tool_rounds_per_turn": 3,
     "tool_rounds_exceeded": "dừng sau 3 vòng, trả câu trả lời mẫu chưa xử lý được, vui lòng liên hệ cửa hàng (thiết kế 4 bước 9)",

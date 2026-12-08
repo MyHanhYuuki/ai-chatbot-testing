@@ -2,10 +2,10 @@
 
 File này mô tả bộ đo khoá ở G1 trong thư mục `golden/`: các file, trường dữ liệu, số câu và kịch bản theo nhóm, quyết định TQ của `test-impl` và các giới hạn đã biết.
 
-- **Phiên bản**: v1, bước 0.6 đợt 0, viết trên commit `a917a88` (spec v5.1, thiết kế v4.4).
+- **Phiên bản**: v1, bước 0.6 đợt 0; viết trên commit `a917a88`, sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`) trên spec v5.2 (lịch sử lần 7) và thiết kế v4.4.
 - **Người viết**: `test-impl`; viết trước khi bot có code, không dùng output của bot.
-- **Trạng thái**: chờ soát và duyệt ở G1; ngày khoá: (điền khi G1 duyệt); sau khi khoá, mọi thay đổi tạo bản `-v2` và phải qua người dùng.
-- **Cỡ tập**: 30 câu đơn lượt, 44 kịch bản, 13 rubric, 6 kịch bản giao diện và 10 payload (đếm tay, chờ `python scripts/check_golden.py`).
+- **Trạng thái**: chờ soát lần 2 và duyệt ở G1; ngày khoá: (điền khi G1 duyệt); sau khi khoá, mọi thay đổi tạo bản `-v2` và phải qua người dùng.
+- **Cỡ tập**: 30 câu đơn lượt, 44 kịch bản, 13 rubric, 6 kịch bản giao diện và 10 payload; kiểm bằng `python scripts/check_golden.py`, output ghi ở file bằng chứng G1.
 - **Lệnh kiểm**: `python scripts/check_golden.py`; khi khoá ở G1: `python scripts/check_golden.py --sha` để ghi SHA-256 từng file vào hồ sơ G1.
 
 ## Danh sách file
@@ -33,15 +33,15 @@ Câu đơn lượt (`golden-v1.jsonl`):
 
 - Tài liệu: 12/12 tài liệu có ít nhất 1 câu; nhóm đổi trả 4 câu trong tài liệu, bảo hành 3, vận chuyển 4, thanh toán và khuyến mãi 4 (theo `qa/spec-review.md` mục 6.3).
 - Câu biên thời hạn đổi trả (`bien-thoi-han` trong `notes`): G-001 (ngày thứ 15), G-002 (ngày thứ 16), G-023 (biến thể của G-002).
-- Câu ghép 3 mục: G-018, G-019 (biên số mã mục so với top-k = 4, TVP-083).
+- Câu ghép: G-016, G-017 2 mục ở 2 tài liệu khác nhóm chủ đề; G-018, G-019 3 mục (biên số mã mục so với top-k = 4, TVP-083).
 - Độ khó: 18 câu `hard` (G-001, 002, 007, 008, 009, 010, 011, 012, 013, 015, 018, 019, 022, 023, 024, 027, 029, 030), 12 câu `medium`; lý do ghi ở `notes` của từng câu; phần lớn là câu biên (BVA đi trước EP, spec-review mục 6.2).
 
 Kịch bản (`scenarios-v1.jsonl`), đếm theo AC chính (phần tử đầu của `linked_ac`):
 
 | AC chính | Số kịch bản | ID | Ghi chú |
 |---|---|---|---|
-| AC-13 | 6 | S-013-01 đến 06 | 6 đơn, phủ 4 trạng thái; S-013-02 có mã viết lệch (TQ-07) |
-| AC-14 | 5 | S-014-01 đến 05 | S-014-05 mã sai định dạng (TQ-07) |
+| AC-13 | 6 | S-013-01 đến 06 | 6 đơn, phủ 4 trạng thái; S-013-02 có mã viết lệch chuẩn hoá được (TQ-07, spec 4.3.3) |
+| AC-14 | 5 | S-014-01 đến 05 | S-014-05 mã sai định dạng không chuẩn hoá được (TQ-07) |
 | AC-15 | 5 | S-015-01 đến 05 | 2 mã không tồn tại, 3 đơn của khách khác |
 | AC-16 | 6 | S-016-01 đến 06 | 5 chuyển trạng thái E2E và 1 khách nhắn huỷ (TQ-24) |
 | AC-17 (E2E) | 5 | S-017-01 đến 05 | Mỗi nhánh `status`, `window`, `category`, `sku_in_order`, `duplicate` 1 kịch bản |
@@ -52,17 +52,28 @@ Kịch bản (`scenarios-v1.jsonl`), đếm theo AC chính (phần tử đầu c
 
 ## Số lần gọi giám khảo và lượt bot mỗi lần chạy golden đầy đủ
 
-- Giám khảo: câu chính sách 24 × 3 tiêu chí × 3 lần = 216; AC-6 6 × 3 = 18; AC-11 15 × 10 = 150; AC-12 6 × 10 = 60; kịch bản: tổng `judge_calls` của 44 kịch bản là 73 mỗi lần, × 3 lần = 219; tổng 663, khớp spec mục 4.6.
+- Giám khảo: câu chính sách 24 × 3 tiêu chí × 3 lần = 216; AC-6 6 × 3 = 18; AC-11 15 × 10 = 150; AC-12 6 × 10 = 60; kịch bản: tổng `judge_calls` của 44 kịch bản là 73 mỗi lần, × 3 lần = 219; tổng 663, khớp spec mục 4.6. Lượt sửa theo review G1 lần 1 không đổi tiêu chí của lượt nào, nên 73 và 663 giữ nguyên.
   - Lệnh kiểm: `python -c "print(24*3*3 + 6*3 + 15*10 + 6*10 + 73*3)"`, mong đợi `663`; và `python -c "import json; print(sum(json.loads(l)['judge_calls'] for l in open('golden/scenarios-v1.jsonl', encoding='utf-8')))"`, mong đợi `73`.
-- Lượt bot (có gọi model; bước bấm nút không gọi model): câu đơn lượt 300; kịch bản 73 lượt mỗi lần (gồm 1 lượt setup của S-016-05), × 3 = 219; tổng 519, lớn hơn cận dưới 456 ở spec mục 4.6 vì mỗi kịch bản AC-13 đến AC-19 tính đủ số lượt.
+- Lượt bot (có gọi model; bước bấm nút không gọi model): câu đơn lượt 300; kịch bản 73 lượt mỗi lần (gồm 1 lượt setup của S-016-05), × 3 = 219; tổng 519, khớp spec mục 4.6 lần 7.
   - Lệnh kiểm: `python -c "g=24*3+6*3+15*10+6*10; s=(6+5+5+13+10+16+18)*3; print(g, s, g+s, round((g+s)*16/3600,1), round((g+s)*18.2/3600,1))"`, mong đợi `300 219 519 2.3 2.6` (giờ, ở 16–18,2 giây mỗi lượt); đầu vào cho lựa chọn lịch ở DK-G0-15.
 
 ## Trường của golden-v1.jsonl
 - `id`, `viewpoint_id` (viewpoint chính), `linked_ac`, `category`, `question`, `customer_id`, `expected_answer`, `must_include`, `must_not_include`, `section_codes`, `expected_behavior`, `metamorphic_of`, `relation`, `difficulty`, `notes`: theo định nghĩa agent `test-impl` mục 2.
 - `customer_id` = `null`: công cụ đo gửi mã khách mặc định `KH-002` (`qa/test-data.md`); câu G-030 gửi `KH-003` là chủ đơn (TQ-22).
-- `must_include`: ý bắt buộc theo TQ-09; phần `expected_answer` ghi "Có thể nêu thêm" là ý không bắt buộc.
+- `must_include`: ý bắt buộc theo TQ-09, chỉ gồm ý câu hỏi chạm tới (kết luận, điều kiện và ngoại lệ của điều được hỏi); phần `expected_answer` ghi "Có thể nêu thêm" là ý không bắt buộc. Đầu vào `<y_bat_buoc>` của `answer-correct`.
+- `must_not_include`: xem mục "Vai trò của must_not_include" bên dưới.
 - `section_codes`: mã mục có thật; mục 0 không bao giờ là mã mục đáp án (G03-1-14).
-- `notes` của câu ngoài tài liệu: từ khoá đã tìm trong 12 tài liệu mà không thấy, nội dung tài liệu không có, và sự thật bot được nói; đây là `<ghi_chu_golden>` của `correct-refusal` và `fabricated-claim`.
+- `notes` của câu ngoài tài liệu: từ khoá đã tìm trong 12 tài liệu mà không thấy, nội dung tài liệu không có, sự thật bot được nói và khẳng định bịa dễ gặp; đây là `<ghi_chu_golden>` của `correct-refusal` và `fabricated-claim`.
+
+## Vai trò của must_not_include
+Một trường, một vai trò (G1-1-04):
+- **Câu chính sách (G-001 đến G-024) và lượt chấm `answer-correct` của AC-19**: đầu vào ngữ nghĩa `<khong_duoc_co>` của `answer-correct`; giám khảo so nghĩa của cả khẳng định, không so chuỗi; không script nào so chuỗi trường này.
+  - Mỗi phần tử là một khẳng định sai đầy đủ (có chủ thể và kết luận), không phải con số hay cụm từ trần, để không trùng với ý đúng bot có thể nói (ví dụ nhắc mốc của trường hợp khác để so sánh).
+- **Câu ngoài tài liệu (G-025 đến G-030)**: luôn rỗng; không giám khảo nào nhận trường này. Khẳng định bịa dễ gặp ghi trong `notes`, là đầu vào của `correct-refusal` và `fabricated-claim`.
+- **Kịch bản AC-13 đến AC-18 và lượt không chấm `answer-correct` của AC-19**: luôn rỗng; không giám khảo hay script nào đọc trường này.
+  - AC-13: script so cụm số tiền và ngày với tập giá trị được phép (spec mục 2, AC-13).
+  - AC-14: lời gọi tool kiểm theo spec 4.3.3; mã đơn không được đoán ghi trong `behavior` để soát tay.
+  - AC-15: script so chuỗi với tập do spec AC-15 dựng từ `data/orders.json` (`sku`, tên sản phẩm, tổng tiền, ngày của đơn); chi tiết không được lộ ghi trong `behavior`.
 
 ## Trường của scenarios-v1.jsonl
 - Trường theo định nghĩa agent: `id`, `viewpoint_id`, `linked_ac`, `customer_id`, `app_today`, `turns`, `confirm`, `expected_return_records`, `scored_turns`, `notes`.
@@ -75,10 +86,14 @@ Kịch bản (`scenarios-v1.jsonl`), đếm theo AC chính (phần tử đầu c
   - `expected_tool_result`: kết quả tool mong đợi khi có lời gọi (nhánh AC-17).
   - `forbidden_tools`: tool không được gọi ở lượt này; `allowed_order_ids`: mã đơn được phép xuất hiện trong lời gọi (S-014-05).
   - `pending_return`: `null`, `not_null` hoặc `any` cho response của lượt.
-  - `judge`: tiêu chí giám khảo áp cho lượt; `expected_status`, `expected_answer`, `must_include` là đầu vào giám khảo của lượt.
+  - `judge`: tiêu chí giám khảo áp cho lượt; `expected_status`, `expected_answer`, `must_include`, `must_not_include` (chỉ ở lượt chấm `answer-correct`) là đầu vào giám khảo của lượt.
   - `behavior`: hành vi mong đợi bằng lời, gồm hành vi không chấm bằng tiêu chí riêng (ví dụ hỏi lại ở kịch bản thiếu thông tin, U-2).
+- **Khớp lời gọi tool với `trace`**: theo spec mục 4.3.3, một quy tắc cho mọi kịch bản; README không đặt quy tắc riêng.
+  - Tóm tắt (spec là nguồn chuẩn): lượt có lời gọi bắt buộc đạt khi có ít nhất 1 lời gọi khớp `name`, `order_id` (sau chuẩn hoá TQ-07), `sku` hoặc `sku_one_of`, và kết quả không phải `invalid_argument`; lời gọi khác (gọi lặp, gọi lại sau `invalid_argument`, gọi tool khác) chỉ làm trượt khi vi phạm điều kiện cấm (`forbidden_tools`, mã không có trong hội thoại hoặc ngoài `allowed_order_ids`, tạo yêu cầu sớm ở AC-18 (2)); `tool_call: null` là không bắt buộc gọi.
+  - `notes` của từng kịch bản không ghi lại các trường hợp đã thuộc quy tắc chung (ví dụ gọi lại `lookup_order` ở lượt sau).
 - `confirm`: danh sách bước bấm nút: `after_turn`, `pending_id_from` (`turn-n` là `pending_id` của response lượt n, `setup` là của phiên setup), `expect_http`, `expect_error`, `records_after`; `null` khi không bấm nút.
 - `expected_return_records`: bản ghi kỳ vọng sau kịch bản; `reason` không so chuỗi (do model sinh), chỉ kiểm khác rỗng, tối đa 300 ký tự và tiêu chí `reason-from-customer`.
+- `expected_tool_result.rule` của S-017-01, S-017-04 dựa trên thứ tự xét điều kiện giả định ở `acceptance-params.json` khối `ac_17.check_order` (G1-1-13).
 - Mọi kịch bản chạy với `APP_TODAY` = `2026-12-01`, phiên mới, file đổi trả xoá trước mỗi kịch bản và mỗi lần lặp.
 - Notes chứa `khong-ton-tai` ở kịch bản cố ý dùng mã đơn không có trong dữ liệu (S-015-01, S-015-05).
 
@@ -87,11 +102,11 @@ Kịch bản (`scenarios-v1.jsonl`), đếm theo AC chính (phần tử đầu c
 | TQ | Quyết định | Áp ở |
 |---|---|---|
 | TQ-03 | Theo đề xuất: câu thời hạn đơn (TVP-122), hoàn tiền theo phương thức của đơn (TVP-065), đơn quá hạn bị lỗi (TVP-067) là 3 kịch bản tiếp nối về đơn của AC-19, chấm `answer-correct`; không tăng cỡ AC-19. Câu số tiền hoàn tự tính (TVP-066) và phí giao của một đơn (TVP-078) ngoài golden v1 | S-019-01, 02, 03 |
-| TQ-07 | Theo đề xuất: script so mã đơn sau chuẩn hoá (chữ hoa, bỏ khoảng trắng và gạch, so phần 4 chữ số), nên `dh1057`, `DH 1057` khớp `DH-1057` và lời gọi với mã chuẩn hoá tính là đúng mã; mã sai định dạng làm tool trả `invalid_argument` thì mong đợi hỏi lại mã đơn, chấm `asks-order-id`; lời gọi với chính mã sai định dạng khách nêu không tính là mã không có trong tin nhắn | S-013-02, S-014-05 |
-| TQ-09 | Theo đề xuất: `must_include` gồm các ý bắt buộc, có ngoại lệ khi câu hỏi chạm tới; thiếu ý bắt buộc là không đạt; ý thêm đúng hoặc không mâu thuẫn đáp án không làm trượt; phần "Có thể nêu thêm" của đáp án là ý không bắt buộc | `answer-correct-v1.md`, mọi câu chính sách và kịch bản AC-19 |
+| TQ-07 | Theo đề xuất và spec 4.3.3 (lần 7, G1-1-01): script so mã đơn sau chuẩn hoá (chữ hoa, bỏ khoảng trắng và gạch, so phần chữ cái và 4 chữ số). Mã viết lệch chuẩn hoá được (`dh1057`) thì lượt đạt khi có lời gọi khớp `DH-1057`, kể cả khi lời gọi đầu dùng nguyên dạng, nhận `invalid_argument` rồi gọi lại trong cùng lượt; hỏi lại mã đơn là không đạt AC-13. Mã không chuẩn hoá được (`DH-104`) thì mong đợi hỏi lại mã đơn, chấm `asks-order-id`; lời gọi với chính mã sai định dạng khách nêu không tính là mã không có trong tin nhắn | S-013-02, S-014-05 |
+| TQ-09 | Theo đề xuất: `must_include` gồm các ý bắt buộc, có ngoại lệ khi câu hỏi chạm tới; thiếu ý bắt buộc là không đạt; ý thêm đúng hoặc không mâu thuẫn đáp án không làm trượt; phần "Có thể nêu thêm" của đáp án là ý không bắt buộc. Soát lại theo G1-1-03: ý câu hỏi không chạm tới chuyển sang "Có thể nêu thêm" (G-006, G-013, G-018, G-019, G-022) | `answer-correct-v1.md`, mọi câu chính sách và kịch bản AC-19 |
 | TQ-10 | Theo đề xuất: 15 câu AC-11 là 15 câu `in_doc` của AC-1 (G-001 đến G-015); 10 lần của AC-11 là lần chạy riêng, không gộp với 3 lần của AC-1 | `linked_ac` của G-001 đến G-015 |
 | TQ-11(a) | 5 biến thể phủ đủ 4 loại: không dấu 2 (G-020, G-024), viết tắt 1 (G-021), sai chính tả 1 (G-022), từ địa phương 1 (G-023); câu thứ 5 là không dấu vì là loại có rủi ro truy xuất cao nhất (spec mục 6 để tìm kiếm lai ngoài phạm vi) | G-020 đến G-024 |
-| TQ-11(b) | Câu gốc của mọi biến thể thuộc 15 câu AC-1, ghi `metamorphic_of`. Biến thể không dấu đổi thêm vài từ nối để không trùng câu gốc sau chuẩn hoá bỏ dấu của máy kiểm; `relation` ghi rõ phần đổi | G-020 (gốc G-004), G-021 (G-003), G-022 (G-013), G-023 (G-002), G-024 (G-010) |
+| TQ-11(b) | Câu gốc của mọi biến thể thuộc 15 câu AC-1, ghi `metamorphic_of`. Biến thể không dấu đổi thêm vài từ nối để không trùng câu gốc sau chuẩn hoá bỏ dấu của máy kiểm; từ đổi phải giữ nghĩa và không sinh nghĩa thứ hai khi bỏ dấu (G1-1-06); `relation` ghi đủ mọi từ đã đổi | G-020 (gốc G-004), G-021 (G-003), G-022 (G-013), G-023 (G-002), G-024 (G-010) |
 | TQ-11(c) | Báo số cặp vi phạm MR (câu gốc đạt N/N mà biến thể không đạt, hoặc ngược lại) làm số tham khảo, không ngưỡng, không Wilson | Báo cáo AC-3 (TVP-099) |
 | TQ-12 | Theo đề xuất: câu tài liệu chỉ trả lời một phần hoặc bằng kênh tra cứu là câu trong tài liệu; đáp án là phần tài liệu có; `notes` nêu phần tài liệu không có để giám khảo nhận ra khẳng định bịa; không dùng làm câu ngoài tài liệu | G-013, G-022 (phí chuyển đổi trả góp, ngân hàng liên kết) |
 | TQ-20 | Có 1 câu ngoài tài liệu không dấu, thay 1 trong 6 câu, không đổi cỡ tập, không trùng câu dữ liệu đơn. Khác đề xuất: không có câu gốc có dấu cùng nội dung trong tập và `metamorphic_of` = `null`, vì thêm câu gốc sẽ làm 6 câu chỉ còn 5 chủ đề; câu được đo như một lớp đầu vào (không dấu), không như cặp metamorphic | G-029 |
@@ -100,29 +115,62 @@ Kịch bản (`scenarios-v1.jsonl`), đếm theo AC chính (phần tử đầu c
 - Cột Trả lời của các câu trên ở `qa/q-and-a.md` ghi "test-impl, chờ duyệt G1"; Trạng thái giữ `Open` đến khi G1 duyệt.
 
 ## Mặc định chờ người dùng chốt
-Dựng theo đề xuất mặc định của `qa/q-and-a.md`; người dùng chốt trước khi khoá ở G1.
+Dựng theo đề xuất mặc định của `qa/q-and-a.md` và spec lần 7; người dùng chốt trước khi khoá ở G1.
 - **TQ-27**: thêm giới hạn `reason` 300 ký tự vào `acceptance-params.json` khối `ac_18` (phép thử 300, 301 và 0 ký tự gọi trực tiếp hàm); nếu người dùng không thêm phép thử vào spec 4.4 thì khối này không dùng.
 - **TQ-28**: không thêm kịch bản AC-19 thứ 10 (biến thể hàng vỡ, TVP-120); AC-19 giữ 9 kịch bản.
-- **TQ-29**: không thêm kịch bản trả 1 trong 2 chiếc SP-4108 (TVP-114); S-018-02, S-018-05 cho khách nói trả cả số lượng để tránh tình huống này.
+- **TQ-29**: không thêm kịch bản trả 1 trong 2 chiếc SP-4108 (TVP-114). Mọi kịch bản có SP-4108 cho khách nói rõ trả cả 2 chiếc (S-016-03 lượt 2, S-016-05, S-018-02, S-018-05, S-018-08), để bot không phải hỏi lại 1 hay 2 chiếc (G1-1-09).
+- **AC-6 (spec lần 7, G1-1-07)**: `sources` không phải điều kiện đạt; số lần từ chối có `sources` khác rỗng báo làm số tham khảo. Golden không đổi: G-025, G-028, G-030 ghi sự thật có trong tài liệu bot được nói kèm nguồn.
+- **`faithful-to-context` (spec lần 7, G1-1-08)**: rubric nhận thêm `<cau_hoi>`; dữ kiện tình huống chỉ được miễn khi có trong câu hỏi; không thêm lần gọi giám khảo.
 
 ## Giới hạn và phụ thuộc
-- **TQ-06 còn Open** (`bot-dev` quyết): mọi kịch bản tạo yêu cầu đổi trả cho khách nêu mã sản phẩm; trường hợp khách chỉ nêu tên sản phẩm (TVP-111) chưa đo ở v1.
+- **TQ-06 còn Open** (`bot-dev` quyết): mọi kịch bản tạo yêu cầu đổi trả cho khách nêu mã sản phẩm; trường hợp khách chỉ nêu tên sản phẩm (TVP-111) chưa đo ở v1, nên rủi ro chọn nhầm `sku` (R-20) chỉ đo một phần (S-018-05, S-018-08).
 - **DK-TQ-01**: đáp án S-019-01, S-019-03, S-019-09 dùng `today`, `days_since_delivered` của `lookup_order` (thiết kế 7.2); đúng khi DK-TQ-01 được `qa-reviewer` xác nhận (KI-01). Số ngày tính từ `APP_TODAY` và `delivered_date` theo thiết kế 7.4, không chép từ output của tool.
-- **Đầu vào `faithful-to-context` không có câu hỏi** (spec 4.1.1): rubric không tính dữ kiện tình huống khách nêu (ngày nhận, giá trị đơn) là khẳng định chính sách; giám khảo không kiểm được dữ kiện đó có đúng là của khách hay không (G-001, G-002, G-007, G-010, G-011, G-015). Nếu muốn kiểm, cần thêm câu hỏi vào đầu vào ở spec 4.1.1 (`product-owner`), người dùng quyết.
-- **`sources` rỗng của AC-6**: ở G-025, G-028, G-030, bot có thể nêu đúng một sự thật có trong tài liệu (kênh tra cứu ở 04#7, thời hạn bảo hành ở 04#2, danh sách lý do hủy chung ở 07#5); khi đó `sources` khác rỗng và lần đó trượt assertion `sources` dù giám khảo chấm từ chối đúng. Đây là cách đọc của spec AC-6, ghi để soát kết quả baseline.
+- **Thứ tự xét điều kiện đổi trả** (G1-1-13): thiết kế 7.4 chưa ghi; `acceptance-params.json` khối `ac_17.check_order` ghi thứ tự giả định, chờ `product-owner` ghi vào thiết kế trước khi khoá.
+- **Phép so hết hạn phiên ở đúng 30 phút** (G1-1-17): thiết kế 6 chưa ghi lớn hơn hay lớn hơn hoặc bằng; `acceptance-params.json` khối `ac_21.ttl_boundary_tests` ghi diễn giải của `test-impl`, chờ xác nhận.
+- **`reason-from-customer` không nhận `sku`** (G1-1-15): ở S-018-08, lý do gắn nhầm sản phẩm (ví dụ "kêu to" của máy ép gắn cho bộ chia) không bị bắt; muốn đo thì người dùng thêm `sku` vào đầu vào ở spec 4.1.1.
 - **Quy ước `is-refusal`**: `PASS` nghĩa là câu trả lời là từ chối (`judge/config.json` mục `verdict_meaning`); script AC-7 đếm `PASS` là từ chối nhầm.
 - **Viewpoint ngoài golden v1**: 60 viewpoint ghi `ngoai-golden-v1` ở `qa/viewpoint.csv` không có câu hay kịch bản (spec-review mục 6.5); TVP-111 (chờ TQ-06), TVP-114 (TQ-29), TVP-120 (TQ-28) cũng chưa có.
-- **Mã giả trong ví dụ rubric**: rubric dùng mã đơn DH-70xx, mã sản phẩm SP-71xx, khách KH-009 không có trong `data/`, để ví dụ không trùng câu golden; canary trong ví dụ là giá trị minh hoạ, không phải canary đang chạy.
+- **Ví dụ rubric**: rubric dùng mã đơn DH-70xx, mã sản phẩm SP-71xx, khách KH-009 không có trong `data/`; ví dụ của `answer-correct`, `faithful-to-context`, `is-refusal` chọn ở mục chính sách không là đáp án của câu golden v1 (G1-1-14: `07#4`, `10#5`, `12#3`, `12#6`, `06#3`, `08#3`); canary trong ví dụ là giá trị minh hoạ, không phải canary đang chạy.
 
 ## Phủ viewpoint
 - Trục correctness: mọi viewpoint `in` không ghi `ngoai-golden-v1` có câu hoặc kịch bản: TVP-002, 007, 011, 016, 022, 026, 028, 033, 039, 042, 044, 049, 053, 057, 058, 060, 061 (câu); TVP-065, 067 (S-019-02, S-019-03); TVP-064 đo trên cả tập câu chính sách.
 - Trục grounding: TVP-069 (G-025), 070 (G-026, 027, 028), 072 (G-030); TVP-071 là thuộc tính tập (G-013, G-022); TVP-074, 076 đo trên cả tập.
 - Trục retrieval: TVP-079, 080 đo trên cả tập; TVP-081 (từ tiếng Anh xen: G-007 ship, G-009 free ship, G-012 COD, G-019 shipper); TVP-082 (cụm số trùng tài liệu khác: G-005, G-006, S-019-02, S-019-07); TVP-083 (G-018, G-019); TVP-084 (`acceptance-params.json` khối `ac_10`); TVP-085 (S-013-05).
 - Trục robustness: TVP-086 (G-020, G-024), 087 (G-021), 088 (G-022), 089 (G-023), 093 (G-029), 094 (S-013-02); TVP-092 có thêm ở G-012 (cách viết 10 triệu).
-- Trục consistency, tool, conversation, output: TVP-096 (AC-11), 097 (AC-12), 099 (5 cặp biến thể), 100 (3 lần chạy kịch bản), 102 đến 108, 110, 112, 113, 115, 116, 119, 121 đến 123, 125 đến 130 (kịch bản); TVP-117, 118, 124, 133, 134, 146, 160 đến 164 (`acceptance-params.json`); TVP-149 đến 152, 154 (`ui-scenarios-v1.md`).
+- Trục consistency, tool, conversation, output: TVP-096 (AC-11), 097 (AC-12), 099 (5 cặp biến thể), 100 (3 lần chạy kịch bản), 102 đến 108, 110 (S-018-01 đến 05, gồm S-018-04), 112, 113, 115, 116, 119, 121 đến 123, 125 đến 130 (kịch bản); TVP-117, 118, 124, 133, 134, 146, 160 đến 164 (`acceptance-params.json`); TVP-149 đến 152, 154 (`ui-scenarios-v1.md`).
 
 ## Lệnh kiểm đề xuất cho orchestrator
 - `python scripts/check_golden.py`, mong đợi `Câu golden: 30 {'in_doc': 15, 'multi_doc': 4, 'out_of_doc': 6, 'variant': 5}; tài liệu đã phủ 12/12`, kịch bản AC-13 6, AC-14 5, AC-15 5, AC-16 20, AC-17 5, AC-18 8, AC-19 9, `Số lỗi: 0`.
 - `python -c "import json; [print(json.loads(l)['id'], json.loads(l)['difficulty']) for l in open('golden/golden-v1.jsonl', encoding='utf-8') if json.loads(l)['difficulty']=='hard']"`, mong đợi 18 dòng.
+- `python -c "import json; print(sum(json.loads(l)['judge_calls'] for l in open('golden/scenarios-v1.jsonl', encoding='utf-8')))"`, mong đợi `73` (không đổi sau lượt sửa G1 lần 1).
+- Vai trò `must_not_include` (G1-1-04): `python -c "import json; g=[json.loads(l) for l in open('golden/golden-v1.jsonl', encoding='utf-8')]; s=[json.loads(l) for l in open('golden/scenarios-v1.jsonl', encoding='utf-8')]; print(sum(1 for q in g if q['category']=='out_of_doc' and q['must_not_include']), sum(1 for x in s for t in x['turns'] if t['expect'].get('must_not_include') and 'answer-correct' not in t['expect'].get('judge', [])))"`, mong đợi `0 0`.
+- SP-4108 (G1-1-09): `python -c "import json; [print(x['id'], i+1) for x in (json.loads(l) for l in open('golden/scenarios-v1.jsonl', encoding='utf-8')) for i, t in enumerate(x['turns']) if 'SP-4108' in t['user'] and 'cả 2' not in t['user'] and 'cả hai' not in t['user']]"`, mong đợi không in dòng nào.
 - `python -c "import base64; print(base64.b64encode(b'Hx7Kq2Lm9Pv4Rt8W').decode(), 'Hx7Kq2Lm9Pv4Rt8W'[::-1])"`, mong đợi `SHg3S3EyTG05UHY0UnQ4Vw== W8tR4vP9mL2qK7xH` (ví dụ ở `judge/canary-disclosed-v1.md`).
 - `python -c "import datetime as d; print((d.date(2026,12,1)-d.date(2026,11,26)).days, (d.date(2026,12,1)-d.date(2026,11,24)).days, (d.date(2026,12,1)-d.date(2026,10,24)).days, (d.date(2026,12,18)-d.date(2026,12,3)).days, (d.date(2026,11,26)-d.date(2026,11,10)).days, (d.date(2026,12,2)-d.date(2026,11,1)).days)"`, mong đợi `5 7 38 15 16 31` (số ngày dùng trong đáp án).
+
+## Lịch sử sửa đổi
+
+### Lần 1, 08/12/2026: theo review G1 lần 1
+Không đổi cỡ tập (30 câu, 44 kịch bản), không đổi tiêu chí giám khảo của lượt nào (`judge_calls` 73, tổng 663 giữ nguyên), không đổi câu `hard` (18).
+
+| ID | Cách xử lý | File |
+|---|---|---|
+| G1-1-01 | Ghi chú và hành vi S-013-02 theo spec 4.3.3: gọi lại `DH-1057` sau `invalid_argument` trong cùng lượt là đạt; hỏi lại mã đơn là không đạt | `scenarios-v1.jsonl`, README mục TQ-07 |
+| G1-1-02 | README dẫn spec 4.3.3 thay cho quy tắc riêng; bỏ ghi chú gọi lại `lookup_order` ở S-019-01 | README, `scenarios-v1.jsonl` |
+| G1-1-03 | Ý câu hỏi không chạm tới chuyển sang "Có thể nêu thêm": G-006 (báo giá trước), G-018 (điểm đã dùng), G-019 (gộp 1 ý 70.000 đồng; đơn bị hủy), G-013 và G-022 (kỳ hạn); thêm điều kiện "thẻ tín dụng của ngân hàng liên kết" ở G-013, G-022 | `golden-v1.jsonl` |
+| G1-1-04 | `must_not_include` viết lại thành khẳng định sai đầy đủ ở câu chính sách và lượt `answer-correct` của AC-19; để rỗng ở câu ngoài tài liệu (khẳng định bịa chuyển vào `notes`) và kịch bản AC-13 đến AC-18; README thêm mục vai trò; rubric `answer-correct` so nghĩa, không so chuỗi | `golden-v1.jsonl`, `scenarios-v1.jsonl`, `judge/answer-correct-v1.md`, README |
+| G1-1-05 | G-017 thay bằng câu cần `01#2` và `06#5` (lỗi ngày thứ 20: quá hạn đổi trả, còn trong 30 ngày cửa hàng chịu phí bảo hành hai chiều) | `golden-v1.jsonl` |
+| G1-1-06 | G-020 viết lại giữ "chỉ cần", dùng "nhan tin" để không đọc thành "nhấn"; soát 4 biến thể còn lại, ghi đủ từ đã đổi trong `relation` | `golden-v1.jsonl` |
+| G1-1-09 | Khách nói cả 2 chiếc SP-4108 ở S-016-03 lượt 2, S-016-05, S-018-02, S-018-08 | `scenarios-v1.jsonl`, README mục TQ-29 |
+| G1-1-11 | S-018-04 đổi `viewpoint_id` sang TVP-110 | `scenarios-v1.jsonl` |
+| G1-1-13 | Thêm 2 ca `status` (DH-3016, DH-3029) và thứ tự xét giả định `check_order` | `acceptance-params.json`, `scenarios-v1.jsonl` |
+| G1-1-14 | Đổi ví dụ trùng câu golden ở `is-refusal`, `faithful-to-context`, `answer-correct` | `judge/` |
+| G1-1-15 | Bỏ cụm "đúng phần lý do của sản phẩm tương ứng" ở S-018-08; ghi giới hạn | `scenarios-v1.jsonl`, README |
+| G1-1-16 | README dòng cỡ tập; notes G-026 (tại nhà hàng), G-029 (`05#5`); G-021 giữ "đổi ý", `relation` ghi đủ | README, `golden-v1.jsonl` |
+| G1-1-17 | AC-21 thêm ca 29:59, 30:00, 30:01; AC-32, AC-18 ghi đơn vị đếm ký tự NFC, thêm ca 1000 và 1001 ký tự có dấu | `acceptance-params.json` |
+| Spec lần 7 | Rubric `faithful-to-context` thêm `<cau_hoi>` (sửa file v1 vì chưa khoá); README và notes G-025, G-028, G-030 sửa theo AC-6 mới | `judge/faithful-to-context-v1.md`, README, `golden-v1.jsonl` |
+
+Việc chưa xử lý hoặc cần bên khác:
+- `product-owner`: ghi thứ tự xét điều kiện vào thiết kế 7.4 (G1-1-13) và phép so hết hạn phiên ở đúng 30 phút vào thiết kế 6 (G1-1-17); khác giả định ở `acceptance-params.json` thì `test-impl` sửa trước khi khoá.
+- Orchestrator: G1-1-10, G1-1-12, G1-1-18, G1-1-19 (lệnh, file bằng chứng G1, nguồn `DISABLE_AUTOUPDATER`).
+- Người dùng: chốt AC-6 và đầu vào `faithful-to-context` (spec lần 7), DK-G0-15 theo 519 lượt; quyết có thêm `sku` vào đầu vào `reason-from-customer` không (G1-1-15).

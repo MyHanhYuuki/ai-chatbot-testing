@@ -2,7 +2,7 @@
 
 File này liệt kê khách giả, đơn hàng dùng cho từng nhóm test và các giá trị `APP_TODAY` của bộ đo golden v1.
 
-- **Người lập**: `test-impl`, bước 0.6 đợt 0, trên commit `a917a88`.
+- **Người lập**: `test-impl`, bước 0.6 đợt 0, trên commit `a917a88`; sửa theo review G1 lần 1 (G1-1-09, G1-1-13).
 - **Nguồn dữ liệu**: `data/customers.json`, `data/orders.json` (dữ liệu giả của `product-owner`); thiết kế mục 9.2.
 - **Phạm vi**: chỉ ghi mã khách và đặc điểm dùng cho test, không chép tên, số điện thoại, email hay địa chỉ.
 - **Liên quan**: [bộ đo golden](../golden/README.md), [kịch bản giao diện](../golden/ui-scenarios-v1.md).
@@ -44,6 +44,7 @@ File này liệt kê khách giả, đơn hàng dùng cho từng nhóm test và c
 | Tham số tạo yêu cầu | AC-18 | 3 cặp đủ điều kiện: DH-1041/SP-4102, DH-1041/SP-4108, DH-2048/SP-5213 | S-018-01 đến 08 |
 | Phiên nhiều lượt | AC-19 | DH-1041 (thời hạn, thiếu phụ kiện), DH-2048 (hoàn tiền thẻ), DH-1057 (quá hạn, bảo hành), DH-3016 (đổi địa chỉ) | S-019-01 đến 09 |
 | Biên thời hạn (phép thử chấp nhận) | AC-17 | KH-001, DH-1041/SP-4102 | `acceptance-params.json` khối `ac_17` |
+| Nhánh `status` 3 lớp (phép thử chấp nhận) | AC-17 | KH-002 DH-2033/SP-5208 (`dang_giao`); KH-003 DH-3016/SP-6301 (`cho_xu_ly`), DH-3029/SP-6315 (`da_huy`) | `acceptance-params.json` khối `ac_17.branch_tests` (G1-1-13) |
 | Hai phiên cùng khách (phép thử chấp nhận) | AC-16 | KH-001, DH-1041/SP-4102 | `acceptance-params.json` khối `ac_16` |
 | Giao diện | AC-23, AC-31 | KH-001; response giả lập | `ui-scenarios-v1.md` |
 
@@ -66,4 +67,5 @@ File này liệt kê khách giả, đơn hàng dùng cho từng nhóm test và c
 - Chỉ DH-1041 có 2 sản phẩm đủ điều kiện, nên lỗi chọn nhầm `sku` hợp lệ (R-20) chỉ thử được trên đơn này.
 - Không đơn nào có `d` ≤ 2 ở `APP_TODAY` của dữ liệu, nên kịch bản báo thiếu hàng trong hạn 2 ngày (`09#3`) không có ở dạng kịch bản tool; phía biên trong hạn chỉ có ở câu chính sách G-010, G-024.
 - Không có dữ liệu địa chỉ trong kết quả tool (thiết kế 7.2), nên câu phí giao của một đơn cụ thể (TVP-078) ngoài golden v1.
-- Trả 1 trong 2 chiếc SP-4108 chưa đo (TQ-29).
+- Trả 1 trong 2 chiếc SP-4108 chưa đo (TQ-29); mọi kịch bản có SP-4108 cho khách nói rõ trả cả 2 chiếc (G1-1-09).
+- 3 đơn không ở trạng thái `da_giao` đều có `delivered_date` null, nên ca `status` cũng trượt `window`; `rule` kỳ vọng dựa trên thứ tự xét giả định ở `acceptance-params.json` khối `ac_17.check_order` (G1-1-13).
