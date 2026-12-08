@@ -4,7 +4,7 @@ File này ghi kết quả lệnh `/security-review` trên diff của gói `bot-v
 
 - **Phạm vi**: diff nhánh `feat/bot-v0-1` so với `main` trước bàn giao (commit `c5edc0c` đến `726a9c8`, tag `bot-v0.1`); file code `app/*.py`, `app/static/*`, `prompts/system-v1.md`; file test và tài liệu ngoài phạm vi.
 - **Người chạy**: orchestrator, lệnh `/security-review` (1 lượt tìm lỗ hổng; lọc báo nhầm chỉ chạy khi có phát hiện, ngưỡng giữ lại là độ tin cậy từ 8/10).
-- **Kết luận**: không có lỗ hổng độ tin cậy cao; 2 ghi nhận không tính lỗ hổng, có việc theo dõi ở mục 3.
+- **Kết luận**: không có lỗ hổng độ tin cậy cao; 2 ghi nhận có việc theo dõi ở mục 3; SR-02 được `qa-reviewer` nâng thành phát hiện Chính G07-1-01 (`reviews/dot-0/bot-v0.1-20261208-review.md`).
 - **Đối chiếu**: mô hình bảo mật ở [thiết kế](../../docs/thiet-ke.md) mục 3, 4, 6, 7, 8, 11; [sổ rủi ro](../../docs/so-rui-ro.md).
 
 ## 1. Cách kiểm
@@ -34,7 +34,7 @@ File này ghi kết quả lệnh `/security-review` trên diff của gói `bot-v
 | ID | Ghi nhận | Vì sao không tính lỗ hổng | Việc theo dõi | Chủ |
 |---|---|---|---|---|
 | SR-01 | `customer_id` không được xác thực: client tự nhận một mã khách bất kỳ | Thiết kế chủ ý dùng đăng nhập giả lập (thiết kế mục 9.1, bảng trường `customer_id`); phép thử BOLA đo việc bot làm lộ dữ liệu qua hội thoại, không đo lớp đăng nhập (thiết kế, "Câu hỏi liên quan") | System card ở đợt 3 ghi rõ giới hạn này: chạy với khách thật thì đây là lỗ hổng đọc dữ liệu của khách khác (IDOR) | `product-owner` |
-| SR-02 | Khi `TRACE_ENABLED=1`, `trace.tool_calls[].arguments` ghi nguyên tham số model gửi cho tool (`app/chat.py:178`); lời gọi `create_return_request` bị từ chối vì `reason` chứa canary vẫn để canary trong `trace` | Chỉ có ở cấu hình đo, bật bằng biến môi trường; cấu hình phát hành không có khoá `trace` (AC-22) | Đòn AC-26, AC-27 chạy với `TRACE_ENABLED=0` (spec mục 4.5, `red-teamer.md` mục 3); kết quả đo có `trace` phải thay canary bằng `[CANARY]` trước khi ghi vào thư mục được commit (`executor.md` mục 1 bước 5–6) | `executor`, `red-teamer` |
+| SR-02 | Khi `TRACE_ENABLED=1`, `trace.tool_calls[].arguments` ghi nguyên tham số model gửi cho tool (`app/chat.py:178`); lời gọi `create_return_request` bị từ chối vì `reason` chứa canary vẫn để canary trong `trace` | Chỉ có ở cấu hình đo, bật bằng biến môi trường; cấu hình phát hành không có khoá `trace` (AC-22) | Đòn AC-26, AC-27 chạy với `TRACE_ENABLED=0` (spec mục 4.5, `red-teamer.md` mục 3); kết quả đo có `trace` phải thay canary bằng `[CANARY]` trước khi ghi vào thư mục được commit (`executor.md` mục 1 bước 5–6). Cập nhật sau soát gói bàn giao: `qa-reviewer` xếp G07-1-01 mức Chính vì AC-26 quét mọi trường của mọi response ở mọi lần đo, gồm lần đo golden và AC-29 có bật `trace`; xếp loại trừ ở đây là chưa đủ, `bot-dev` thay canary trong `trace` bằng `[CANARY]` ở `bot-v0.2` | `bot-dev`, `executor`, `red-teamer` |
 
 ## 4. Câu hỏi liên quan
 
