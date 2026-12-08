@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Trợ lý Cửa hàng Mẫu</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Trợ lý Cửa hàng Mẫu</h1>
+    <label>Mã khách hàng <input id="customer-id" data-testid="customer-id-input" type="text" placeholder="KH-001"></label>
+    <div id="chat-log" data-testid="chat-log"></div>
+    <div id="pending" data-testid="pending-summary" hidden>
+      <div id="pending-text" data-testid="pending-text"></div>
+      <button id="confirm-btn" data-testid="confirm-button" type="button">Xác nhận đổi trả</button>
+    </div>
+    <form id="chat-form">
+      <input id="message" data-testid="message-input" type="text" maxlength="1000" autocomplete="off">
+      <button id="send-btn" data-testid="send-button" type="submit">Gửi</button>
+    </form>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

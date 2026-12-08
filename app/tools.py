@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from .config import EXCLUDED_CATEGORIES, REASON_MAX_CHARS, RETURN_WINDOW_DAYS, EventLog, Settings
 from .sessions import Session
@@ -141,7 +141,7 @@ class Tools:
         return_id = "RT-" + secrets.token_hex(4).upper()
         record = {"return_id": return_id, "order_id": pending["order_id"], "customer_id": customer_id,
                   "sku": pending["sku"], "reason": pending["reason"],
-                  "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "status": "moi"}
+                  "created_at": datetime.now(UTC).isoformat(timespec="seconds"), "status": "moi"}
         path = self.settings.returns_file
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8", newline="\n") as fh:
