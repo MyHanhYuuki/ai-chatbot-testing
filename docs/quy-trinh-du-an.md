@@ -161,7 +161,7 @@ Lưu ý về độ tin cậy của số liệu:
 |---|---|
 | Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi, ước lượng lại sau khi khoá cỡ bộ đo ở G1 (PM-20261208-11) |
 | Model của bot | Chạy local qua Ollama trên CPU, không mất phí. Đã thử ở đợt 0: `qwen2.5:7b` khoảng 56 giây mỗi lượt có ngữ cảnh, nên chuyển `qwen2.5:3b` (khoảng 22 giây) theo nhánh dự phòng của Q-03 (bằng chứng G0 lần 2) |
-| Model giám khảo (đã chốt, Q-02) | Claude Haiku 5.5 (`claude-haiku-5-5`): $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,121 cho mỗi lần chạy golden đầy đủ (606 lần gọi, spec mục 4.6) |
+| Model giám khảo (đã chốt, Q-02, Q-10) | Claude Haiku 5.5 (`claude-haiku-5-5`), gọi qua Claude Code headless (`claude -p`) bằng hạn mức gói Claude của người dùng, không cần khoá API; giá API dưới đây chỉ áp dụng khi chuyển sang phương án dự phòng dùng khoá: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,121 cho mỗi lần chạy golden đầy đủ (606 lần gọi, spec mục 4.6) |
 | Ngân sách API (đã chốt, Q-01) | Trần $10 cho cả dự án; chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
 | Token Claude Code | 2,5–4 triệu |
 
@@ -179,7 +179,7 @@ Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
 | Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, hoặc p50 lượt có ngữ cảnh quá 30 giây | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ |
 | Phiên làm việc đứt giữa chừng, mất công của agent | Orchestrator | Agent dừng trước khi ghi file (ai-log #5) | Agent ghi từng file ngay khi xong; lệnh điều phối có mục "Tiếp tục" suy trạng thái từ file |
 | Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
-| Chưa có khoá API giám khảo | Người dùng | Nộp G1 mà `python scripts/check_judge_key.py` vẫn báo chưa có khoá | Mốc mềm trước G1, mốc cứng trước baseline; khi kích hoạt thì đo độ trễ giám khảo local khác họ và hỏi lại người dùng giữa giữ Haiku 5.5 và đổi giám khảo (PM-20261208-24) |
+| Hạn mức gói Claude không đủ cho giám khảo headless, hoặc hook của plugin chạy theo từng lần chấm | Orchestrator, `script-gen` | Một lần chạy golden bị chặn vì hết hạn mức, hoặc nhật ký hoạt động bị ghi hàng trăm phiên | Đếm trước số lần chấm; gộp nhiều câu vào một lần gọi nếu rubric cho phép; phương án dự phòng là khoá API (`scripts/check_judge_key.py`), người dùng quyết (Q-10) |
 | Công cụ chưa cài hoặc lỗi trên Windows (mã hoá ký tự, CRLF) | Orchestrator | Script lỗi `UnicodeEncodeError`, máy kiểm báo CRLF | Script đặt `stdout` UTF-8; `.gitattributes` `eol=lf`; `scripts/check_docs.py` kiểm CRLF |
 | `approval-advisor` cho qua cho xong | Người dùng | Kết luận chọn ngẫu nhiên bị người dùng đảo | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, người dùng xem ngẫu nhiên (`approvals/nguoi-dung-xem-lai.md`) |
 | Sửa đáp án cho test xanh | `approval-advisor` | Diff chạm `golden/` sau G1 | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |

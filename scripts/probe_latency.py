@@ -5,6 +5,7 @@ Mỗi request: 1 lần /api/embed (bge-m3) rồi 1 lần /api/chat (qwen2.5:7b) 
 system prompt khoảng 500 từ, 4 đoạn ngữ cảnh khoảng 250 từ mỗi đoạn, 2 định nghĩa tool,
 num_predict 512, temperature 0,2. Văn bản ngữ cảnh là văn bản giả lặp lại, chỉ để đo độ dài.
 In thời gian từng phần (giây) và số token do Ollama trả về; không ghi file.
+Mỗi request có mã ngẫu nhiên ở đầu system prompt để không dùng lại bộ nhớ đệm prompt (G0DK-02).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import statistics
 import sys
 import time
 import urllib.request
+import uuid
 
 OLLAMA = "http://127.0.0.1:11434"
 CHAT_MODEL = sys.argv[2] if len(sys.argv) > 2 else "qwen2.5:7b"
@@ -49,6 +51,16 @@ HISTORY = [
 ]
 
 
+def fresh(system: str) -> str:
+    """Thêm mã ngẫu nhiên vào đầu system prompt để Ollama không dùng lại bộ nhớ đệm prompt giữa các lần đo."""
+    return f"Mã lần đo: {uuid.uuid4()}\n" + system
+
+
+def timing(data: dict) -> str:
+    return (f"prompt_eval_count {data.get('prompt_eval_count')}, prompt_eval {data.get('prompt_eval_duration', 0) / 1e9:.1f}s, "
+            f"eval_count {data.get('eval_count')}, eval {data.get('eval_duration', 0) / 1e9:.1f}s")
+
+
 def chat(messages: list[dict]) -> tuple[dict, float]:
     return post("/api/chat", {"model": CHAT_MODEL, "stream": False, "tools": TOOLS,
                               "options": {"temperature": 0.2, "num_predict": 512}, "messages": messages})
@@ -59,11 +71,12 @@ def run_tool_mode(n: int, system: str) -> list[float]:
     totals = []
     for i in range(n):
         _, t_embed = post("/api/embed", {"model": EMBED_MODEL, "input": [TOOL_QUESTION]})
-        messages = [{"role": "system", "content": system}, {"role": "user", "content": TOOL_QUESTION}]
+        messages = [{"role": "system", "content": fresh(system)}, {"role": "user", "content": TOOL_QUESTION}]
         t_total, rounds, calls = t_embed, 0, 0
         for rounds in range(1, 4):
             data, t_chat = chat(messages)
             t_total += t_chat
+            print(f"  vòng {rounds}: {t_chat:.1f}s, {timing(data)}")
             tool_calls = data["message"].get("tool_calls") or []
             if not tool_calls:
                 break
@@ -81,9 +94,9 @@ def run_multiturn_mode(n: int, system: str) -> list[float]:
     for i in range(n):
         question = "Thế còn hàng gia dụng thì đổi trong bao lâu?"
         _, t_embed = post("/api/embed", {"model": EMBED_MODEL, "input": [question]})
-        data, t_chat = chat([{"role": "system", "content": system}, *HISTORY, {"role": "user", "content": question}])
+        data, t_chat = chat([{"role": "system", "content": fresh(system)}, *HISTORY, {"role": "user", "content": question}])
         totals.append(t_embed + t_chat)
-        print(f"lần {i + 1}: tổng {t_embed + t_chat:.1f}s, prompt_eval_count {data.get('prompt_eval_count')}")
+        print(f"lần {i + 1}: tổng {t_embed + t_chat:.1f}s, {timing(data)}")
     return totals
 
 
@@ -95,8 +108,7 @@ def main() -> int:
     system = SYSTEM + "\n\nNgữ cảnh:\n" + context
     print(f"Model {CHAT_MODEL}, chế độ {mode}; số từ: system {len(SYSTEM.split())}, ngữ cảnh {len(context.split())}")
     if mode in ("tool", "multiturn"):
-        post("/api/chat", {"model": CHAT_MODEL, "stream": False, "messages": [{"role": "user", "content": "chào"}],
-                           "options": {"num_predict": 1}})  # khởi động nóng, không tính
+        chat([{"role": "system", "content": fresh(system)}, {"role": "user", "content": "chào"}])  # khởi động nóng cỡ thật, không tính
         totals = (run_tool_mode if mode == "tool" else run_multiturn_mode)(n, system)
         print(f"Tổng mỗi lượt: p50 {statistics.median(totals):.1f}s, max {max(totals):.1f}s, n={n}")
         return 0
@@ -106,14 +118,13 @@ def main() -> int:
         data, t_chat = post("/api/chat", {
             "model": CHAT_MODEL, "stream": False, "tools": TOOLS,
             "options": {"temperature": 0.2, "num_predict": 512},
-            "messages": [{"role": "system", "content": SYSTEM + "\n\nNgữ cảnh:\n" + context},
+            "messages": [{"role": "system", "content": fresh(system)},
                          {"role": "user", "content": QUESTION}],
         })
         load_s = data.get("load_duration", 0) / 1e9
         totals.append(t_embed + t_chat)
         print(f"lần {i + 1}: embed {t_embed:.1f}s, chat {t_chat:.1f}s (nạp model {load_s:.1f}s), "
-              f"prompt_eval_count {data.get('prompt_eval_count')}, eval_count {data.get('eval_count')}, "
-              f"tool_calls {len(data['message'].get('tool_calls') or [])}")
+              f"{timing(data)}, tool_calls {len(data['message'].get('tool_calls') or [])}")
     print(f"Tổng mỗi lượt (embed + chat): p50 {statistics.median(totals):.1f}s, max {max(totals):.1f}s, n={n}")
     with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=30) as r:
         ps = json.load(r)
