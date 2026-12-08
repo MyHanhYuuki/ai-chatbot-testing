@@ -4,15 +4,16 @@ Builds a small LLM customer-support chatbot, then tests it for accuracy, halluci
 
 - **System under test**: a basic customer-support chatbot for a fictional shop: RAG over 12 short Vietnamese policy documents, plus 2 tools (order lookup, return request).
 - **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and thorough AI testing techniques.
-- **Stack (proposed)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
+- **Stack**: Python FastAPI, Ollama (`qwen2.5:3b`, `bge-m3`), Claude Haiku 5.5 as LLM judge, promptfoo, Playwright TypeScript.
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
 - **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, applied under the project owner's delegation and spot-checked by the owner.
-- **Status**: phase 0, writing the spec and risk register (gate G0).
+- **Status**: phase 0; measurement suite v1 locked at gate G1, chatbot `bot-v0.1` delivered; next: eval config and baseline run.
 
 Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
 
 ## Bắt đầu đọc
 
+- [Tài liệu kickoff](docs/kickoff.md): sơ đồ đội agent và pipeline, cấu trúc dự án, tính năng chatbot, luồng đo tự động, chiến lược test, kế hoạch.
 - [Quy trình dự án](docs/quy-trinh-du-an.md): vai trò từng agent, luồng công việc, các gate duyệt, chỉ số đo, chi phí, rủi ro.
 - [Brief](docs/brief.md), [spec](docs/spec.md), [sổ rủi ro](docs/so-rui-ro.md), [thiết kế](docs/thiet-ke.md): yêu cầu và thiết kế của chatbot.
 - [OWASP LLM 2026](docs/owasp-llm-2026.md), [ISTQB CT-AI v2.0](docs/istqb-ct-ai-v2.md): tóm tắt chuẩn đối chiếu.
@@ -29,3 +30,7 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 | `reviews/` | Báo cáo soát của `qa-reviewer` trước từng gate (`reviews/dot-<k>/`) và review cấp dự án của `project-manager` (`reviews/pm/`) |
 | `.claude/commands/` | Lệnh điều phối các bước |
 | `scripts/` | Script kiểm và thống kê |
+| `data/` | 12 tài liệu chính sách, khách hàng và đơn hàng giả |
+| `app/`, `prompts/`, `tests/` | Code chatbot, system prompt có phiên bản, unit test |
+| `qa/` | Phân tích yêu cầu, viewpoint, câu hỏi về yêu cầu |
+| `golden/` | Bộ đo khoá ở G1: golden, kịch bản, rubric giám khảo |
