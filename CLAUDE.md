@@ -27,7 +27,7 @@ Phần nào không có nội dung thì bỏ hẳn.
 - **Commit message**: loại commit theo Conventional Commits bằng tiếng Anh, mô tả bằng tiếng Việt. Phần thân có 3 mục: Trước / Sau / Vì sao.
 - **Tên nhánh**: `feat/...`, `fix/...`, `docs/...`, đặt theo nội dung.
 - **Thao tác git bị cấm**: không dùng `git stash`, `git reset`, `git checkout --`.
-- **Push và merge**: chỉ làm khi người dùng đồng ý.
+- **Push và merge**: người dùng cho phép thường trực từ 08/12/2026: sau mỗi phần việc đã qua máy kiểm và quét riêng tư, gộp nhánh vào `main` (fast-forward) rồi push; không merge được thì commit thẳng vào `main`. Không force-push, không viết lại lịch sử.
 
 ## Tài liệu
 - **Mở đầu file**: ngay sau `# Tiêu đề` là 1 câu nói file dùng để làm gì, tiếp theo là 3–6 dòng `- **Nhãn**: giá trị`. Chi tiết đặt trong các mục `##` bên dưới.
