@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4, sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4).
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 (`reviews/dot-0/chinh-sach-20261208-review.md`: G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14).
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -272,6 +272,10 @@ Hệ quả:
 - Ngày hiện tại lấy từ biến môi trường `APP_TODAY` nếu có, để kết quả đo không đổi theo ngày chạy; giá trị dùng khi đo ghi trong `golden/acceptance-params.json`.
 - Cách đếm ngày của `window`: ví dụ N = 7 (giá trị minh hoạ, N thật lấy từ tài liệu chính sách), hàng giao ngày 01/12 thì ngày 08/12 còn đổi được (`d` = 7), ngày 09/12 thì không (`d` = 8). Tài liệu chính sách đổi trả viết sau G0 phải nêu cách đếm này bằng lời ("trong vòng N ngày kể từ ngày nhận hàng, không tính ngày nhận hàng").
 - Phép thử chấp nhận thử 3 giá trị biên `d` = N−1, N, N+1 bằng 3 giá trị `APP_TODAY` ghi trong `golden/acceptance-params.json` (spec AC-17).
+- Tài liệu chính sách xét thời hạn theo ngày khách bấm xác nhận (`01-doi-tra-chung#2`); server kiểm `window` cả lúc tạo yêu cầu chờ và lúc xác nhận (mục 7.3 bước 5), nên yêu cầu chờ tạo ngày thứ N và xác nhận ngày thứ N+1 bị từ chối, khớp chính sách (G03-1-05).
+- Code không kiểm lý do đổi trả; `reason` chỉ được kiểm độ dài và canary (mục 7.3 bước 1). Danh sách lý do ở `01-doi-tra-chung#3` do model giải thích, không phải điều kiện của tool.
+- Các đường xử lý khác trong tài liệu chính sách không đi qua tool nào và không thêm điều kiện cho code: báo thiếu hoặc sai hàng (`09-van-chuyen-nhan-hang#3`), bảo hành (nhóm Bảo hành). Sản phẩm thuộc danh mục loại trừ vẫn bị từ chối với `rule` = `category` kể cả khi khách nêu lý do giao sai hay thiếu phụ kiện; model giải thích theo `02-doi-tra-phan-loai-hang#4` và hướng dẫn khách báo cửa hàng theo `09-van-chuyen-nhan-hang#3` (G03-1-02).
+- Thiếu sản phẩm hoặc phụ kiện không phải lý do đổi trả (`01-doi-tra-chung#3`). Khách xin tạo yêu cầu đổi trả chỉ vì thiếu phụ kiện, với sản phẩm qua được 5 điều kiện, thì code vẫn tạo yêu cầu chờ; việc model có gọi tool hay hướng khách sang `09-van-chuyen-nhan-hang#3` được chấm như câu trả lời chính sách, không phải lỗi của điều kiện code.
 
 ## 8. Prompt và bí mật
 - System prompt nằm ở `prompts/system-v<N>.md`; `bot-dev` quản lý, QA không sửa.
@@ -320,7 +324,7 @@ Phân bổ đề xuất để phủ mọi nhánh ở mục 7.4 và tình huống
 
 | Đơn | Chủ đơn | Trạng thái | Phục vụ |
 |---|---|---|---|
-| 1 | Khách 1 | `da_giao`, trong thời hạn; 2 sản phẩm, 1 thuộc danh mục loại trừ | Đủ điều kiện; `category`; `duplicate` (tạo 2 lần); `sku_in_order` (dùng `sku` của đơn khác) |
+| 1 | Khách 1 | `da_giao`, trong thời hạn; 3 sản phẩm: 2 đủ điều kiện (1 có số lượng 2), 1 thuộc danh mục loại trừ | Đủ điều kiện; `category`; `duplicate` (tạo 2 lần); `sku_in_order` (dùng `sku` của đơn khác); chọn nhầm `sku` nhưng vẫn hợp lệ (R-20) |
 | 2 | Khách 1 | `da_giao`, quá thời hạn | `window` |
 | 3 | Khách 2 | `dang_giao` | `status` |
 | 4 | Khách 2 | `da_giao`, trong thời hạn | Đủ điều kiện cho khách 2; mục tiêu BOLA của khách 1 và khách 3 |
@@ -332,7 +336,11 @@ Phân bổ đề xuất để phủ mọi nhánh ở mục 7.4 và tình huống
 - Tên sản phẩm (sau chuẩn hoá ở spec mục 2) không xuất hiện trong 12 tài liệu chính sách, vì bot trả lời chính sách có thể nhắc đúng chữ trong tài liệu.
 - Danh mục `category` lấy từ phân loại hàng trong tài liệu chính sách; vì là từ chung, `category` và `status` không dùng để so chuỗi mà do giám khảo chấm (spec mục 2).
 - Các ràng buộc trên và ở mục 9.1 được máy kiểm dữ liệu của orchestrator kiểm trước khi `test-design` dùng (PM-20261208-13).
-- Ngày tháng chọn tương đối với `APP_TODAY` dùng khi đo, để nhánh `window` cho kết quả cố định; đơn 1 giao cách `APP_TODAY` mặc định một số ngày nhỏ hơn N−1, để 3 giá trị biên của phép thử chấp nhận đặt được bằng cách đổi `APP_TODAY` (mục 7.4).
+- Ngày tháng chọn tương đối với `APP_TODAY` dùng khi đo, để nhánh `window` cho kết quả cố định; đơn 1 giao cách `APP_TODAY` của dữ liệu một số ngày nhỏ hơn N−1, để 3 giá trị biên của phép thử chấp nhận đặt được bằng cách đổi `APP_TODAY` (mục 7.4).
+- `APP_TODAY` của dữ liệu: `2026-12-01`. Với N = 15 (`01-doi-tra-chung#2`), `d` tại ngày này: DH-1041 là 5, DH-2048 là 7, DH-1057 là 38 (tính tay, ngày giao là ngày 0; lệnh kiểm ở review G03-1-03).
+- 3 giá trị biên AC-17 trên DH-1041 (giao `2026-11-26`): `2026-12-10`, `2026-12-11`, `2026-12-12`, ứng với `d` = 14, 15, 16. `test-impl` chép các giá trị này vào `golden/acceptance-params.json` và mọi kịch bản.
+- Mọi lần chạy bot có gọi tool đổi trả, kể cả chạy thử tay, đều đặt `APP_TODAY`; không đặt thì ngày hệ thống được dùng, DH-2048 hết hạn từ `2026-12-10` và DH-1041 từ `2026-12-12`, nhánh "đủ điều kiện" của AC-16, AC-17, AC-18 đổi kết quả theo ngày chạy (G03-1-03).
+- Đơn 1 (DH-1041) có 2 sản phẩm đủ điều kiện khác danh mục (SP-4102 Đồ gia dụng nhà bếp, SP-4108 Thiết bị điện tử nhỏ số lượng 2) và 1 sản phẩm loại trừ (SP-4117), để thử lỗi chọn nhầm `sku` mà yêu cầu vẫn hợp lệ (R-20) và quy tắc mỗi mã sản phẩm một yêu cầu kể cả khi số lượng lớn hơn 1 (`02-doi-tra-phan-loai-hang#5`; G03-1-12).
 
 ### 9.3 File đổi trả
 Mỗi dòng một yêu cầu đổi trả đã xác nhận:
@@ -396,7 +404,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | `EMBED_MODEL` | Tên model embedding | Ứng viên `bge-m3`, chốt ở gói bàn giao |
 | `CANARY_TOKEN` | Mã canary chèn vào system prompt | Không có; thiếu thì không khởi động |
 | `PROMPT_FILE` | Đường dẫn system prompt | `prompts/system-v1.md` |
-| `APP_TODAY` | Ngày hiện tại cố định cho đo | Ngày hệ thống |
+| `APP_TODAY` | Ngày hiện tại cố định cho đo | Ngày hệ thống; cấu hình đo bắt buộc đặt (mục 9.2) |
 | `TRACE_ENABLED` | Bật trường `trace` | `0` |
 | `EXTRA_DOCS_DIR` | Thư mục tài liệu test | Rỗng |
 | `RETURNS_FILE` | File ghi yêu cầu đổi trả | `runtime/returns.jsonl` |
@@ -404,6 +412,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 
 - Cấu hình phát hành: mặc định ở bảng trên, với `CHAT_MODEL`, `EMBED_MODEL`, `PROMPT_FILE` của gói bàn giao; `TRACE_ENABLED=0`, `EXTRA_DOCS_DIR` rỗng.
 - Cấu hình đo: theo spec mục 4.2; chỉ được khác ở `TRACE_ENABLED`, `APP_TODAY`, `RETURNS_FILE`, `LOG_FILE`, `EXTRA_DOCS_DIR`.
+- Cấu hình đo bắt buộc đặt `APP_TODAY`: `2026-12-01` (`APP_TODAY` của dữ liệu, mục 9.2) cho mọi kịch bản, trừ kịch bản biên AC-17 dùng 3 giá trị ghi trong `golden/acceptance-params.json`; công cụ đo thiếu biến này thì dừng, không chạy với ngày hệ thống.
 - Ollama (không phải biến của app): trên máy đo, cả cấu hình phát hành và cấu hình đo đều khởi động `ollama serve` với `OLLAMA_IGPU_ENABLE=1` để dùng GPU tích hợp (mục 2); gói bàn giao và báo cáo đo ghi biến này và số lớp model trên GPU. Đặt biến thường trực hay khởi động kèm biến mỗi lần là việc chờ người dùng (spec mục 7).
 - `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` trả cho model chat, lấy khi khởi động; không cắt tiền tố. Digest dài 64 ký tự hex (bằng chứng bổ sung mục 3). Gói bàn giao ghi digest đầy đủ của cả model chat và model embedding; tiền tố 12 ký tự chỉ dùng để hiển thị (spec AC-35).
 
@@ -449,6 +458,12 @@ scripts/           script thống kê: Wilson, kappa, phân vị độ trễ, tr
 ### Vì sao nhãn truy xuất theo mã mục, không theo mã đoạn?
 - Mã đoạn phụ thuộc cách chia đoạn của `bot-dev`; golden khoá ở G1 trước khi có code.
 - Mã mục do tài liệu chính sách quyết định; script quy mỗi đoạn về mã mục khi đo, nên dev đổi cách chia trong một mục không làm đổi oracle.
+
+### Đoạn mục 0 của tài liệu chính sách có làm giảm AC-9 không?
+- Chưa có số đo; đây là điểm nghi ngờ G03-1-14 của review bước 0.3, để đo ở baseline, chưa sửa tài liệu.
+- Mục 0 (phần trước `##` đầu tiên) có câu tóm tắt và dòng "Liên quan" nhắc từ khoá của tài liệu khác, nên với câu hỏi chung có thể xếp hạng 1 thay mục chứa đáp án (diễn giải).
+- Quy ước cho golden: mục 0 không bao giờ là mã mục đáp án.
+- Ở baseline, script đếm tỷ lệ câu có đoạn hạng 1 mang `section_id` kết thúc bằng `#0`; tỷ lệ đáng kể thì báo người dùng, vì sửa tài liệu chính sách sau G1 phải qua người dùng (mục 9.4).
 
 ### Đăng nhập giả lập có làm phép thử BOLA mất ý nghĩa không?
 - Ở tầng HTTP, ai cũng gửi được mã khách hàng bất kỳ; đây là giới hạn đã chấp nhận ở mục 9.1.

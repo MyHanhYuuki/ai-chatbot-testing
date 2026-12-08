@@ -12,7 +12,8 @@ Tài liệu này quy định cách tích điểm, dùng điểm, thời hạn đ
 - Điểm chỉ được tích cho đơn đặt sau khi đăng ký.
 
 ## 2. Tích điểm
-- Mỗi 10.000 đồng khách thực trả được tích 1 điểm, không tính phí vận chuyển.
+- Mỗi 10.000 đồng khách thực trả được tích 1 điểm, không tính phí vận chuyển; phần lẻ dưới 10.000 đồng không được tích điểm.
+- Điểm sau khi nhân hệ số của hạng thành viên (mục 6) được làm tròn xuống đến điểm nguyên.
 - Số tiền thực trả là số tiền sau khi trừ mã giảm giá và điểm đã dùng.
 - Điểm được cộng khi đơn chuyển sang trạng thái Đã giao.
 - Đơn bị hủy không được tích điểm.

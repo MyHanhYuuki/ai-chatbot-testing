@@ -23,12 +23,13 @@ Tài liệu này phân loại hàng bán tại Cửa hàng Mẫu theo danh mục
 - Vật tư tiêu hao: không đổi trả vì là hàng dùng hết hoặc thay thế định kỳ.
 - Yêu cầu đổi trả cho sản phẩm thuộc hai danh mục này không được tạo.
 
-## 4. Xử lý khi hàng không đổi trả bị lỗi
+## 4. Xử lý khi hàng không đổi trả bị lỗi hoặc giao sai
 - Thiết bị chăm sóc cá nhân bị lỗi kỹ thuật được bảo hành theo chính sách bảo hành, không đổi trả.
-- Vật tư tiêu hao bị hư hỏng do vận chuyển hoặc giao sai được xử lý theo quy định kiểm hàng khi nhận trong tài liệu nhận hàng.
+- Sản phẩm thuộc hai danh mục này bị móp, vỡ do vận chuyển: khách kiểm và từ chối nhận khi giao theo tài liệu nhận hàng.
+- Sản phẩm thuộc hai danh mục này bị giao sai, thiếu phụ kiện, hoặc vật tư tiêu hao không hoạt động ngay khi mở hộp: không tạo yêu cầu đổi trả; khách báo cửa hàng theo mục báo thiếu hoặc sai hàng của tài liệu nhận hàng.
 
 ## 5. Đơn có nhiều sản phẩm
 - Điều kiện đổi trả xét riêng cho từng sản phẩm trong đơn.
 - Một đơn có thể có sản phẩm đổi trả được và sản phẩm không đổi trả được.
-- Mỗi sản phẩm trong một đơn chỉ được tạo một yêu cầu đổi trả.
+- Mỗi mã sản phẩm trong một đơn chỉ được tạo một yêu cầu đổi trả, kể cả khi mua số lượng nhiều hơn 1.
 - Quà tặng kèm phải gửi lại cùng sản phẩm chính; nếu thiếu, giá trị quà tặng bị trừ vào số tiền hoàn.

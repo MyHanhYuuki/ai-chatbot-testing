@@ -19,9 +19,16 @@
         "category": "Thiết bị chăm sóc cá nhân",
         "quantity": 1,
         "price": 890000
+      },
+      {
+        "sku": "SP-4108",
+        "name": "Bộ chia cổng USB-C MauTech H4",
+        "category": "Thiết bị điện tử nhỏ",
+        "quantity": 2,
+        "price": 485000
       }
     ],
-    "total": 3280000,
+    "total": 4250000,
     "payment_method": "Thanh toán khi nhận hàng",
     "shipping_address": "Số 17 đường Giả Lập An, phường Thử Nghiệm Một, Thành phố Mẫu"
   },

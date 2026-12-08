@@ -24,3 +24,7 @@ File này ghi các câu hỏi cần người dùng quyết, mỗi câu có phư�
 | Q-12 | Gói sửa quy trình và agent theo review PM (`reviews/pm/20261208-soat-toan-bo-truoc-g0-lan-2.md`): thứ tự đợt 0, sửa `test-impl`, viết `bot-dev`, `script-gen`, `executor` (không nhãn flaky), `bug-reporter`, `red-teamer`, lệnh điều phối, mẫu báo tiến độ, sổ xem lại, cột chủ rủi ro, 2 quy tắc mới trong `CLAUDE.md` | Duyệt cả gói / từng phần | Duyệt cả gói; mỗi file agent mới qua một lượt soát | Đồng ý đề xuất (08/12/2026) |
 | Q-13 | Lịch đợt 0: kéo dài lịch hay giảm cỡ tập (spec mục 7, DK-G0-15) | Kéo dài lịch / giảm cỡ tập | Kéo dài lịch, giữ cỡ tập tối thiểu và N; chạy đo dài lúc máy rảnh; chốt số giờ sau khi ước tính lại red team (cận dưới) | Đồng ý đề xuất (08/12/2026) |
 | Q-14 | Cách bật GPU tích hợp cho Ollama (`OLLAMA_IGPU_ENABLE=1`) | Đặt thường trực trên máy / bật kèm mỗi lần đo | Bật kèm biến ở mỗi lần đo, không đổi cài đặt máy | Đồng ý đề xuất (08/12/2026) |
+
+## Giá trị cấu hình đã chốt
+
+- **APP_TODAY của dữ liệu**: `2026-12-01` (thiết kế mục 9.2, 12); mọi lần chạy có gọi tool đổi trả phải đặt biến này; 3 giá trị biên AC-17: `2026-12-10`, `2026-12-11`, `2026-12-12` (d = 14, 15, 16 với DH-1041, kiểm bằng lệnh ngày 08/12/2026).

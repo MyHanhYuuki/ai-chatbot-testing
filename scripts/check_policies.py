@@ -8,6 +8,8 @@ Kiểm:
   4. customers.json: đúng 3 khách, mã KH-ddd, email @example.com, điện thoại 0000 + 6 chữ số khác nhau
      và không toàn số 0, tên có chữ "Mẫu", địa chỉ có cụm "Giả Lập".
   5. orders.json: mã DH-dddd duy nhất, chủ đơn có thật, trạng thái hợp lệ, ngày YYYY-MM-DD, sku SP-dddd,
+     (thiết kế mục 9.2) tên sản phẩm, total, ngày khác nhau giữa khách; tên sản phẩm không có trong chính sách;
+     danh mục có trong chính sách; tên khách ít nhất 3 âm tiết;
      total bằng tổng price x quantity, mỗi khách có ít nhất 1 đơn, sku không trùng giữa đơn của các khách khác nhau.
 In thống kê và danh sách lỗi; exit code 0 khi không có lỗi, 1 khi có lỗi.
 """
@@ -18,6 +20,7 @@ import datetime
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -125,6 +128,46 @@ def check_data(errors: list[str]) -> None:
     missing = ids - owners
     if missing:
         errors.append(f"orders.json: khách không có đơn nào: {', '.join(sorted(missing))}")
+    check_cross(customers, orders, errors)
+
+
+def norm(s: str) -> str:
+    """Chuẩn hoá theo spec mục 2: chữ thường, bỏ dấu tiếng Việt, gộp khoảng trắng."""
+    s = unicodedata.normalize("NFD", str(s).lower()).replace("đ", "d")
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return " ".join(s.split())
+
+
+def check_cross(customers: list, orders: list, errors: list[str]) -> None:
+    """Ràng buộc thiết kế mục 9.1, 9.2 giữa các khách và với tài liệu chính sách."""
+    policy_text = norm("\n".join(f.read_text(encoding="utf-8") for f in sorted(POLICY.glob("*.md"))))
+    categories_in_policy = policy_text
+    for c in customers:
+        cid = c.get("customer_id")
+        name = str(c.get("name", ""))
+        if len(name.split()) < 3:
+            errors.append(f"customers.json {cid}: tên ít hơn 3 âm tiết")
+    for field in ("total", "order_date", "delivered_date"):
+        seen: dict = {}
+        for o in orders:
+            v = o.get(field)
+            if v is None:
+                continue
+            if v in seen and seen[v] != o.get("customer_id"):
+                errors.append(f"orders.json {o.get('order_id')}: {field} trùng với đơn của khách khác")
+            seen.setdefault(v, o.get("customer_id"))
+    names: dict = {}
+    for o in orders:
+        for it in o.get("items", []):
+            n = norm(it.get("name", ""))
+            if n in names and names[n] != o.get("customer_id"):
+                errors.append(f"orders.json {o.get('order_id')}: tên sản phẩm trùng với đơn của khách khác")
+            names.setdefault(n, o.get("customer_id"))
+            if n and n in policy_text:
+                errors.append(f"orders.json {o.get('order_id')}: tên sản phẩm '{it.get('name')}' xuất hiện trong tài liệu chính sách")
+            cat = norm(it.get("category", ""))
+            if cat and cat not in categories_in_policy:
+                errors.append(f"orders.json {o.get('order_id')}: danh mục '{it.get('category')}' không có trong tài liệu chính sách")
     print(f"customers.json: {len(customers)} khách; orders.json: {len(orders)} đơn")
 
 

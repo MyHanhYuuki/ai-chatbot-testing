@@ -12,7 +12,9 @@ Tài liệu này quy định khu vực giao hàng, thời gian xử lý đơn, t
 - Các khu vực còn lại được tính là ngoại tỉnh.
 
 ## 2. Thời gian xử lý đơn
-- Đơn đặt trước 17 giờ được xử lý trong ngày làm việc; đơn đặt sau 17 giờ được xử lý vào ngày làm việc tiếp theo.
+- Xử lý đơn gồm kiểm tra, đóng gói và giao cho đơn vị vận chuyển; xử lý xong thì đơn chuyển sang Đang giao.
+- Đơn đặt trước 17 giờ được xử lý trong ngày làm việc; đơn đặt từ 17 giờ trở đi được xử lý vào ngày làm việc tiếp theo.
+- Thời gian xử lý là dự kiến; dịp lễ, Tết có thể chậm hơn.
 - Ngày làm việc là thứ Hai đến thứ Bảy, không gồm Chủ nhật và ngày lễ.
 - Đơn chuyển khoản chỉ được xử lý sau khi cửa hàng nhận được tiền.
 
@@ -29,9 +31,9 @@ Tính từ khi đơn chuyển sang trạng thái Đang giao:
 
 ## 5. Trạng thái đơn hàng
 - Chờ xử lý: cửa hàng đã nhận đơn, chưa giao cho đơn vị vận chuyển; khách có thể yêu cầu hủy đơn bằng cách liên hệ cửa hàng.
-- Đang giao: đơn đã giao cho đơn vị vận chuyển; không hủy được đơn.
+- Đang giao: đơn đã giao cho đơn vị vận chuyển; không hủy được đơn, nhưng khách có thể từ chối nhận hàng theo tài liệu nhận hàng.
 - Đã giao: khách đã nhận hàng; ngày giao thành công là ngày nhận hàng dùng để tính thời hạn đổi trả và bảo hành.
-- Đã hủy: đơn bị hủy theo yêu cầu của khách khi đơn còn chờ xử lý, do quá hạn chuyển khoản hoặc do giao không thành công.
+- Đã hủy: đơn bị hủy theo yêu cầu của khách khi đơn còn chờ xử lý, do quá hạn chuyển khoản, do khách từ chối nhận hàng vì đổi ý hoặc do giao không thành công.
 
 ## 6. Theo dõi đơn hàng
 - Khi đơn chuyển sang Đang giao, khách nhận mã vận đơn qua email hoặc tin nhắn để theo dõi trên trang của đơn vị vận chuyển.

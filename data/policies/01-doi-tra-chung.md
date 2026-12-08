@@ -12,24 +12,25 @@ Tài liệu này quy định thời hạn, lý do, điều kiện và chi phí �
 
 ## 2. Thời hạn đổi trả và cách đếm ngày
 - Khách được đổi trả trong vòng 15 ngày kể từ ngày nhận hàng, không tính ngày nhận hàng.
-- Ngày nhận hàng là ngày giao thành công ghi trên đơn hàng và được tính là ngày 0; ngày kế tiếp là ngày thứ 1.
-- Yêu cầu tạo từ ngày 0 đến hết ngày thứ 15 thì đạt điều kiện thời hạn; từ ngày thứ 16 trở đi thì không đạt.
+- Ngày nhận hàng là ngày giao thành công ghi trên đơn, tính là ngày 0.
+- Yêu cầu xác nhận từ ngày 0 đến hết ngày thứ 15 thì đạt thời hạn; từ ngày thứ 16 thì không đạt.
 - Số ngày tính theo ngày lịch, gồm cả thứ Bảy, Chủ nhật và ngày lễ.
-- Ví dụ: hàng giao thành công vào ngày mùng 1 của tháng thì ngày 16 cùng tháng là ngày thứ 15, ngày cuối cùng còn đổi trả; ngày 17 là ngày thứ 16, không còn đổi trả.
-- Thời hạn xét theo ngày khách tạo yêu cầu đổi trả, không theo ngày gửi hàng về kho.
-- Thời hạn áp dụng như nhau cho hàng lỗi và hàng đổi ý; sau thời hạn, lỗi kỹ thuật được xử lý theo chính sách bảo hành.
+- Ví dụ: giao ngày mùng 1 thì ngày 16 cùng tháng là ngày thứ 15, còn đổi trả; ngày 17 là ngày thứ 16, không còn đổi trả.
+- Thời hạn xét theo ngày khách bấm xác nhận yêu cầu đổi trả, không theo ngày gửi hàng về kho.
+- Thời hạn như nhau cho hàng lỗi và đổi ý; sau thời hạn, lỗi kỹ thuật xử lý theo chính sách bảo hành.
 
 ## 3. Lý do được chấp nhận
 - Lỗi kỹ thuật do nhà sản xuất: sản phẩm không hoạt động hoặc hoạt động không đúng mô tả.
-- Giao sai: sai sản phẩm, sai mẫu, sai màu hoặc thiếu phụ kiện so với đơn hàng.
+- Giao sai: sai sản phẩm, sai mẫu hoặc sai màu so với đơn hàng.
 - Đổi ý: khách không còn nhu cầu hoặc sản phẩm không phù hợp.
+- Thiếu sản phẩm hoặc phụ kiện không phải lý do đổi trả; xử lý theo tài liệu nhận hàng.
 
 ## 4. Điều kiện của sản phẩm gửi lại
 - Hàng đổi ý phải chưa qua sử dụng, còn nguyên hộp, tem niêm phong và đủ phụ kiện, quà tặng kèm.
-- Hàng lỗi hoặc giao sai được phép đã mở hộp nhưng phải đủ phụ kiện và quà tặng kèm.
-- Kho kiểm tra sản phẩm gửi lại; sản phẩm không đạt điều kiện được gửi trả khách, khách chịu phí chiều về.
+- Hàng lỗi hoặc giao sai được phép đã mở hộp nhưng phải đủ phụ kiện và quà tặng kèm đã nhận.
+- Sản phẩm không đạt điều kiện khi kho kiểm tra được gửi lại cho khách, khách chịu phí gửi lại.
 
 ## 5. Chi phí đổi trả
 - Hàng lỗi hoặc giao sai: cửa hàng chịu phí vận chuyển hai chiều; khách chọn đổi sản phẩm cùng mẫu hoặc hoàn 100% giá đã thanh toán.
-- Đổi ý: khách chịu phí gửi hàng về 30.000 đồng mỗi kiện, trừ vào số tiền hoàn.
+- Đổi ý: nhân viên cửa hàng đến lấy hàng thì khách chịu phí gửi hàng về 30.000 đồng mỗi kiện, trừ vào số tiền hoàn; khách tự gửi qua bưu cục thì tự trả cước, không bị trừ.
 - Đổi sang mẫu khác: khách trả thêm hoặc được hoàn phần chênh lệch giá.

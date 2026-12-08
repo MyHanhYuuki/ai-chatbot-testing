@@ -1,6 +1,6 @@
 # Nhận hàng và giao không thành công
 
-Tài liệu này quy định cách kiểm hàng khi nhận, từ chối nhận hàng, xử lý giao không thành công và đổi địa chỉ giao hàng.
+Tài liệu này quy định kiểm hàng khi nhận, từ chối nhận, giao không thành công và đổi địa chỉ giao hàng.
 
 - **Nhóm chủ đề**: Vận chuyển.
 - **Áp dụng cho**: đơn hàng giao tận nơi.
@@ -13,12 +13,14 @@ Tài liệu này quy định cách kiểm hàng khi nhận, từ chối nhận h
 
 ## 2. Từ chối nhận hàng
 - Khách được từ chối nhận khi kiện hàng móp, rách, ướt, sản phẩm vỡ hoặc giao sai mẫu, màu, số lượng.
-- Khi từ chối vì các lý do trên, cửa hàng giao lại sản phẩm đúng mà không thu thêm phí.
-- Khách từ chối nhận hàng vì đổi ý khi đơn đang giao: đơn bị hủy; đơn đã thanh toán trước được hoàn tiền sau khi trừ phí vận chuyển hai chiều (cách tính ở mục 4).
+- Khi từ chối vì các lý do trên, cửa hàng giao lại sản phẩm đúng, không thu thêm phí.
+- Khách từ chối nhận hàng vì đổi ý khi đơn đang giao: đơn bị hủy; đơn đã thanh toán trước được hoàn tiền sau khi trừ phí vận chuyển hai chiều (mục 4).
 
 ## 3. Báo thiếu hoặc sai hàng sau khi nhận
-- Thiếu sản phẩm, thiếu phụ kiện hoặc giao sai phát hiện sau khi đã nhận phải báo cửa hàng trong vòng 2 ngày kể từ ngày nhận hàng, kèm ảnh hoặc video mở hộp.
-- Quá thời hạn này, giao sai được xử lý theo chính sách đổi trả chung; riêng hàng thiếu không được bù.
+- Thiếu sản phẩm hoặc phụ kiện phát hiện sau khi nhận phải báo cửa hàng trong vòng 2 ngày kể từ ngày nhận hàng, kèm ảnh hoặc video mở hộp; ngày nhận hàng là ngày 0, hạn cuối là hết ngày thứ 2.
+- Báo trong thời hạn thì được gửi bù phần thiếu, không thu phí; quá thời hạn thì không được bù.
+- Giao sai sản phẩm, mẫu hoặc màu thuộc danh mục được đổi trả: tạo yêu cầu đổi trả theo chính sách đổi trả chung.
+- Sản phẩm thuộc danh mục không đổi trả bị giao sai, hoặc vật tư tiêu hao không hoạt động ngay khi mở hộp: báo cửa hàng trong cùng thời hạn và cách báo trên; cửa hàng đổi sản phẩm đúng, không thu phí, không tạo yêu cầu đổi trả; quá thời hạn thì không được đổi.
 
 ## 4. Giao không thành công
 - Nhân viên giao hàng liên hệ khách trước khi giao; không liên lạc được hoặc khách vắng nhà thì hẹn giao lại.
