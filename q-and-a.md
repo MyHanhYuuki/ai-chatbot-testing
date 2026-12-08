@@ -34,3 +34,9 @@ File này ghi các câu hỏi cần người dùng quyết, mỗi câu có phư�
 | ID | Câu hỏi | Phương án | Đề xuất của orchestrator | Người dùng chốt |
 |---|---|---|---|---|
 | Q-15 | 9 mục TQ cần người dùng quyết theo `reviews/dot-0/test-design-20261208-review.md` (TQ-01, 02, 04, 05, 08, 11d, 22, 23, 24) | Người dùng quyết từng câu / uỷ quyền `approval-advisor` | Đề xuất từng câu trong báo cáo tiến độ ngày 08/12/2026 | Người dùng uỷ quyền `approval-advisor` duyệt (08/12/2026) |
+
+## Sau G1 (trước baseline)
+
+| ID | Câu hỏi | Phương án | Đề xuất của orchestrator | Người dùng chốt |
+|---|---|---|---|---|
+| Q-16 | 7 mặc định của DK-G1-04 (AC-6 `sources`; `faithful-to-context` nhận câu hỏi; TQ-27; TQ-28; TQ-29; G1-2-09; G1-1-15) và 4 việc "Cần người dùng quyết" của `reviews/pm/20261208-soat-dinh-nghia-agent.md` (lớp lỗi công cụ đo, 2 vòng sửa; chạy đo dài ở chế độ nền; đo xác nhận sau sửa bug, golden đầy đủ trước mỗi G2, G3; `bot-dev` không đọc bộ đo) | Người dùng quyết từng mục / uỷ quyền `approval-advisor` | Giữ các mặc định; riêng G1-2-09 đề xuất bỏ ý bắt buộc "phí chuyển đổi" | Người dùng uỷ quyền `approval-advisor` duyệt thay (08/12/2026) |
