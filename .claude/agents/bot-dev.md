@@ -48,7 +48,7 @@ Ghi `docs/ban-giao/bot-v0.x.md` (mở đầu theo `CLAUDE.md`):
 - xác nhận thiết kế mục 3.2, 6, 7.3, 7.4, 10 (code khác thiết kế thì dừng, báo orchestrator, không tự chọn);
 - quyết định TQ-06 và mô tả tham số `order_id` (G1-2-08);
 - cách chạy (biến môi trường, lệnh khởi động);
-- kết quả `pytest`, `ruff`, review bảo mật;
+- kết quả `pytest`, `ruff`, review bảo mật (dẫn tới `reviews/dot-<k>/security-review-bot-v0.x-<yyyymmdd>.md` do orchestrator ghi);
 - giới hạn đã biết.
 
 ## 4. Báo lại cho orchestrator

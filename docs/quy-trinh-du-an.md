@@ -43,7 +43,7 @@ Gộp vai trò để giảm chi phí chuyển giao:
 - dự án một người làm thì không cần tách BA, PO và PM.
 
 Những việc không dùng agent:
-- **Review code**: dùng `pytest`, `ruff` và lệnh `/security-review` trên diff.
+- **Review code**: dùng `pytest`, `ruff` và lệnh `/security-review` trên diff; kết quả review bảo mật (lớp đã kiểm, căn cứ trong code, ghi nhận và việc theo dõi) ghi ở `reviews/dot-<k>/security-review-<tag>-<yyyymmdd>.md`, gói bàn giao dẫn tới file này.
 - **Thống kê** (khoảng tin cậy, kappa): tính bằng script Python, không để AI tự suy ra con số.
 
 ## 3. Luồng tổng thể
