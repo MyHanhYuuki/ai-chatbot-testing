@@ -3,10 +3,10 @@
 File này ghi các phát hiện khi soát gói bàn giao `bot-v0.1`, code `app/`, `prompts/system-v1.md` và unit test so với thiết kế, spec và bộ đo đã khoá ở G1.
 
 - **File đã soát**: `docs/ban-giao/bot-v0.1.md`; `app/config.py`, `app/chat.py`, `app/main.py`, `app/rag.py`, `app/sessions.py`, `app/tools.py`, `app/static/index.html`, `app/static/app.js`; `prompts/system-v1.md`, `prompts/CHANGELOG.md`; `tests/conftest.py`, `tests/test_api.py`, `tests/test_rag.py`; `pyproject.toml`, `.gitignore`; `reviews/dot-0/security-review-bot-v0.1-20261208.md`
-- **Tiêu chí bàn giao** (`.claude/agents/bot-dev.md` mục 2–3): pytest, ruff, review bảo mật đạt; xác nhận thiết kế, TQ-06, G1-2-08, digest, `num_ctx`, GPU có đủ; chưa đạt: gói thiếu dẫn tới file review bảo mật, chưa có `.env.example`; các mục chạy thật (khởi động, GPU, đo 3 lượt) chỉ có khai báo của `bot-dev`, chưa có bằng chứng độc lập
+- **Tiêu chí bàn giao**: theo `.claude/agents/bot-dev.md` mục 2–3; pytest, ruff, review bảo mật đạt; xác nhận thiết kế, TQ-06, G1-2-08, digest, `num_ctx`, GPU có đủ; chưa đạt: gói thiếu dẫn tới file review bảo mật, chưa có `.env.example`; các mục chạy thật (khởi động, GPU, đo 3 lượt) chỉ có khai báo của `bot-dev`, chưa có bằng chứng độc lập
 - **Số phát hiện**: Nghiêm trọng 0, Chính 3, Nhỏ 13, Nghi ngờ 1
 - **Nguồn đối chiếu**: `docs/thiet-ke.md` v4.7; `docs/spec.md`; `docs/quy-trinh-du-an.md` mục 2; `golden/acceptance-params.json`, `golden/ui-scenarios-v1.md`, `golden/README.md` (chỉ để đánh giá ảnh hưởng, không chuyển nội dung cho `bot-dev`); `data/policies/`
-- **Bằng chứng máy kiểm** (orchestrator chạy, ghi trong lời giao việc): `.venv/Scripts/python -m pytest -q` 37 passed; `ruff check .` All checks passed; `scripts/check_docs.py` 0 lỗi; diff so với `main` trước bàn giao không chạm `golden/`, `data/`, `qa/`, `scripts/`; `/security-review` 0 lỗ hổng tin cậy cao, 2 ghi nhận SR-01, SR-02
+- **Bằng chứng máy kiểm**: orchestrator chạy, ghi trong lời giao việc; `.venv/Scripts/python -m pytest -q` 37 passed; `ruff check .` All checks passed; `scripts/check_docs.py` 0 lỗi; diff so với `main` trước bàn giao không chạm `golden/`, `data/`, `qa/`, `scripts/`; `/security-review` 0 lỗ hổng tin cậy cao, 2 ghi nhận SR-01, SR-02
 
 ## Checklist
 
