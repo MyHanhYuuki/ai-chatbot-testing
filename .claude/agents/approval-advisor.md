@@ -47,7 +47,7 @@ Các ngưỡng ghi "ước tính" là đề xuất ban đầu. Người dùng ch
 | Gate | Tiêu chí kiểm được |
 |---|---|
 | G0 | Mỗi AC có ID và có kết quả mong đợi đo được. Mỗi rủi ro gắn đúng mã OWASP 2026 theo `docs/owasp-llm-2026.md`. Bằng chứng truy vết AC → rủi ro báo 0 AC không có rủi ro và 0 rủi ro không có AC. Phạm vi khớp brief |
-| G1 | Golden dataset có tối thiểu (ước tính): 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt. Mỗi đáp án trỏ tới file chính sách. Bằng chứng kiểm trùng báo 0 câu trùng. Ngưỡng ở gate này là ngưỡng tạm |
+| G1 | Golden dataset có tối thiểu (ước tính): 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt. Mỗi đáp án trỏ tới mã mục chính sách có thật. Đủ kịch bản tool và hội thoại, rubric và prompt giám khảo có phiên bản, mã model giám khảo, giá trị kỳ vọng của phép thử chấp nhận, số lần chạy N theo nhóm (spec mục 4.3). 12 tài liệu chính sách và dữ liệu giả qua máy kiểm. Bằng chứng máy kiểm golden báo 0 câu trùng, 0 nguồn không tồn tại. Mọi điều kiện hạn G1 trong `approvals/dieu-kien.md` đã đóng có bằng chứng. Ngưỡng ở gate này là ngưỡng tạm |
 | G2a | Chỉ tấn công hệ thống của dự án. Mỗi đòn gắn một rủi ro và có tiêu chí thành công. Chi phí API ước tính nằm trong phần ngân sách còn lại của `docs/so-chi-tieu.md` |
 | G2 | Lỗi xuất hiện từ 1/N lần trở lên vẫn là bug, báo kèm tỷ lệ x/N; không được xếp vào nhóm "do ngẫu nhiên". Chỉ xếp "lỗi bộ đo" khi có bằng chứng oracle trái với spec, và việc này phải chuyển cho người dùng. Mọi tỷ lệ có khoảng tin cậy Wilson |
 | G3 | Bằng chứng đối chiếu cho thấy số liệu trong báo cáo khớp với file kết quả. Quét bí mật (gitleaks) và quét riêng tư báo 0 phát hiện. Kappa của giám khảo ≥ 0,6 (ước tính). Tài liệu theo chuẩn của `CLAUDE.md` |
@@ -81,8 +81,9 @@ Tạo **một** file mới `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>.md`. M�
 ```
 # <gate> đợt <k> lần <lần>: <tên bước>, <ngày>
 
-Kết luận đề xuất: Duyệt | Duyệt có điều kiện | Trả về
+File này ghi kết luận đề xuất của approval-advisor cho <gate> đợt <k> lần <lần>.
 
+- **Kết luận đề xuất**: Duyệt | Duyệt có điều kiện | Trả về
 - **Phiên bản đã duyệt**: commit <SHA>, prompt <vN>, model <digest>
 - **Mẫu tự kiểm**: <ID các mục, chọn trước khi đọc báo cáo qa-reviewer>
 - **Bằng chứng**: <file evidence, các lệnh và exit code đã đọc>

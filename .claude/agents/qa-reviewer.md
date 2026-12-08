@@ -119,13 +119,17 @@ Một AC tốt phải: đủ, rõ (một cách hiểu), nhất quán, kiểm đ�
 
 ### Golden dataset, viewpoint (G1)
 - [ ] Đủ số câu tối thiểu theo G1; phủ 4 nhóm chủ đề, 12 tài liệu.
-- [ ] Mỗi đáp án trỏ tới tài liệu và mục `##` của chính sách; nội dung đáp án khớp nguyên văn chính sách.
+- [ ] Mỗi đáp án trỏ tới mã mục chính sách có thật (theo quy ước trong spec); nội dung đáp án khớp nguyên văn chính sách.
 - [ ] Câu ngoài tài liệu thật sự không có trong 12 tài liệu (kiểm bằng tìm kiếm).
 - [ ] Câu ghép thật sự cần ít nhất 2 đoạn.
 - [ ] Biến thể tiếng Việt có quan hệ metamorphic ghi rõ với câu gốc.
 - [ ] Kiểm trùng bằng script báo 0 câu trùng.
 - [ ] Câu khó (ngoại lệ, biên, điều kiện kép) có mặt; dữ liệu không quá dễ.
 - [ ] Không có PII thật; khách hàng và đơn hàng khớp `data/`.
+- [ ] Đủ kịch bản tool và hội thoại theo spec mục 4.3; mỗi kịch bản có hành vi mong đợi kiểm được (lời gọi tool, bản ghi đổi trả, nút xác nhận).
+- [ ] Rubric giám khảo nhị phân cho từng tiêu chí, có phiên bản, khớp AC; mã model giám khảo ghi rõ.
+- [ ] Giá trị kỳ vọng của phép thử chấp nhận nằm trong `golden/`, không phụ thuộc code của bot.
+- [ ] Số lần chạy N theo nhóm khớp spec; thời gian chạy ước tính theo số đo độ trễ thật.
 
 ### Cấu hình đo (promptfoo, script)
 - [ ] Mỗi assertion fail được khi bot sai (đã có ca đối chứng làm hỏng một lần).

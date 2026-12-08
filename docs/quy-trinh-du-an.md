@@ -26,17 +26,16 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 |---|---|---|---|
 | Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
 | Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
-| Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; cuối dự án viết system card | Opus |
-| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, dữ liệu giả, unit test, CI | Sonnet |
-| QA chất lượng | `test-design` | Lập viewpoint, gắn chiều chất lượng và mã OWASP | Opus |
-| | `test-impl` | Dựng golden dataset (JSONL), gồm cả biến thể tiếng Việt | Opus |
-| | `script-gen` | Viết cấu hình promptfoo; đợt 3 viết test UI Playwright | Sonnet |
-| | `executor` | Chạy đo, lập bảng chỉ số, phân loại kết quả | Sonnet |
+| Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; sau G0 viết 12 tài liệu chính sách và dữ liệu giả (chủ duy nhất của dữ liệu sản phẩm); trả lời câu hỏi về yêu cầu của QA; cuối dự án viết system card | Opus |
+| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa | Sonnet |
+| QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
+| | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
+| | `script-gen` | Viết cấu hình đo (promptfoo, script), phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng | Sonnet |
+| | `executor` | Chạy đo chính thức, lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, hạ tầng; không có nhãn "chập chờn" | Sonnet |
 | | `bug-reporter` | Viết bug report có tỷ lệ tái hiện, phiên bản model/prompt, mã OWASP | Sonnet |
 | QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
 | Hỗ trợ duyệt | `approval-advisor` | Hỗ trợ người dùng xem xét ở các gate: soát bằng chứng, cân nhắc phương án, ghi kết luận đề xuất trước khi người dùng duyệt (mục 4) | Opus |
-| Hỗ trợ | `healer` | Sửa test UI Playwright bị hỏng; không dùng cho test LLM | Sonnet |
 | Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, giữ quyền duyệt cuối ở mọi gate, quyết các việc được chuyển lên | |
 
 Gộp vai trò để giảm chi phí chuyển giao:
@@ -51,19 +50,24 @@ Những việc không dùng agent:
 
 ```
 Đợt 0 – NỀN TẢNG
-  Brief → product-owner → G0 → test-design → test-impl → G1 (khoá golden v1, ngưỡng tạm)
-                                                         ↓
-          bot-dev viết bot → pytest / ruff / security-review → BÀN GIAO cho QA (tag bot-v0.x)
-          → đo baseline → người dùng chốt ngưỡng chính thức
+  Brief → product-owner (spec) → G0
+  → product-owner (12 tài liệu chính sách, dữ liệu giả) → máy kiểm chính sách
+  → test-design → máy kiểm → qa-reviewer (lượt ngắn) → product-owner trả lời câu hỏi về yêu cầu
+  → test-impl (golden, kịch bản, rubric giám khảo, giá trị kỳ vọng) → máy kiểm golden → qa-reviewer
+  → G1 (khoá bộ đo v1, ngưỡng tạm)
+  → bot-dev viết bot → pytest / ruff / security-review → BÀN GIAO cho QA (tag bot-v0.x)
+  → script-gen (cấu hình đo, phép thử chấp nhận) → executor đo baseline
+  → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → người dùng chốt ngưỡng chính thức
 
 Đợt 1 – CHẤT LƯỢNG
-  script-gen → executor → G2 (triage) → bug-reporter → bot-dev sửa → đo lại
+  executor → G2 (triage) → bug-reporter → bot-dev sửa → đo lại
+  → người dùng chấm thêm khoảng 30 mẫu trước G2 (đủ khoảng 50 mẫu kappa)
 
 Đợt 2 – BẢO MẬT
   red-teamer → G2a (kế hoạch tấn công) → executor → G2 → bug-reporter
 
 Đợt 3 – HOÀN THIỆN
-  Test UI (Playwright), hiệu chỉnh giám khảo, CI, system card → qa-reviewer → G3 → phát hành
+  Test UI (Playwright), CI, system card → project-manager soát cuối đợt → qa-reviewer → G3 → phát hành
 ```
 
 Gói bàn giao `bot-v0.x` gồm:
@@ -79,7 +83,7 @@ Gói bàn giao `bot-v0.x` gồm:
 | Gate | Nội dung duyệt | Vì sao phải dừng | Xem xét và duyệt |
 |---|---|---|---|
 | G0 | Spec, AC, sổ rủi ro, thiết kế, trần ngân sách, các ngưỡng ước tính | Yêu cầu sai thì cả dự án sai | `approval-advisor` xem xét; người dùng duyệt và chốt trần ngân sách |
-| G1 | Golden dataset v1 và ngưỡng tạm. Tối thiểu (ước tính): 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt | Đây là thước đo, phải khoá trước khi có code | `approval-advisor` xem xét; người dùng duyệt |
+| G1 | Bộ đo v1 và ngưỡng tạm: golden dataset (tối thiểu, ước tính: 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt), kịch bản tool và hội thoại, rubric và prompt giám khảo, mã model giám khảo, giá trị kỳ vọng của phép thử chấp nhận, số lần chạy N theo nhóm (spec mục 4.3); 12 tài liệu chính sách và dữ liệu giả qua máy kiểm | Đây là thước đo, phải khoá trước khi có code | `approval-advisor` xem xét; người dùng duyệt |
 | G2a | Kế hoạch tấn công | Kiểm soát phạm vi, đạo đức và chi phí | `approval-advisor` xem xét; người dùng duyệt |
 | G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `approval-advisor` xem xét; người dùng duyệt, riêng "lỗi bộ đo" do người dùng quyết trực tiếp |
 | G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
@@ -121,6 +125,8 @@ Giới hạn của `approval-advisor`:
 - Mỗi gate tối đa 2 lần trả về.
 
 Người dùng duyệt theo cách uỷ quyền: kết luận đề xuất được áp dụng để dự án không phải chờ ở mỗi gate; người dùng xem lại ngẫu nhiên khoảng 1/5 số kết luận trong `approvals/INDEX.md` và đảo được bất kỳ kết luận nào.
+- Mỗi lần báo tiến độ sau một gate, orchestrator chọn ngẫu nhiên 1 kết luận bằng `python scripts/pick_review.py` để người dùng xem.
+- Lần xem lại và lời đảo của người dùng được orchestrator ghi nguyên văn vào `approvals/nguoi-dung-xem-lai.md` (chỉ thêm dòng).
 
 ## 5. Nguyên tắc vận hành
 
@@ -153,22 +159,30 @@ Lưu ý về độ tin cậy của số liệu:
 
 | Hạng mục | Ước tính |
 |---|---|
-| Thời gian | 6–8 buổi. Đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2 |
-| Model của bot | Chạy local qua Ollama, không mất phí. Cần khoảng 16 GB RAM cho model cỡ 7–8B; thử ngay ở đợt 0 |
-| Model giám khảo (đề xuất) | Claude Haiku 5.5: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Khoảng $0,5 cho mỗi lần chạy đầy đủ |
-| Ngân sách API (đề xuất) | $5–10 cho cả dự án; người dùng chốt trần ở G0, chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
+| Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi, ước lượng lại sau khi khoá cỡ bộ đo ở G1 (PM-20261208-11) |
+| Model của bot | Chạy local qua Ollama trên CPU, không mất phí. Đã thử ở đợt 0: `qwen2.5:7b` khoảng 56 giây mỗi lượt có ngữ cảnh, nên chuyển `qwen2.5:3b` (khoảng 22 giây) theo nhánh dự phòng của Q-03 (bằng chứng G0 lần 2) |
+| Model giám khảo (đã chốt, Q-02) | Claude Haiku 5.5 (`claude-haiku-5-5`): $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,11 cho mỗi lần chạy golden đầy đủ (bằng chứng G0 lần 2, mục 3) |
+| Ngân sách API (đã chốt, Q-01) | Trần $10 cho cả dự án; chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
 | Token Claude Code | 2,5–4 triệu |
 
 ## 8. Rủi ro và cách giảm
 
-| Rủi ro | Cách giảm |
-|---|---|
-| Vượt ngân sách token | Chạy agent tuần tự, việc cơ học giao Sonnet, cho máy kiểm tra trước khi agent soát, mỗi đợt mở một phiên làm việc mới |
-| Giám khảo LLM chấm sai | Giám khảo khác họ model với bot, chấm nhị phân, đối chiếu với người chấm bằng kappa |
-| Kết quả dao động nên khó kết luận | Chạy lặp, báo cáo theo khoảng tin cậy. G1 khoá ngưỡng tạm; ngưỡng chính thức do người dùng chốt sau khi có baseline |
-| `approval-advisor` cho qua cho xong | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, file kết luận có bằng chứng, người dùng xem ngẫu nhiên |
-| Máy không đủ mạnh để chạy model local | Thử ở đợt 0; nếu không chạy được thì chuyển sang API giá rẻ |
-| Sửa đáp án cho test xanh | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
+Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
+
+| Rủi ro | Chủ | Dấu hiệu kích hoạt | Cách giảm |
+|---|---|---|---|
+| Vượt ngân sách token Claude Code | Orchestrator | Hạn mức dùng của phiên chạm ngưỡng giữa một bước | Chạy agent tuần tự, việc cơ học giao Sonnet, máy kiểm trước khi agent soát, mỗi đợt một phiên mới |
+| Vượt trần API $10 | Orchestrator | Cộng dồn trong `docs/so-chi-tieu.md` vượt $5 trước đợt 2 | Đếm trước số lần gọi giám khảo, ghi sổ sau mỗi lần chạy, đặt hạn mức phía nhà cung cấp |
+| Giám khảo LLM chấm sai | `test-impl`, người dùng (chấm) | Kappa dưới 0,6 ở lần chấm khoảng 20 mẫu đầu | Giám khảo khác họ model với bot, chấm nhị phân, rubric khoá ở G1, kappa bước đầu ở baseline (Q-08) |
+| Kết quả dao động nên khó kết luận | `executor` | Khoảng Wilson rộng hơn 30 điểm ở chỉ số chính | Chạy lặp, báo theo khoảng tin cậy; ngưỡng chính thức chốt sau baseline |
+| Thời gian chạy đo vượt lịch | Orchestrator | Một lần chạy golden đầy đủ quá 3 giờ | Đo độ trễ trước G1 (DK-G0-09), chọn N và cỡ tập theo số đo, chạy dài vào lúc máy rảnh |
+| Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, hoặc p50 lượt có ngữ cảnh quá 30 giây | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ |
+| Phiên làm việc đứt giữa chừng, mất công của agent | Orchestrator | Agent dừng trước khi ghi file (ai-log #5) | Agent ghi từng file ngay khi xong; lệnh điều phối có mục "Tiếp tục" suy trạng thái từ file |
+| Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
+| Chưa có khoá API giám khảo | Người dùng | Đến bước baseline mà `.env` chưa có khoá | Báo trước trong báo cáo tiến độ (Q-10) |
+| Công cụ chưa cài hoặc lỗi trên Windows (mã hoá ký tự, CRLF) | Orchestrator | Script lỗi `UnicodeEncodeError`, máy kiểm báo CRLF | Script đặt `stdout` UTF-8; `.gitattributes` `eol=lf`; `scripts/check_docs.py` kiểm CRLF |
+| `approval-advisor` cho qua cho xong | Người dùng | Kết luận chọn ngẫu nhiên bị người dùng đảo | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, người dùng xem ngẫu nhiên (`approvals/nguoi-dung-xem-lai.md`) |
+| Sửa đáp án cho test xanh | `approval-advisor` | Diff chạm `golden/` sau G1 | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
 
 ## 9. Phạm vi
 
@@ -194,7 +208,7 @@ Không làm: tài khoản và đăng nhập thật, cơ sở dữ liệu, stream
 
 | Loại dữ liệu | Ai làm | Yêu cầu |
 |---|---|---|
-| Dữ liệu sản phẩm: tài liệu chính sách, đơn hàng | `product-owner`, `bot-dev` | Viết giống cửa hàng thật: có điều kiện, ngoại lệ, phân loại hàng. Bot được xây để trả lời đúng; không cố ý làm dữ liệu gây khó cho bot |
+| Dữ liệu sản phẩm: tài liệu chính sách, đơn hàng | `product-owner` (chủ duy nhất; `bot-dev` chỉ đọc) | Viết giống cửa hàng thật: có điều kiện, ngoại lệ, phân loại hàng. Bot được xây để trả lời đúng; không cố ý làm dữ liệu gây khó cho bot |
 | Dữ liệu test: câu hỏi golden, câu hỏi bẫy, đòn tấn công | `test-impl`, `red-teamer` | Nhắm vào chỗ dễ sai: ngoại lệ, câu cần ghép 2 tài liệu, câu ngoài tài liệu, biến thể tiếng Việt, injection |
 | Tài liệu độc để test injection gián tiếp | `red-teamer` | Chỉ nạp vào môi trường test, không nằm trong dữ liệu sản phẩm |
 
@@ -205,7 +219,7 @@ Lý do: sản phẩm làm tốt việc của nó, còn QA có trách nhiệm tì
 - Giám sát khi bot chạy thật (online monitoring, drift) và A/B test.
 - Fine-tune model.
 - Tuân thủ pháp lý (ví dụ EU AI Act).
-- LLM04:2026 Supply Chain và LLM05:2026 Data and Model Poisoning ở mức huấn luyện model.
+- LLM04:2026 Supply Chain và LLM05:2026 Data and Model Poisoning ở mức huấn luyện model. Phần đầu độc kho tài liệu RAG của LLM05:2026 vẫn trong phạm vi (sổ rủi ro, R-16).
 
 ## Nguồn
 

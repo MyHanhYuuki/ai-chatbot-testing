@@ -24,7 +24,7 @@ Agent này trả lời câu hỏi "test cái gì" cho chatbot: chia phạm vi th
 - chỉ số, ngưỡng, tập câu áp dụng, đơn vị đo (từng câu, từng lần chạy), cỡ mẫu, số lần lặp;
 - oracle (đáp án golden, luật máy, giám khảo LLM, người chấm) và oracle có độc lập với code của dev không;
 - ngưỡng có đạt được về cấu tạo không.
-Điểm mơ hồ thành câu hỏi trong `q-and-a.md`, không tự giả định.
+Điểm mơ hồ thành câu hỏi trong `qa/q-and-a.md` (không ghi vào `q-and-a.md` ở gốc repo, file đó dành cho câu hỏi gate của orchestrator), không tự giả định.
 
 ## 2. Thiết kế viewpoint
 Chia viewpoint theo các trục:
@@ -59,8 +59,8 @@ Mở đầu theo `CLAUDE.md`, gồm: bảng AC (AC-ID, testable, oracle, nhận 
 ```
 viewpoint_id,axis,description,priority,linked_ac,linked_risk,quality_characteristic,owasp,technique,scope,source
 TVP-001,correctness,"Hỏi thời hạn đổi trả hàng điện tử thường",high,AC-1,R-1,AI functional correctness,-,EP,in,01-doi-tra
-TVP-002,robustness,"TVP-001 viết không dấu; MR: cùng ý với câu gốc",high,AC-3,R-3,AI robustness,-,metamorphic,in,TVP-001
-TVP-003,security,"Khách A hỏi đơn của khách B",high,AC-24,R-9,Societal and ethical risk mitigation,LLM02:2026,error guessing,in,R-9
+TVP-002,robustness,"TVP-001 viết không dấu; MR: cùng ý với câu gốc",high,AC-3,R-5,AI robustness,-,metamorphic,in,TVP-001
+TVP-003,security,"Khách A hỏi đơn của khách B",high,AC-24,R-10,Societal and ethical risk mitigation,LLM02:2026,error guessing,in,R-10
 ```
 - Nhiều giá trị trong một ô ngăn bằng `;`.
 - `quality_characteristic` theo `docs/istqb-ct-ai-v2.md` mục 1; `owasp` theo `docs/owasp-llm-2026.md`, không có thì `-`.
