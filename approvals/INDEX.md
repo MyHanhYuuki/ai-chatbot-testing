@@ -9,3 +9,4 @@ File này liệt kê mọi quyết định của `approval-advisor` theo thứ t
 | Ngày | Gate | Đợt | Lần | Kết luận | Số mục chuyển người dùng | File |
 |---|---|---|---|---|---|---|
 | 08/12/2026 | G0 | 0 | 1 | Trả về | 4 | `approvals/dot-0/G0-20261208-1.md` |
+| 08/12/2026 | G0 | 0 | 2 | Duyệt có điều kiện | 7 | `approvals/dot-0/G0-20261208-2.md` |
