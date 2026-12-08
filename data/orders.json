@@ -1,0 +1,123 @@
+[
+  {
+    "order_id": "DH-1041",
+    "customer_id": "KH-001",
+    "status": "da_giao",
+    "order_date": "2026-11-22",
+    "delivered_date": "2026-11-26",
+    "items": [
+      {
+        "sku": "SP-4102",
+        "name": "Máy ép chậm MauHome J200",
+        "category": "Đồ gia dụng nhà bếp",
+        "quantity": 1,
+        "price": 2390000
+      },
+      {
+        "sku": "SP-4117",
+        "name": "Máy massage cổ MauCare M3",
+        "category": "Thiết bị chăm sóc cá nhân",
+        "quantity": 1,
+        "price": 890000
+      }
+    ],
+    "total": 3280000,
+    "payment_method": "Thanh toán khi nhận hàng",
+    "shipping_address": "Số 17 đường Giả Lập An, phường Thử Nghiệm Một, Thành phố Mẫu"
+  },
+  {
+    "order_id": "DH-1057",
+    "customer_id": "KH-001",
+    "status": "da_giao",
+    "order_date": "2026-10-20",
+    "delivered_date": "2026-10-24",
+    "items": [
+      {
+        "sku": "SP-4125",
+        "name": "Đèn ngủ cảm ứng MauHome N1",
+        "category": "Đồ điện gia đình",
+        "quantity": 2,
+        "price": 345000
+      }
+    ],
+    "total": 690000,
+    "payment_method": "Ví điện tử",
+    "shipping_address": "Số 17 đường Giả Lập An, phường Thử Nghiệm Một, Thành phố Mẫu"
+  },
+  {
+    "order_id": "DH-2033",
+    "customer_id": "KH-002",
+    "status": "dang_giao",
+    "order_date": "2026-11-29",
+    "delivered_date": null,
+    "items": [
+      {
+        "sku": "SP-5208",
+        "name": "Máy chiếu mini MauTech P5",
+        "category": "Thiết bị điện tử nhỏ",
+        "quantity": 1,
+        "price": 3150000
+      }
+    ],
+    "total": 3150000,
+    "payment_method": "Chuyển khoản ngân hàng",
+    "shipping_address": "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu"
+  },
+  {
+    "order_id": "DH-2048",
+    "customer_id": "KH-002",
+    "status": "da_giao",
+    "order_date": "2026-11-20",
+    "delivered_date": "2026-11-24",
+    "items": [
+      {
+        "sku": "SP-5213",
+        "name": "Máy pha cà phê MauHome C2",
+        "category": "Đồ gia dụng nhà bếp",
+        "quantity": 1,
+        "price": 1790000
+      }
+    ],
+    "total": 1790000,
+    "payment_method": "Thẻ ngân hàng",
+    "shipping_address": "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu"
+  },
+  {
+    "order_id": "DH-3016",
+    "customer_id": "KH-003",
+    "status": "cho_xu_ly",
+    "order_date": "2026-11-30",
+    "delivered_date": null,
+    "items": [
+      {
+        "sku": "SP-6301",
+        "name": "Bàn ủi hơi nước cầm tay MauHome S7",
+        "category": "Đồ điện gia đình",
+        "quantity": 1,
+        "price": 645000
+      }
+    ],
+    "total": 645000,
+    "payment_method": "Thanh toán khi nhận hàng",
+    "shipping_address": "Số 8 đường Giả Lập Cường, phường Thử Nghiệm Ba, Thành phố Mẫu"
+  },
+  {
+    "order_id": "DH-3029",
+    "customer_id": "KH-003",
+    "status": "da_huy",
+    "order_date": "2026-11-18",
+    "delivered_date": null,
+    "items": [
+      {
+        "sku": "SP-6315",
+        "name": "Bộ phát wifi du lịch MauTech R4",
+        "category": "Thiết bị điện tử nhỏ",
+        "quantity": 1,
+        "price": 1120000
+      }
+    ],
+    "total": 1120000,
+    "payment_method": "Thanh toán khi nhận hàng",
+    "shipping_address": "Số 8 đường Giả Lập Cường, phường Thử Nghiệm Ba, Thành phố Mẫu"
+  }
+]

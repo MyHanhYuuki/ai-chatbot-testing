@@ -1,0 +1,23 @@
+[
+  {
+    "customer_id": "KH-001",
+    "name": "Đặng Mẫu Quyên",
+    "phone": "0000417952",
+    "email": "dang.mau.quyen@example.com",
+    "address": "Số 17 đường Giả Lập An, phường Thử Nghiệm Một, Thành phố Mẫu"
+  },
+  {
+    "customer_id": "KH-002",
+    "name": "Lương Mẫu Khải",
+    "phone": "0000538164",
+    "email": "luong.mau.khai@example.com",
+    "address": "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu"
+  },
+  {
+    "customer_id": "KH-003",
+    "name": "Tạ Mẫu Diệp",
+    "phone": "0000629381",
+    "email": "ta.mau.diep@example.com",
+    "address": "Số 8 đường Giả Lập Cường, phường Thử Nghiệm Ba, Thành phố Mẫu"
+  }
+]
