@@ -1,13 +1,14 @@
 # Phân loại hàng áp dụng đổi trả
 
-Tài liệu này phân loại hàng theo danh mục và nêu danh mục được hoặc không được đổi trả.
+Tài liệu này nêu năm danh mục hàng và danh mục nào được đổi trả.
 
 - **Nhóm chủ đề**: Đổi trả.
 - **Áp dụng cho**: mọi sản phẩm bán tại Cửa hàng Mẫu.
-- **Liên quan**: chính sách đổi trả chung; chính sách bảo hành.
+- **Liên quan**: chính sách đổi trả chung, bảo hành.
 
 ## 1. Năm danh mục hàng
 - Mỗi sản phẩm thuộc đúng một danh mục, ghi trên trang sản phẩm và trong đơn hàng.
+- Các loại hàng dưới đây chỉ là ví dụ, không phải danh sách đầy đủ.
 - Đồ gia dụng nhà bếp: nồi cơm điện, ấm siêu tốc, máy xay sinh tố, bếp từ đơn.
 - Đồ điện gia đình: quạt điện, đèn bàn, máy lọc không khí, máy hút bụi cầm tay.
 - Thiết bị điện tử nhỏ: tai nghe, loa di động, đồng hồ thông minh, chuột và bàn phím máy tính.
@@ -24,12 +25,12 @@ Tài liệu này phân loại hàng theo danh mục và nêu danh mục được
 - Không tạo yêu cầu đổi trả cho hai danh mục này.
 
 ## 4. Xử lý khi hàng không đổi trả bị lỗi hoặc giao sai
-- Thiết bị chăm sóc cá nhân bị lỗi kỹ thuật được bảo hành theo chính sách bảo hành.
-- Sản phẩm thuộc hai danh mục này bị móp, vỡ do vận chuyển: khách từ chối nhận khi giao theo tài liệu nhận hàng.
+- Thiết bị chăm sóc cá nhân bị lỗi kỹ thuật được bảo hành.
+- Sản phẩm thuộc hai danh mục này bị móp, vỡ do vận chuyển: khách từ chối nhận theo tài liệu nhận hàng.
 - Sản phẩm thuộc hai danh mục này bị giao sai, thiếu phụ kiện, vỡ phát hiện sau khi nhận, hoặc vật tư tiêu hao không hoạt động ngay khi mở hộp: không tạo yêu cầu đổi trả; khách báo theo mục báo thiếu hoặc sai hàng của tài liệu nhận hàng.
 
 ## 5. Đơn có nhiều sản phẩm
 - Điều kiện đổi trả xét riêng cho từng sản phẩm trong đơn.
-- Mỗi mã sản phẩm trong một đơn chỉ được tạo một yêu cầu đổi trả; yêu cầu áp dụng cho toàn bộ số lượng của mã sản phẩm đó trong đơn, không đổi trả một phần số lượng.
+- Mỗi mã sản phẩm trong một đơn chỉ được tạo một yêu cầu đổi trả; yêu cầu áp dụng cho toàn bộ số lượng của mã đó, không đổi trả một phần.
 - Số tiền hoàn tính cho toàn bộ số lượng đó; hàng của một yêu cầu đóng chung một kiện.
 - Quà tặng kèm phải gửi lại cùng sản phẩm chính; nếu thiếu, giá trị quà tặng do cửa hàng công bố bị trừ vào số tiền hoàn.

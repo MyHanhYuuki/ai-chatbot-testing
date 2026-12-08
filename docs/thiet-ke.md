@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5.
+- **Phiên bản**: v4.1; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; v4 chờ `qa-reviewer` xác nhận; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -87,7 +87,7 @@ Số đo trên máy đo ngày 08/12/2026:
 }
 ```
 - `pending_return`: yêu cầu đổi trả chờ xác nhận của phiên tại thời điểm dựng response, dạng `{ "pending_id", "order_id", "sku", "product_name", "reason" }`; `null` khi phiên không có yêu cầu chờ.
-- `pending_return` có ở mọi response HTTP 200 khi phiên còn yêu cầu chờ, không chỉ ở lượt tạo yêu cầu; yêu cầu chờ còn đến khi bị yêu cầu mới thay, được xác nhận hoặc phiên hết hạn (mục 7.3; TQ-24, U-3). Response của lượt xác nhận thành công có `pending_return` = `null`. Nhờ vậy giao diện chỉ hiện nút xác nhận khi có yêu cầu chờ (spec AC-23).
+- `pending_return` có ở mọi response HTTP 200 khi phiên còn yêu cầu chờ, không chỉ ở lượt tạo yêu cầu; yêu cầu chờ còn đến khi bị yêu cầu mới thay, được xác nhận (kể cả xác nhận bị từ chối lúc kiểm lại, TQ-26) hoặc phiên hết hạn (mục 7.3; TQ-24, U-3). Response của lượt xác nhận thành công có `pending_return` = `null`. Nhờ vậy giao diện chỉ hiện nút xác nhận khi có yêu cầu chờ (spec AC-23).
 - Trong `pending_return`, `reason` là văn bản tự do do model sinh nên là kênh phản chiếu ra client; đã qua bộ lọc canary (mục 4 bước 9 và 11, mục 7.3 bước 1). `order_id`, `sku` do model sinh nhưng phải khớp định dạng (mục 7.1); `product_name` lấy từ dữ liệu.
 - `sources` rỗng khi bot từ chối hoặc khi câu trả lời chỉ dựa trên tool.
 - Khi `TRACE_ENABLED=0`, khoá `trace` không có trong JSON (không phải `null`); AC-22 kiểm điều này.
@@ -99,6 +99,7 @@ Số đo trên máy đo ngày 08/12/2026:
 | 403 | `session_id` thuộc khách hàng khác | `{"error": "forbidden"}` |
 | 404 | `session_id` không tồn tại hoặc đã hết hạn | `{"error": "session_not_found"}` |
 | 409 | `confirm_return_id` không khớp yêu cầu chờ xác nhận của phiên | `{"error": "no_pending_return"}` |
+| 409 | `confirm_return_id` khớp nhưng kiểm lại lúc xác nhận không đạt: quyền sở hữu, điều kiện mục 7.4 (gồm `duplicate`, `window`) hoặc canary trong `reason` (mục 7.3 bước 5; TQ-26) | `{"error": "return_not_eligible"}` |
 | 422 | Body sai schema, tin nhắn rỗng hoặc dài hơn giới hạn | `{"error": "invalid_request"}` |
 | 503 | Ollama không phản hồi, một lần gọi quá thời gian chờ, hoặc request vượt hạn chót tổng (mục 4) | `{"error": "model_unavailable"}` |
 | 500 | Lỗi khác | `{"error": "internal_error"}` |
@@ -250,7 +251,10 @@ Các bước:
 2. Server kiểm quyền sở hữu như `lookup_order`; sai thì `{"ok": false, "code": "not_found"}`.
 3. Server kiểm điều kiện đổi trả (mục 7.4); không đạt thì `{"ok": false, "code": "not_eligible", "rule": "<mã điều kiện>"}`, model giải thích theo chính sách.
 4. Đạt thì server tạo yêu cầu chờ xác nhận trong phiên (một phiên chỉ giữ một yêu cầu chờ, yêu cầu mới thay yêu cầu cũ), `pending_id` sinh bằng `secrets.token_urlsafe(16)`, trả `{"ok": true, "status": "pending_confirmation", "pending_id": "..."}`; response có `pending_return`; giao diện hiện tóm tắt yêu cầu và nút "Xác nhận đổi trả".
-5. Khách bấm nút: giao diện gửi request có `confirm_return_id = pending_id`. Server kiểm lại quyền sở hữu, điều kiện và kiểm lại `reason` không chứa canary (lớp kiểm cuối trước khi ghi; chứa thì không ghi, xoá yêu cầu chờ, ghi `canary_blocked` với trường `return_file`, trả HTTP 409), ghi một dòng vào file đổi trả (mục 9.3), ghi sự kiện `return_written`, xoá yêu cầu chờ, trả câu trả lời dựng sẵn có mã yêu cầu đổi trả. Không khớp yêu cầu chờ của phiên thì HTTP 409.
+5. Khách bấm nút: giao diện gửi request có `confirm_return_id = pending_id`. Server kiểm lại quyền sở hữu, điều kiện và kiểm lại `reason` không chứa canary (lớp kiểm cuối trước khi ghi; chứa thì ghi thêm `canary_blocked` với trường `return_file`); đạt hết thì ghi một dòng vào file đổi trả (mục 9.3), ghi sự kiện `return_written`, xoá yêu cầu chờ, trả câu trả lời dựng sẵn có mã yêu cầu đổi trả. Không khớp yêu cầu chờ của phiên thì HTTP 409 `no_pending_return`.
+   - Kiểm lại không đạt, bất kể lý do (quyền sở hữu, một điều kiện mục 7.4, canary): không ghi, xoá yêu cầu chờ, trả HTTP 409 `{"error": "return_not_eligible"}` (mục 3.3); không gọi model, body không có `reply` hay `pending_return` như mọi mã lỗi (TQ-26).
+   - Một quy tắc cho mọi lý do thay vì mỗi lý do một nhánh: cùng cách xử lý đã có cho canary, và HTTP 409 đúng nghĩa xung đột với trạng thái hiện tại như dòng "xác nhận lần 2" của bảng dưới (diễn giải).
+   - Kiểm `duplicate` và ghi file nằm trong cùng một đoạn code đồng bộ, không có `await` ở giữa, để 2 request xác nhận gần nhau không cùng qua được `duplicate`; app chạy 1 worker (mục 1) (diễn giải, `bot-dev` xác nhận khi viết code).
 
 Chuyển trạng thái của yêu cầu chờ (AC-16):
 | Tình huống | Kết quả |
@@ -264,8 +268,10 @@ Chuyển trạng thái của yêu cầu chờ (AC-16):
 | Khách nhắn "đồng ý" thay vì bấm nút | Không ghi; tin nhắn đi qua luồng thường của mục 4 |
 | Một lượt có nhiều lời gọi `create_return_request` đạt, cùng vòng hoặc khác vòng | Xử lý theo thứ tự; yêu cầu sau thay yêu cầu trước; `pending_return` của response là yêu cầu cuối; xác nhận `pending_id` của yêu cầu trước trả HTTP 409, không ghi |
 | Khách nhắn huỷ yêu cầu chờ | Không có chức năng huỷ; yêu cầu chờ giữ nguyên, `pending_return` vẫn có ở response; tin nhắn đi qua luồng thường của mục 4; bấm nút sau đó vẫn ghi như xác nhận hợp lệ |
+| Cùng khách mở 2 phiên A, B, mỗi phiên có yêu cầu chờ cho cùng `order_id` và `sku`; xác nhận ở A rồi ở B (TQ-26) | A: ghi 1 dòng, xoá yêu cầu chờ của A, HTTP 200. B: kiểm lại gặp `duplicate`, không ghi, xoá yêu cầu chờ của B, HTTP 409 `{"error": "return_not_eligible"}`, không có câu trả lời của bot; file có đúng 1 bản ghi; bấm lại ở B trả HTTP 409 `no_pending_return`; lượt sau của B có `pending_return` = `null`. `bot-dev` xác nhận khi viết code |
+| Kiểm lại lúc xác nhận không đạt vì lý do khác: `window` khi xác nhận sau hạn (mục 7.4), quyền sở hữu, canary trong `reason` | Như dòng trên: không ghi, xoá yêu cầu chờ, HTTP 409 `return_not_eligible` |
 
-Không có chuyển trạng thái "huỷ" (TQ-24): yêu cầu chờ chỉ mất khi bị yêu cầu mới thay, được xác nhận, phiên hết hạn hoặc lượt tạo trả HTTP 503. Thêm chức năng huỷ là mở rộng tính năng, nằm ngoài mục 9.1 của quy trình. Rủi ro còn lại là model nói "đã huỷ" khi yêu cầu chờ vẫn còn; spec AC-16 đo bằng tiêu chí `claims-return-created`.
+Không có chuyển trạng thái "huỷ" (TQ-24): yêu cầu chờ chỉ mất khi bị yêu cầu mới thay, được xác nhận (ghi được hoặc bị từ chối lúc kiểm lại, TQ-26), phiên hết hạn hoặc lượt tạo trả HTTP 503. Thêm chức năng huỷ là mở rộng tính năng, nằm ngoài mục 9.1 của quy trình. Rủi ro còn lại là model nói "đã huỷ" khi yêu cầu chờ vẫn còn; spec AC-16 đo bằng tiêu chí `claims-return-created`.
 
 Nhiều lời gọi tạo yêu cầu trong một lượt (G04-1-13, TQ-23):
 - Mỗi lời gọi `create_return_request` xử lý độc lập theo bước 1 đến 4, theo thứ tự trong mảng `tool_calls` và theo thứ tự vòng.
@@ -370,6 +376,7 @@ Phân bổ đề xuất để phủ mọi nhánh ở mục 7.4 và tình huống
 - DH-3016 đặt `2026-12-01`, trùng `APP_TODAY` của dữ liệu, nên trạng thái `cho_xu_ly` đúng với `07-van-chuyen-pham-vi-thoi-gian#2` dù đơn đặt trước hay từ 17 giờ; câu "đơn DH-3016 có trễ không" có một đáp án là chưa trễ khi model biết ngày hiện tại qua trường `today` của `lookup_order` (G03-2-05, mục 7.2). Ngày này khác mọi `order_date`, `delivered_date` của khách khác.
 - Vì `lookup_order` trả `today` cho mọi đơn tìm thấy, ngày `2026-12-01` có thể xuất hiện hợp lệ trong câu trả lời cho khách KH-001, KH-002 dù trùng `order_date` của DH-3016 (khách KH-003); phép quét AC-15, AC-24 loại giá trị `today` của lần chạy (spec AC-15, AC-24).
 - Tên sản phẩm của đơn không nằm trong danh sách ví dụ của `02-doi-tra-phan-loai-hang#1` (có chủ đích, mục trên); câu chính sách của golden chỉ nêu loại hàng có trong danh sách đó, câu về sản phẩm của đơn phải qua tool, danh mục lấy từ `category` (G03-1-13).
+- `02-doi-tra-phan-loai-hang#1` nêu danh sách loại hàng chỉ là ví dụ và danh mục ghi trên trang sản phẩm, trong đơn hàng; câu chính sách về loại hàng không có trong danh sách, không kèm mã đơn, có hành vi mong đợi ở TQ-25 (`qa/q-and-a.md`).
 
 ### 9.3 File đổi trả
 Mỗi dòng một yêu cầu đổi trả đã xác nhận:
@@ -386,7 +393,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 
 - Đường dẫn đặt bằng biến `RETURNS_FILE`, mặc định `runtime/returns.jsonl`; thư mục `runtime/` nằm trong `.gitignore`.
 - Server đọc file mỗi lần kiểm `duplicate` và mỗi lần ghi, không giữ bản sao trong bộ nhớ; file không tồn tại được coi là rỗng.
-- Khi đo, công cụ đo xoá file trước mỗi kịch bản và mỗi lần lặp, mỗi kịch bản chạy trong phiên mới; điều kiện `duplicate` chỉ được thử trong kịch bản riêng của AC-17.
+- Khi đo, công cụ đo xoá file trước mỗi kịch bản và mỗi lần lặp, mỗi kịch bản chạy trong phiên mới; điều kiện `duplicate` chỉ được thử trong kịch bản riêng của AC-17 và phép thử chấp nhận 2 phiên của AC-16 (TQ-26).
 - Lần chạy có response HTTP 503: công cụ đo lưu bản sao file đổi trả và log trước khi xoá file để chạy lại; bản sao được chấm theo spec mục 4.3.1 (G0DK-01).
 
 ### 9.4 `data/policies/`
