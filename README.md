@@ -1,13 +1,15 @@
 # AI Chatbot Testing
 
-Dự án xây một chatbot chăm sóc khách hàng có dùng LLM, rồi kiểm thử chatbot đó về độ chính xác, hallucination, tính nhất quán, prompt injection và rò rỉ dữ liệu nhạy cảm.
+Builds a small LLM customer-support chatbot, then tests it for accuracy, hallucination, consistency, prompt injection and sensitive data leakage.
 
-- **Hệ thống được test**: chatbot chăm sóc khách hàng cơ bản (RAG trên 12 tài liệu chính sách tiếng Việt, 2 tool: tra cứu đơn hàng, tạo yêu cầu đổi trả) cho một cửa hàng giả lập.
-- **Trọng tâm**: sản phẩm nhỏ, quy trình tự động end-to-end và kỹ thuật kiểm thử đầy đủ.
-- **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
-- **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Cách làm**: pipeline nhiều AI agent, có điểm duyệt ở mỗi gate.
-- **Trạng thái**: đang lập kế hoạch.
+- **System under test**: a basic customer-support chatbot for a fictional shop: RAG over 12 short Vietnamese policy documents, plus 2 tools (order lookup, return request).
+- **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and thorough AI testing techniques.
+- **Stack (proposed)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
+- **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
+- **Approach**: a pipeline of AI agents with a review gate at every stage; the project owner approves each gate.
+- **Status**: phase 0, writing the spec and risk register (gate G0).
+
+Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
 
 ## Bắt đầu đọc
 
@@ -19,4 +21,6 @@ Dự án xây một chatbot chăm sóc khách hàng có dùng LLM, rồi kiểm 
 |---|---|
 | `docs/` | Tài liệu dự án |
 | `.claude/agents/` | Định nghĩa các AI agent |
-| `approvals/` | Quyết định của trợ lý duyệt tại từng gate |
+| `approvals/` | Kết luận xem xét của `approval-advisor` và bằng chứng tại từng gate |
+| `reviews/` | Báo cáo soát của `qa-reviewer` trước từng gate |
+| `scripts/` | Script kiểm và thống kê |

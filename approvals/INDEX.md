@@ -1,0 +1,11 @@
+# Chỉ mục quyết định
+
+File này liệt kê mọi quyết định của `approval-advisor` theo thứ tự thời gian; chỉ được thêm dòng vào cuối, không sửa dòng đã có.
+
+- **Người ghi**: `approval-advisor`, mỗi quyết định một dòng.
+- **Người dùng**: xem ngẫu nhiên khoảng 1/5 số quyết định, có thể đảo bất kỳ quyết định nào.
+- **File quyết định**: `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>.md`.
+
+| Ngày | Gate | Đợt | Lần | Kết luận | Số mục chuyển người dùng | File |
+|---|---|---|---|---|---|---|
+| 08/12/2026 | G0 | 0 | 1 | Trả về | 4 | `approvals/dot-0/G0-20261208-1.md` |

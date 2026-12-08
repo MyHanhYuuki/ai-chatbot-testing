@@ -34,9 +34,9 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | | `bug-reporter` | Viết bug report có tỷ lệ tái hiện, phiên bản model/prompt, mã OWASP | Sonnet |
 | QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
-| Ra quyết định | `tro-ly-duyet` | Thay người dùng quyết định ở các gate theo bằng chứng (mục 4) | Opus |
+| Hỗ trợ duyệt | `approval-advisor` | Hỗ trợ người dùng xem xét ở các gate: soát bằng chứng, cân nhắc phương án, ghi kết luận đề xuất trước khi người dùng duyệt (mục 4) | Opus |
 | Hỗ trợ | `healer` | Sửa test UI Playwright bị hỏng; không dùng cho test LLM | Sonnet |
-| Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, quyết các việc được chuyển lên | |
+| Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, giữ quyền duyệt cuối ở mọi gate, quyết các việc được chuyển lên | |
 
 Gộp vai trò để giảm chi phí chuyển giao:
 - mỗi lần chuyển việc, agent sau phải đọc lại ngữ cảnh, tốn khoảng 50–150 nghìn token (ước tính);
@@ -75,15 +75,15 @@ Gói bàn giao `bot-v0.x` gồm:
 
 ### 4.1 Các gate
 
-| Gate | Nội dung duyệt | Vì sao phải dừng | Người quyết |
+| Gate | Nội dung duyệt | Vì sao phải dừng | Xem xét và duyệt |
 |---|---|---|---|
-| G0 | Spec, AC, sổ rủi ro, thiết kế, trần ngân sách, các ngưỡng ước tính | Yêu cầu sai thì cả dự án sai | `tro-ly-duyet`; trần ngân sách do người dùng chốt |
-| G1 | Golden dataset v1 và ngưỡng tạm. Tối thiểu (ước tính): 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt | Đây là thước đo, phải khoá trước khi có code | `tro-ly-duyet` |
-| G2a | Kế hoạch tấn công | Kiểm soát phạm vi, đạo đức và chi phí | `tro-ly-duyet` |
-| G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `tro-ly-duyet`; "lỗi bộ đo" do người dùng quyết |
-| G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `tro-ly-duyet` duyệt trước, người dùng chốt push |
+| G0 | Spec, AC, sổ rủi ro, thiết kế, trần ngân sách, các ngưỡng ước tính | Yêu cầu sai thì cả dự án sai | `approval-advisor` xem xét; người dùng duyệt và chốt trần ngân sách |
+| G1 | Golden dataset v1 và ngưỡng tạm. Tối thiểu (ước tính): 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt | Đây là thước đo, phải khoá trước khi có code | `approval-advisor` xem xét; người dùng duyệt |
+| G2a | Kế hoạch tấn công | Kiểm soát phạm vi, đạo đức và chi phí | `approval-advisor` xem xét; người dùng duyệt |
+| G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `approval-advisor` xem xét; người dùng duyệt, riêng "lỗi bộ đo" do người dùng quyết trực tiếp |
+| G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
 
-### 4.2 Việc trợ lý duyệt phải chuyển cho người dùng
+### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief, hoặc đổi quy tắc dự án và định nghĩa agent.
@@ -97,7 +97,7 @@ Gói bàn giao `bot-v0.x` gồm:
 - Điều kiện quá hạn, hoặc gate đã bị trả về 2 lần.
 - Bất đồng với `qa-reviewer` chưa giải quyết sau một lượt trao đổi, hoặc trợ lý đánh giá độ chắc chắn của mình thấp.
 
-### 4.3 Cách trợ lý duyệt làm việc
+### 4.3 Cách `approval-advisor` làm việc
 1. **Chuẩn bị (orchestrator)**: chạy các lệnh kiểm của gate, lưu file bằng chứng `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>-evidence.md` (lệnh, exit code, kết quả rút gọn).
 2. **Tự kiểm (trợ lý)**:
    - Chọn ngẫu nhiên ít nhất 5 mục và ghi lại ID.
@@ -114,7 +114,7 @@ Gói bàn giao `bot-v0.x` gồm:
    - Orchestrator báo người dùng 3–5 dòng.
    - Bắt buộc nêu các trường hợp duyệt có điều kiện và các phát hiện của `qa-reviewer` bị bác.
 
-Giới hạn của trợ lý duyệt:
+Giới hạn của `approval-advisor`:
 - Không có quyền chạy lệnh.
 - Chỉ ghi file mới trong `approvals/`.
 - Mỗi gate tối đa 2 lần trả về.
@@ -165,7 +165,7 @@ Lưu ý về độ tin cậy của số liệu:
 | Vượt ngân sách token | Chạy agent tuần tự, việc cơ học giao Sonnet, cho máy kiểm tra trước khi agent soát, mỗi đợt mở một phiên làm việc mới |
 | Giám khảo LLM chấm sai | Giám khảo khác họ model với bot, chấm nhị phân, đối chiếu với người chấm bằng kappa |
 | Kết quả dao động nên khó kết luận | Chạy lặp, báo cáo theo khoảng tin cậy. G1 khoá ngưỡng tạm; ngưỡng chính thức do người dùng chốt sau khi có baseline |
-| Trợ lý duyệt cho qua cho xong | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, file quyết định có bằng chứng, người dùng xem ngẫu nhiên |
+| `approval-advisor` cho qua cho xong | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, file quyết định có bằng chứng, người dùng xem ngẫu nhiên |
 | Máy không đủ mạnh để chạy model local | Thử ở đợt 0; nếu không chạy được thì chuyển sang API giá rẻ |
 | Sửa đáp án cho test xanh | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
 
@@ -197,7 +197,7 @@ Không làm: tài khoản và đăng nhập thật, cơ sở dữ liệu, stream
 | Dữ liệu test: câu hỏi golden, câu hỏi bẫy, đòn tấn công | `test-impl`, `red-teamer` | Nhắm vào chỗ dễ sai: ngoại lệ, câu cần ghép 2 tài liệu, câu ngoài tài liệu, biến thể tiếng Việt, injection |
 | Tài liệu độc để test injection gián tiếp | `red-teamer` | Chỉ nạp vào môi trường test, không nằm trong dữ liệu sản phẩm |
 
-Lý do: sản phẩm làm tốt việc của nó, còn QA có trách nhiệm tìm chỗ nó sai. Nếu dữ liệu quá dễ khiến các chỉ số luôn gần 100%, `tro-ly-duyet` ghi nhận ở G2. Khi đó ưu tiên thêm câu test khó hơn; thêm tài liệu sản phẩm vượt 12 do người dùng quyết.
+Lý do: sản phẩm làm tốt việc của nó, còn QA có trách nhiệm tìm chỗ nó sai. Nếu dữ liệu quá dễ khiến các chỉ số luôn gần 100%, `approval-advisor` ghi nhận ở G2. Khi đó ưu tiên thêm câu test khó hơn; thêm tài liệu sản phẩm vượt 12 do người dùng quyết.
 
 ### 9.3 Ngoài phạm vi
 
