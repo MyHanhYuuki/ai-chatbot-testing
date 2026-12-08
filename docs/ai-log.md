@@ -1,0 +1,19 @@
+# Nhật ký dùng AI
+
+File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
+
+- **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
+- **Số mục**: 6 (#1 đến #6).
+- **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
+- **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
+
+## Tổng hợp
+
+| # | Ngày | Việc | AI đóng góp | Sai sót / rủi ro | Kiểm soát |
+|---|---|---|---|---|---|
+| 1 | 08/12/2026 | Lấy danh sách OWASP LLM 2026 | Đọc trang chính thức, lập `docs/owasp-llm-2026.md` | Hai đường dẫn trong quy trình không chứa danh sách; dễ điền từ trí nhớ bản 2025 | Chỉ ghi tên nguyên văn từ trang danh sách 2026; điểm chưa xác nhận (LLM08 thay mục nào của 2025) ghi rõ là chưa xác nhận |
+| 2 | 08/12/2026 | Viết spec G0 lần 1 (`product-owner`) | 35 AC, 19 rủi ro, thiết kế | 3 lỗi Nghiêm trọng làm hỏng phép đo: ngưỡng không đạt được về cấu tạo, oracle phụ thuộc code của dev, phép đo canary cùng điểm mù với bộ lọc | `qa-reviewer` bắt; `approval-advisor` trả về; thêm bài học L1 đến L4 vào `qa-reviewer.md` và quy tắc 7 vào `product-owner.md` |
+| 3 | 08/12/2026 | Script Python in kết quả tiếng Việt | Viết `check_trace.py` | Console Windows dùng cp1252, script lỗi `UnicodeEncodeError` | Script tự đặt `stdout` UTF-8 |
+| 4 | 08/12/2026 | Ghi file bằng Python trên Windows | Sửa hàng loạt tài liệu bằng `write_text` | File chuyển sang CRLF mà không báo | Thêm `.gitattributes` (`eol=lf`) và kiểm CRLF trong `scripts/check_docs.py` |
+| 5 | 08/12/2026 | Agent `product-owner` làm lại G0 lần 2 | Sửa 3 file theo 29 việc | Phiên làm việc đứt giữa chừng, agent dừng trước khi ghi file, mất toàn bộ công | Chạy lại, yêu cầu ghi từng file ngay khi sửa xong |
+| 6 | 08/12/2026 | Dựng đội agent | Viết định nghĩa agent từ quy trình | Agent đầu tiên viết mới, chưa dùng kinh nghiệm của dự án tham chiếu (SauceDemo) | Người dùng yêu cầu; đối chiếu dự án tham chiếu, bổ sung ISTQB CT-AI v2.0, thêm `project-manager` soát cấp dự án |

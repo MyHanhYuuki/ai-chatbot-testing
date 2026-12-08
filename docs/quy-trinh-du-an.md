@@ -5,7 +5,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Sản phẩm**: chatbot chăm sóc khách hàng cơ bản cho một cửa hàng giả lập, RAG trên 12 tài liệu chính sách ngắn, 2 tool (tra cứu đơn hàng, tạo yêu cầu đổi trả).
 - **Trọng tâm**: sản phẩm nhỏ có giới hạn quy mô (mục 9.1); công sức dồn vào quy trình tự động end-to-end và kỹ thuật kiểm thử.
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
-- **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật, ISTQB CT-AI v2.0 cho thuật ngữ và cách tiếp cận.
+- **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
 - **Trạng thái**: đang lập kế hoạch; các mục ghi "đề xuất" chờ người dùng chốt ở G0.
 
@@ -25,7 +25,8 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | Nhóm | Vai trò | Trách nhiệm | Model |
 |---|---|---|---|
 | Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
-| Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, PM, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; cuối dự án viết system card | Opus |
+| Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
+| Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; cuối dự án viết system card | Opus |
 | Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, dữ liệu giả, unit test, CI | Sonnet |
 | QA chất lượng | `test-design` | Lập viewpoint, gắn chiều chất lượng và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset (JSONL), gồm cả biến thể tiếng Việt | Opus |
@@ -210,7 +211,8 @@ Lý do: sản phẩm làm tốt việc của nó, còn QA có trách nhiệm tì
 
 - OWASP Top 10 for LLM Applications 2026, bài công bố: https://genai.owasp.org/2026/08/03/owasp-genai-llm-top-10-2026
 - OWASP Top 10 for LLM Applications 2026, tài liệu: https://genai.owasp.org/home/resources/owasp-genai-llm-top-10-2026/
-- ISTQB CT-AI: https://istqb.org/certifications/artificial-inteligence-tester/
+- ISTQB CT-AI v2.0: https://istqb.org/certifications/artificial-inteligence-tester/
+- PMBOK Guide bản 8: https://www.pmi.org/standards/pmbok
 - Bảng giá API Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
 - promptfoo red team plugins: https://www.promptfoo.dev/docs/red-team/plugins/
 - promptfoo assertions: https://www.promptfoo.dev/docs/configuration/expected-outputs/

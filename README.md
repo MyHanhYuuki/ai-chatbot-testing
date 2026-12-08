@@ -14,6 +14,9 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 ## Bắt đầu đọc
 
 - [Quy trình dự án](docs/quy-trinh-du-an.md): vai trò từng agent, luồng công việc, các gate duyệt, chỉ số đo, chi phí, rủi ro.
+- [Brief](docs/brief.md), [spec](docs/spec.md), [sổ rủi ro](docs/so-rui-ro.md), [thiết kế](docs/thiet-ke.md): yêu cầu và thiết kế của chatbot.
+- [OWASP LLM 2026](docs/owasp-llm-2026.md), [ISTQB CT-AI v2.0](docs/istqb-ct-ai-v2.md): tóm tắt chuẩn đối chiếu.
+- [Nhật ký dùng AI](docs/ai-log.md): sai sót của AI và cách kiểm soát.
 
 ## Cấu trúc
 

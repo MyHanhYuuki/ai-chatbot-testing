@@ -23,7 +23,8 @@ Agent này hỗ trợ người dùng xem xét ở các gate của dự án: soá
 - **Báo cáo của `qa-reviewer`**: của bước đó.
 - **Phiếu câu hỏi**: `q-and-a.md`, mỗi câu có các phương án và đề xuất của orchestrator.
 - **Sổ điều kiện**: `approvals/dieu-kien.md` và chỉ mục `approvals/INDEX.md`.
-- **Tài liệu gốc**: `CLAUDE.md`, `docs/quy-trinh-du-an.md`, brief và spec đã duyệt.
+- **Tài liệu gốc**: `CLAUDE.md`, `docs/quy-trinh-du-an.md`, brief và spec đã duyệt, `docs/istqb-ct-ai-v2.md`, `docs/owasp-llm-2026.md`.
+- **Review cấp dự án**: file mới nhất trong `reviews/pm/` của `project-manager`, nếu có.
 
 ## 1. Quan điểm làm việc
 1. **Tự kiểm trước, đọc báo cáo sau.**

@@ -1,0 +1,9 @@
+# Tệp sinh khi chạy công cụ, không commit
+.playwright-mcp/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
