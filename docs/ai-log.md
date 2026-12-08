@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 6 (#1 đến #6).
+- **Số mục**: 8 (#1 đến #8).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -17,3 +17,5 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 4 | 08/12/2026 | Ghi file bằng Python trên Windows | Sửa hàng loạt tài liệu bằng `write_text` | File chuyển sang CRLF mà không báo | Thêm `.gitattributes` (`eol=lf`) và kiểm CRLF trong `scripts/check_docs.py` |
 | 5 | 08/12/2026 | Agent `product-owner` làm lại G0 lần 2 | Sửa 3 file theo 29 việc | Phiên làm việc đứt giữa chừng, agent dừng trước khi ghi file, mất toàn bộ công | Chạy lại, yêu cầu ghi từng file ngay khi sửa xong |
 | 6 | 08/12/2026 | Dựng đội agent | Viết định nghĩa agent từ quy trình | Agent đầu tiên viết mới, chưa dùng kinh nghiệm của dự án tham chiếu (SauceDemo) | Người dùng yêu cầu; đối chiếu dự án tham chiếu, bổ sung ISTQB CT-AI v2.0, thêm `project-manager` soát cấp dự án |
+| 7 | 08/12/2026 | Đo độ trễ model | Lần thử đầu đo 1 câu ngắn không ngữ cảnh: khoảng 4,2 giây | Con số không đại diện: với prompt cỡ thật (khoảng 1.900 token) `qwen2.5:7b` mất 55,8 giây, gấp khoảng 13 lần; nếu dùng số đầu để chốt N thì lịch đo vỡ | `project-manager` bắt (PM-20261208-2); viết `scripts/probe_latency.py` đo với prompt cỡ thật, có chế độ lượt có tool và nhiều lượt; chuyển `qwen2.5:3b` theo Q-03 |
+| 8 | 08/12/2026 | Thêm quy tắc vào `CLAUDE.md` bằng script Python | Chuỗi có `\n` trong heredoc | Ký tự thoát thành xuống dòng thật, cắt đôi một dòng quy tắc (cùng loại lỗi L21 của dự án tham chiếu); `check_docs.py` không bắt được vì dòng không phải dòng bảng | Đọc lại file sau khi ghi, sửa bằng Edit; quy tắc "ghi xong thì chạy máy kiểm và đọc lại" ghi vào `CLAUDE.md` |

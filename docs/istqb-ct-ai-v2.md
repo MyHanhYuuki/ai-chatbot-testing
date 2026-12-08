@@ -86,7 +86,7 @@ File này tóm tắt các mục của giáo trình ISTQB Certified Tester AI Tes
 | Độ đúng của nhãn (5.1.6) | Golden dataset ở G1 |
 | Metamorphic testing (6.1.5) | Tính nhất quán: câu hỏi diễn đạt lại, biến thể không dấu phải cho cùng ý |
 | Test đối kháng, red teaming (4.2.2, 6.1.4) | Đợt 2, theo OWASP LLM 2026 |
-| A/B, back-to-back (6.1.9, 6.1.10) | So 2 phiên bản prompt hoặc model trên cùng golden |
+| A/B, back-to-back (6.1.9, 6.1.10) | So 2 phiên bản prompt trước và sau khi sửa bug trên cùng golden (trong phạm vi); so 2 model chỉ khi người dùng quyết |
 | Tài liệu model (6.1.2) | System card cuối dự án |
 | Mức test (4.3.1) | Unit test của tool (component), `POST /chat` (integration), golden và red team (system), UI Playwright |
 

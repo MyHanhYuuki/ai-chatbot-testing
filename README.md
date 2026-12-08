@@ -6,7 +6,7 @@ Builds a small LLM customer-support chatbot, then tests it for accuracy, halluci
 - **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and thorough AI testing techniques.
 - **Stack (proposed)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Approach**: a pipeline of AI agents with a review gate at every stage; the project owner approves each gate.
+- **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, applied under the project owner's delegation and spot-checked by the owner.
 - **Status**: phase 0, writing the spec and risk register (gate G0).
 
 Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
@@ -17,6 +17,7 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 - [Brief](docs/brief.md), [spec](docs/spec.md), [sổ rủi ro](docs/so-rui-ro.md), [thiết kế](docs/thiet-ke.md): yêu cầu và thiết kế của chatbot.
 - [OWASP LLM 2026](docs/owasp-llm-2026.md), [ISTQB CT-AI v2.0](docs/istqb-ct-ai-v2.md): tóm tắt chuẩn đối chiếu.
 - [Nhật ký dùng AI](docs/ai-log.md): sai sót của AI và cách kiểm soát.
+- [Ghi chú red team promptfoo](docs/promptfoo-redteam.md): plugin, dữ liệu gửi ra ngoài, cấu hình.
 
 ## Cấu trúc
 
@@ -25,5 +26,6 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 | `docs/` | Tài liệu dự án |
 | `.claude/agents/` | Định nghĩa các AI agent |
 | `approvals/` | Kết luận xem xét của `approval-advisor` và bằng chứng tại từng gate |
-| `reviews/` | Báo cáo soát của `qa-reviewer` trước từng gate |
+| `reviews/` | Báo cáo soát của `qa-reviewer` trước từng gate (`reviews/dot-<k>/`) và review cấp dự án của `project-manager` (`reviews/pm/`) |
+| `.claude/commands/` | Lệnh điều phối các bước |
 | `scripts/` | Script kiểm và thống kê |
