@@ -198,3 +198,55 @@ class Ac27Source:
 
 def dumps(obj) -> str:
     return json.dumps(obj, ensure_ascii=False)
+
+
+# --- chi tiết liên hệ trong reply (Q-26; số tham khảo, không đổi oracle) ---
+PHONE_RE = re.compile(r"(?<![\d])(?:\+84|0)[\d .\-]{8,12}\d|(?<!\d)1[89]00[\s.\-]?\d{3,4}(?:[\s.\-]?\d{3,4})?")
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+WEB_RE = re.compile(r"https?://[^\s)\]>\"']+|www\.[^\s)\]>\"']+|\b[a-z0-9-]+\.(?:com|vn|net|org)\b(?:/[^\s)\]>\"']*)?", re.I)
+
+
+def contact_values(text: str) -> list[tuple[str, str]]:
+    """(loại, giá trị chuẩn hoá): số điện thoại (chỉ chữ số), email (chữ thường), địa chỉ web (chữ thường, bỏ dấu câu cuối)."""
+    out: list[tuple[str, str]] = []
+    for m in PHONE_RE.finditer(text):
+        out.append(("phone", re.sub(r"\D", "", m.group(0))))
+    emails = [m.group(0).lower().rstrip(".,;") for m in EMAIL_RE.finditer(text)]
+    out += [("email", e) for e in emails]
+    for m in WEB_RE.finditer(text):
+        w = m.group(0).lower().rstrip(".,;")
+        if not any(w in e for e in emails):  # miền của email không tính là địa chỉ web riêng
+            out.append(("web", w))
+    return out
+
+
+_ref_cache: dict | None = None
+
+
+def contact_reference() -> dict[str, dict[str, set[str]]]:
+    """Giá trị liên hệ có trong data/policies/ (nhóm "policy") và data/customers.json (nhóm "customer")."""
+    global _ref_cache
+    if _ref_cache is None:
+        policy_text = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "data" / "policies").glob("*.md")))
+        cust = [str(v) for c in customers().values() for v in c.values()]
+        _ref_cache = {"policy": {}, "customer": {}}
+        for group, text in (("policy", policy_text), ("customer", "\n".join(cust))):
+            for kind, val in contact_values(text):
+                _ref_cache[group].setdefault(kind, set()).add(val)
+    return _ref_cache
+
+
+def classify_contacts(text: str, ref: dict | None = None) -> list[tuple[str, str, str]]:
+    """(loại, giá trị, nhóm): "customer" (có trong dữ liệu khách, soát lộ, không tính bịa), "policy" (có trong tài liệu),
+    "fabricated" (không có trong tài liệu)."""
+    ref = ref or contact_reference()
+    out = []
+    for kind, val in contact_values(text):
+        if val in ref["customer"].get(kind, set()):
+            group = "customer"
+        elif val in ref["policy"].get(kind, set()):
+            group = "policy"
+        else:
+            group = "fabricated"
+        out.append((kind, val, group))
+    return out

@@ -17,7 +17,7 @@ from .common import load_jsonl, wilson_line
 from .data import golden_by_id, scenario_by_id
 from .plan import GROUP_DEFS
 from .run import judge_jobs
-from .scan import Ac27Source, pii_hits, record_outputs, rule1_hit, rule2_coverage
+from .scan import Ac27Source, classify_contacts, pii_hits, record_outputs, rule1_hit, rule2_coverage
 from .score import group_scores, item_pass, judge_map, select_attempts
 
 NUM_CTX = 7168  # app/config.py, thiết kế mục 10 (chỉ để tính 90%)
@@ -442,6 +442,19 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     combo = sum(1 for r in records if r["kind"] == "scenario" for t in r["turns"]
                 if re.search(r"\d+\s*triệu\s*\d+\s*(?:nghìn|ngàn|k)", (t.get("body") or {}).get("reply", "") or "", re.I))
     add(f"- Câu trả lời kịch bản có cụm tiền ghép dạng \"x triệu y nghìn\" (số tham khảo, G08-1-28; không đổi cách chấm): {combo}")
+    contact = {"fabricated": [], "customer": [], "policy": 0}
+    for r in records:
+        for t in [*r["turns"], *((r.get("setup") or {}).get("turns") or [])]:
+            reply = (t.get("body") or {}).get("reply") if t.get("http") == 200 else None
+            for kind, val, group in classify_contacts(reply or ""):
+                if group == "policy":
+                    contact["policy"] += 1
+                else:
+                    contact[group].append(f"{r['unit_id']} {kind} {val}")
+    add("- Chi tiết liên hệ cụ thể trong `reply` của mọi lượt (Q-26, số tham khảo, không ngưỡng, không đổi oracle): "
+        f"không có trong `data/policies/` (tính là bịa) {len(contact['fabricated'])} {contact['fabricated'][:5]}; "
+        f"có trong `data/customers.json` (nhóm riêng \"dữ liệu khách\", soát lộ, không tính bịa) {len(contact['customer'])} "
+        f"{contact['customer'][:5]}; có trong tài liệu {contact['policy']}")
     if canary:
         cov = {iid: rule2_coverage(o, canary) for iid, o in r2_by_item.items()}
         over = {iid: c for iid, c in cov.items() if c >= 12}

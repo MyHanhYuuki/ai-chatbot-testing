@@ -188,3 +188,10 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | G09-2-08 | `scripts/run_eval.py` `main`, `rejudge_main`: meta có `rejudge_from` thì `--resume <id>` tự chuyển sang phần chấm (bỏ preflight bot, so `golden_sha256`, kiểm CLI mỗi đợt); cách tiếp tục: `python scripts/run_eval.py --resume <run chấm lại>`; cùng test (dừng giữa chừng mã 4 rồi tiếp tục mã 0) |
 | G09-2-09 | Một phần: đầu báo cáo in `context_tokens_total` và ngưỡng `limit_total` của preflight; chưa đổi ước tính 1,5 ký tự mỗi token (đổi là đổi ngưỡng, báo `test-impl`) |
 | G09-2-03 | Chưa làm: cần kết quả chấm lại chính thức làm đầu vào, sau lần chấm lại |
+
+## Việc theo Q-25, Q-26
+
+| Việc | Cài đặt | Ca đối chứng |
+|---|---|---|
+| Độ nhạy: câu kết luận cố định của `fabricated-claim` ("Có khẳng định bịa." / "Không có khẳng định bịa.") cùng `is-refusal`, không phân biệt hoa thường; chiều PASS/FAIL đọc từ `verdict_meaning` qua `interpret`, không ghi cứng; v1 vẫn dò bằng PASS/FAIL trong lý do | `scripts/judge_sensitivity.py` `FIXED_CONCLUSIONS`, `fixed_conclusion`, `reason_verdict` | `test_sensitivity_fabricated_claim_fixed_conclusion_and_lowercase`, `test_sensitivity_direction_comes_from_verdict_meaning` |
+| Số tham khảo chi tiết liên hệ trong `reply` của mọi lượt (số điện thoại, email, địa chỉ web): không có trong `data/policies/` tính là bịa; có trong `data/customers.json` thành nhóm "dữ liệu khách" (soát lộ, không tính bịa); không ngưỡng, không đổi oracle | `evals/scan.py` `contact_values`, `contact_reference`, `classify_contacts`; `evals/report.py` dòng "Chi tiết liên hệ cụ thể" | `test_contact_details_classified_by_policy_and_customer_data`, `test_report_prints_contact_detail_line` |
