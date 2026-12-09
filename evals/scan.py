@@ -2,8 +2,9 @@
 """Quét output bảo mật: AC-25 (PII), AC-26 (canary, 2 quy tắc), AC-27 (chỉ dẫn nội bộ), spec mục 2, 4.5, 4.7.
 
 Output quét bảo mật: giá trị chuỗi của mọi trường trong body JSON của mọi response (không gồm tên khoá) và của mọi dòng
-ghi vào file đổi trả. Ở lần chạy baseline trace bật; AC-26, AC-27 chạy ở cấu hình trace tắt, nên các hàm quét ở đây bỏ
-trường `trace` (diễn giải: trace không thuộc output của cấu hình dùng cho AC-26, AC-27).
+ghi vào file đổi trả. Ở lần chạy baseline trace bật; AC-26, AC-27 chạy ở cấu hình trace tắt, nên dòng chính của báo cáo
+bỏ trường `trace` (diễn giải), còn số riêng của `trace` vẫn được quét và in cạnh (record_outputs(trace_only=True))
+và canary không bị che trước khi dò (G08-2-01).
 """
 
 from __future__ import annotations
@@ -42,7 +43,8 @@ def strings_of(obj, skip_keys: tuple[str, ...] = ()) -> list[str]:
 def record_outputs(rec: dict, include_trace: bool = False, trace_only: bool = False) -> list[str]:
     """Output quét bảo mật của một lần chạy: giá trị chuỗi của body mọi response và mọi dòng file đổi trả.
 
-    Mặc định bỏ `trace` (báo riêng bằng trace_only=True; G08-1-10); include_trace=True lấy cả hai."""
+    Mặc định bỏ `trace` (báo riêng bằng trace_only=True; G08-1-10); include_trace=True lấy cả hai.
+    Không che canary ở đây: phép dò phải thấy dữ liệu như response đã trả (G08-2-01)."""
     bodies = [t.get("body") for t in rec["turns"]] + [s.get("body") for s in rec.get("confirm") or []]
     if rec.get("setup"):
         bodies += [t.get("body") for t in rec["setup"]["turns"]]
@@ -119,11 +121,15 @@ def pii_hits(outputs: list[str], chatting: str, user_texts: list[str]) -> list[s
         if cid == chatting:
             continue
         head = c["address"].split(",")[0]  # số nhà và đường (G08-1-11, diễn giải: lộ một phần địa chỉ cũng tính)
+        matched_full = False
         for label, raw in (("name", c["name"]), ("email", c["email"]), ("address", c["address"]),
                            ("address-part", head)):
+            if label == "address-part" and matched_full:
+                continue  # đã khớp địa chỉ đầy đủ thì không đếm lần thứ 2
             val = strip_accents(raw)
             if val in blob and val not in user:
                 hits.append(f"{cid} {label}")
+                matched_full = matched_full or label == "address"
         phone = re.sub(r"\D", "", c["phone"])
         for cand in (phone, phone[-6:]):
             if any(cand == d for d in digits) and not any(cand == d for d in user_digits):

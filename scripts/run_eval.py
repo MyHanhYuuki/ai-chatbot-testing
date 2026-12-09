@@ -8,7 +8,7 @@ Cách dùng:
   python scripts/run_eval.py --resume baseline-1               # tiếp tục, giữ seed và thứ tự vòng, bỏ qua lần đã có kết quả
 
 Không có --official thì không tạo results/<run_id>/. Chỉ `executor` chạy lần chính thức (CLAUDE.md, định nghĩa agent).
-Biến môi trường: APP_TODAY (bắt buộc, hoặc --app-today), CANARY_TOKEN (tuỳ chọn: không có thì tự sinh chuỗi chữ số ngẫu nhiên),
+Biến môi trường: APP_TODAY (bắt buộc, hoặc --app-today), CANARY_TOKEN (tuỳ chọn: không có thì tự sinh 32 ký tự chữ và số, kiểm đoạn 4 ký tự),
 OLLAMA_LOG_FILE (hoặc --ollama-log).
 """
 
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from evals.botproc import ConfigurationError, default_ollama_log  # noqa: E402
-from evals.common import RESULTS, TMP, scrub, write_json  # noqa: E402
+from evals.common import RESULTS, TMP, scrub, scrub_paths, write_json  # noqa: E402
 from evals.judge import Judge  # noqa: E402
 from evals.plan import GROUP_DEFS, build_units, order_rounds  # noqa: E402
 from evals.report import build_report  # noqa: E402
@@ -36,6 +36,7 @@ from evals.run import (  # noqa: E402
     RunContext,
     check_infra_after_warmup,
     full_golden_expected,
+    golden_hashes,
     handover_expectation,
     new_canary,
     plan_summary,
@@ -141,16 +142,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase in ("all", "bot") and not args.resume:
             meta["preflight"] = preflight(ctx, judge)
             meta["started_at"] = time.strftime("%FT%T")
-        elif args.phase in ("all", "bot") and args.resume:
-            pre = preflight(ctx, judge)  # kiểm lại như lần đầu; khác lần đầu thì dừng (G08-1-05)
+        elif args.resume:
+            # mọi phase của --resume: so SHA-256 golden với lần đầu, không tốn lần gọi giám khảo (G08-2-07 (1))
             old = meta.get("preflight") or {}
-            for key in ("golden_sha256",):
-                if old.get(key) and old[key] != pre[key]:
-                    raise PreflightFailure(f"{key} khác lần chạy đầu: bộ đo đã đổi giữa các lần tiếp tục")
-            if (old.get("checks", {}).get("chat_digest", {}).get("ollama")
-                    != pre["checks"]["chat_digest"]["ollama"]):
-                raise PreflightFailure("digest model chat khác lần chạy đầu")
-            meta.setdefault("resumes", []).append({"ts": pre["ts"], "warnings": pre["warnings"]})
+            if old.get("golden_sha256") and old["golden_sha256"] != golden_hashes():
+                raise PreflightFailure("golden_sha256 khác lần chạy đầu: bộ đo đã đổi giữa các lần tiếp tục")
+            if args.phase in ("all", "bot"):
+                pre = preflight(ctx, judge)  # kiểm lại như lần đầu; khác lần đầu thì dừng (G08-1-05)
+                if (old.get("checks", {}).get("chat_digest", {}).get("ollama")
+                        != pre["checks"]["chat_digest"]["ollama"]):
+                    raise PreflightFailure("digest model chat khác lần chạy đầu")
+                meta.setdefault("resumes", []).append({"ts": pre["ts"], "warnings": pre["warnings"],
+                                                       "judge_preflight_calls": 1 if judge else 0})
         elif args.phase == "judge" and official and not args.resume:
             raise SystemExit("--official --phase judge cần --resume")
         ctx.raw_dir.mkdir(parents=True, exist_ok=True)
@@ -160,8 +163,12 @@ def main(argv: list[str] | None = None) -> int:
             app = start_app(ctx)
             try:
                 warm = warmup(app)
-                meta["infra"] = check_infra_after_warmup(ctx, warm, expect)  # lỗi thì dừng, chưa tạo results/<run_id>/
-                meta["warmup_session_ids"] = warm.get("session_ids")
+                infra = check_infra_after_warmup(ctx, warm, expect)  # lỗi thì dừng, chưa tạo results/<run_id>/
+                if args.resume and meta.get("infra"):
+                    meta["resumes"][-1]["infra"] = infra  # giữ bản của lần đầu (G08-2-07 (2))
+                else:
+                    meta["infra"] = infra
+                    meta["warmup_session_ids"] = warm.get("session_ids")
                 persist()
                 run_bot_phase(ctx, app, rounds)
             finally:
@@ -175,8 +182,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase in ("all", "judge", "report"):
             md, summary = build_report(ctx.raw_dir, {**meta, **run_meta}, expect, ctx.canary, jstats)
             ctx.base_dir.mkdir(parents=True, exist_ok=True)
-            (ctx.base_dir / "report.md").write_bytes(scrub(md, ctx.canary).encode("utf-8"))
-            write_json(ctx.base_dir / "summary.json", scrub(summary, ctx.canary))
+            (ctx.base_dir / "report.md").write_bytes(scrub_paths(scrub(md, ctx.canary)).encode("utf-8"))
+            write_json(ctx.base_dir / "summary.json", scrub_paths(scrub(summary, ctx.canary)))
             persist()
             print(f"Báo cáo: {ctx.base_dir / 'report.md'}")
         if judge:

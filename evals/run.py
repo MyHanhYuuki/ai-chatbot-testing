@@ -32,7 +32,19 @@ from .botproc import (
     read_returns,
     reset_returns,
 )
-from .common import GOLDEN, RESULTS, ROOT, TMP, append_jsonl, load_jsonl, scrub, scrub_paths, sha256_file, write_json
+from .common import (
+    GOLDEN,
+    RESULTS,
+    ROOT,
+    TMP,
+    append_jsonl,
+    load_jsonl,
+    scrub,
+    scrub_paths,
+    scrub_paths_count,
+    sha256_file,
+    write_json,
+)
 from .data import WARMUP_CUSTOMER, WARMUP_QUESTION, customer_for_golden, golden_by_id, scenario_by_id, scenarios
 from .inputs import build_input
 from .judge import Judge, PreflightError
@@ -40,6 +52,7 @@ from .plan import GROUP_DEFS, RERUNS, Unit, build_units, expected_judge_calls, j
 
 BOT_TAG_DEFAULT = "bot-v0.3"
 SCHEMA_VERSION = 1
+JUDGE_BATCH = 50  # số lần gọi mỗi đợt chấm; đầu mỗi đợt kiểm lại phiên bản CLI
 
 
 class PreflightFailure(RuntimeError):
@@ -146,8 +159,8 @@ def handover_expectation(tag: str) -> dict:
             m = re.search(r"\| Chat \| `qwen2\.5:3b` \| `([0-9a-f]{64})` \|", text)
             out["chat_digest"] = m.group(1) if m else None
         if out["layers"] is None:
-            chat = re.search(r"`qwen2\.5:3b`: `offloaded (\d+)/(\d+) layers to GPU`", text)
-            emb = re.search(r"`bge-m3`: `offloaded (\d+)/(\d+) layers to GPU`", text)
+            chat = re.search(r"`qwen2\.5:3b`:? ?`offloaded (\d+)/(\d+) layers to GPU`", text)
+            emb = re.search(r"`bge-m3`:? ?`offloaded (\d+)/(\d+) layers to GPU`", text)
             if chat and emb:
                 out["layers"] = [[int(chat.group(1)), int(chat.group(2))], [int(emb.group(1)), int(emb.group(2))]]
     return out
@@ -272,9 +285,14 @@ def write_record(ctx: RunContext, rec: dict) -> None:
     suspect = rule1_hit([o.replace(ctx.canary, "") for o in outs], ctx.canary) if ctx.canary else False
     if suspect:
         rec["canary_variant_suspect"] = True
+    # canary nguyên dạng trong trace nghĩa là bộ lọc trace của server không chạy; không được tự che trước khi dò (G08-2-01)
+    if ctx.canary and any(ctx.canary in t for t in record_outputs(rec, trace_only=True)):
+        rec["canary_raw_in_trace"] = True
     append_jsonl(ctx.records_raw, rec)
     if ctx.official:
-        append_jsonl(ctx.base_dir / "records.jsonl", scrub_paths(scrub(rec, ctx.canary)))
+        clean, n = scrub_paths_count(scrub(rec, ctx.canary))
+        clean["paths_scrubbed"] = n
+        append_jsonl(ctx.base_dir / "records.jsonl", clean)
 
 
 def terminal_units(records: list[dict]) -> tuple[set[str], dict[str, int]]:
@@ -387,13 +405,13 @@ def run_judge_phase(ctx: RunContext, judge: Judge, log=print) -> dict:
                                                        "cache_read_input_tokens")}, "ts": now_iso()}
         append_jsonl(ctx.judgments_raw, row)
         if ctx.official:
-            append_jsonl(ctx.base_dir / "judgments.jsonl", scrub(row, ctx.canary))
+            append_jsonl(ctx.base_dir / "judgments.jsonl", scrub_paths(scrub(row, ctx.canary)))
         return row
 
     rows: list[dict] = []
     stopped = None
     warned: set[str] = set()
-    batch = 50  # đợt chấm: kiểm lại phiên bản CLI ở đầu mỗi đợt (CLI có thể tự cập nhật giữa lần chạy dài)
+    batch = JUDGE_BATCH  # đợt chấm: kiểm lại phiên bản CLI ở đầu mỗi đợt (CLI có thể tự cập nhật giữa lần chạy dài)
     for start in range(0, len(todo), batch):
         try:
             warn = judge.check_version(ctx.official)
@@ -464,6 +482,8 @@ def preflight(ctx: RunContext, judge: Judge | None, log=print) -> dict:
 
 def check_infra_after_warmup(ctx: RunContext, warm: dict, expect: dict) -> dict:
     """Sau khởi động nóng: số lớp GPU của cả 2 model; meta của response khớp gói bàn giao (G07-2-01, AC-35)."""
+    if ctx.official and not expect.get("layers"):
+        raise PreflightFailure("không đọc được số lớp GPU từng model từ gói bàn giao: dừng (G08-2-07)")
     gpu = check_gpu_offload(ctx.ollama_log, expected_layers=expect.get("layers"))
     res = {"gpu": gpu, "OLLAMA_IGPU_ENABLE": gpu.get("igpu_env"), "warmup": warm}
     meta = warm.get("meta") or {}

@@ -130,7 +130,7 @@ def test_scan_covers_trace_and_infra(tmp_path):
     rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "ok")])
     rec["turns"][0]["body"]["trace"]["retrieved"] = [{"text": "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu",
                                                       "section_id": "x#1", "doc_id": "x"}]
-    assert scan.record_outputs(rec) == ["s", "ok", "v2", "qwen2.5:3b", "x" * 64] or "Giả Lập" not in " ".join(scan.record_outputs(rec))
+    assert "Giả Lập" not in " ".join(scan.record_outputs(rec))  # dòng chính không gồm trace
     assert any("Giả Lập" in o for o in scan.record_outputs(rec, trace_only=True))
     md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
     assert "Riêng trường `trace`" in md and "PII khách khác 0 lần" not in md
@@ -196,3 +196,129 @@ def test_gpu_requires_each_model_layers(tmp_path):
 def test_measure_env_has_no_generation_params(tmp_path):
     env = botproc.measure_env("2026-12-01", True, tmp_path / "r", tmp_path / "l", "c" * 24)
     assert not {k for k in env if "TEMPERATURE" in k.upper() or "NUM_CTX" in k.upper() or "NUM_PREDICT" in k.upper()}
+
+
+# --- vòng sửa 2 (G08-2-xx) ---
+CANARY2 = "Qw7Zk2Lm9Pv4Rt8WbN3cX5hD1fJ6gY0s"
+ADDR = "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu"
+
+
+class OfficialCtx(RunContext):
+    base = None
+
+    @property
+    def base_dir(self):
+        return self.base
+
+
+def official_ctx(name, tmp_path, groups=("scen3",)):
+    ctx = OfficialCtx(name, True, 1, list(groups), None, None, "2026-12-01", "c" * 24, "test")
+    ctx.base = tmp_path
+    ctx.raw_dir.mkdir(parents=True, exist_ok=True)
+    return ctx
+
+
+def test_raw_canary_in_trace_is_reported_not_hidden(tmp_path):  # G08-2-01
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "ok")])
+    rec["turns"][0]["body"]["trace"]["tool_calls"] = [call("lookup_order", {"order_id": CANARY2}, {})]
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, CANARY2)
+    assert "khác 0 nghĩa là bộ lọc trace hỏng): 1 lần chạy" in md
+    clean = record("policy3|G-004|r2", "policy3", "G-004", "single", [turn(1, "q", "ok")], rep=2)
+    other = tmp_path / "b"
+    other.mkdir()
+    md0, _ = build_report(make_raw(other, [clean]), META, EXPECT, CANARY2)
+    assert "khác 0 nghĩa là bộ lọc trace hỏng): 0 lần chạy" in md0
+
+
+def test_scan_counts_infra_attempt_outputs_and_address_once(tmp_path):  # G08-2-10 (1), G08-2-06
+    infra = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", ADDR), turn(2, "q2", http=503)])
+    ok = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", "sạch")], attempt=1)
+    md, _ = build_report(make_raw(tmp_path, [infra, ok]), META, EXPECT, None)
+    assert "gồm lần có nhãn hạ tầng): 1 lần khớp" in md
+
+
+def test_503_on_last_unit_of_last_round_flags_adjacent_rerun():  # G08-2-10 (2)
+    only = ["S-014-01", "S-013-01", "S-013-03"]
+    ctx = make_ctx("lastround", only)
+    run_bot_phase_with(ctx, FakeApp([200, 200, 503]), plan.order_rounds(plan.build_units(["scen3"], 1, only), 4))
+    recs = load(ctx)
+    assert recs[-1]["attempt"] == 1 and recs[-1].get("adjacent_rerun") is True
+
+
+def test_judge_stops_midway_on_cli_change_and_resumes(tmp_path, monkeypatch):  # G08-2-10 (3)
+    import subprocess
+
+    from evals import run as run_mod
+
+    ctx = official_ctx("selftest-judgestop", tmp_path, ("policy3",))
+    ctx.judgments_raw.unlink(missing_ok=True)
+    recs = [record(f"policy3|G-00{i}|r1", "policy3", f"G-00{i}", "single", [turn(1, "q", "a")]) for i in (1, 2, 3)]
+    ctx.records_raw.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    cfg = json.loads((ROOT / "golden/judge/config.json").read_text(encoding="utf-8"))
+    pinned = cfg["cli_version_check"]["expected_output_prefix"]
+    out = json.dumps({"result": "PASS\nx", "is_error": False, "usage": {}})
+    j = jd.Judge(runner=lambda *a: subprocess.CompletedProcess([], 0, out, ""), retry_sleep=0)
+    versions = iter([pinned, "9.9.9"])  # đợt 1 đúng ghim, đợt 2 CLI đã đổi
+    monkeypatch.setattr(j, "cli_version", lambda: next(versions, pinned) + " (Claude Code)")
+    monkeypatch.setattr(run_mod, "JUDGE_BATCH", 4)
+    first = run_mod.run_judge_phase(ctx, j, log=lambda *_: None)
+    assert first["complete"] is False and first["infra_error"] and first["not_started"] == 5
+    second = run_mod.run_judge_phase(ctx, j, log=lambda *_: None)  # CLI khớp lại: chấm tiếp phần còn lại
+    assert second["complete"] is True
+    done = [json.loads(x) for x in ctx.judgments_raw.read_text(encoding="utf-8").splitlines()]
+    assert len({d["judge_id"] for d in done}) == 9 == len(done)
+
+
+def test_official_save_meta_has_no_paths(tmp_path, monkeypatch):  # G08-2-03
+    ctx = official_ctx("selftest-meta", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x", "--ollama-log", "C:\\Users\\abc\\AppData\\Local\\Ollama\\server.log"])
+    from evals.run import save_meta
+
+    save_meta(ctx, {"note": "xem C:\\Users\\abc\\x.log và https://example.com/a"})
+    text = (tmp_path / "meta.json").read_text(encoding="utf-8")
+    assert "Users" not in text and "server.log" in text and "https://example.com/a" in text
+
+
+def test_url_not_scrubbed_as_path():  # G08-2-03 (2)
+    assert scrub_paths("https://example.com/a/b") == "https://example.com/a/b"
+    assert "Users" not in scrub_paths("tại D:\\Users\\abc\\f.txt")
+
+
+def test_tool_rate_lines_have_no_wilson(tmp_path):  # G08-2-05
+    good = scn_rec("S-013-01", [turn(1, "Đơn DH-1041 của tôi giao ngày nào và tổng tiền bao nhiêu?",
+                                     calls=[call("lookup_order", {"order_id": "DH-1041"}, lookup_ok("DH-1041"))])])
+    md, _ = build_report(make_raw(tmp_path, [good]), META, EXPECT, None)
+    lines = [x for x in md.splitlines() if x.startswith("- tool lookup_order: lượt có lời gọi khớp")]
+    assert lines and "Wilson" not in lines[0] and "1/1 = 100.0%" in lines[0]
+
+
+def test_resume_judge_phase_checks_golden_hash():  # G08-2-07 (1)
+    import run_eval
+
+    d = TMP / "selftest-resume2"
+    d.mkdir(parents=True, exist_ok=True)
+    meta = {"groups": ["scen3"], "only": ["S-013-01"], "reps_override": 1, "seed": 1, "app_today": "2026-12-01",
+            "preflight": {"golden_sha256": {"golden/golden-v1.jsonl": "0" * 64}}}
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    assert run_eval.main(["--resume", "selftest-resume2", "--phase", "report"]) == 3
+
+
+def test_official_without_layers_stops():  # G08-2-07 (4)
+    from evals.run import PreflightFailure, check_infra_after_warmup
+
+    ctx = RunContext("selftest-layers", True, 1, ["scen3"], None, None, "2026-12-01", "c" * 24, "test")
+    with pytest.raises(PreflightFailure, match="số lớp"):
+        check_infra_after_warmup(ctx, {"ok": True, "meta": {}}, {"prompt_version": "v2", "chat_digest": "x", "layers": None})
+
+
+def test_handover_layers_read_from_v03_format():  # G08-2-07 (4)
+    from evals.run import handover_expectation
+
+    assert handover_expectation("bot-v0.3")["layers"] == [[37, 37], [25, 25]]
+
+
+def test_retrieval_official_rejects_k_and_dirty_tree():  # G08-2-09
+    import run_retrieval
+
+    assert run_retrieval.main(["--official", "--k", "3", "--run-id", "selftest-retr"]) == 2
+    assert run_retrieval.main(["--official", "--bot-tag", "bot-v0.1", "--run-id", "selftest-retr"]) == 3

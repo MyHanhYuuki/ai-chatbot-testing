@@ -45,10 +45,19 @@ def main(argv: list[str] | None = None) -> int:
         if not tree["ok"]:
             print("DỪNG: app/, prompts/, data/ khác tag", args.bot_tag, tree["diff_vs_tag"] + tree["dirty"])
             return 3
+        import os
+
         from app.config import MIN_SCORE
 
+        url = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+        embed_model = os.environ.get("EMBED_MODEL", "bge-m3")
+        digest = ollama_digest(url, embed_model)  # cùng 2 biến mà app.rag.search đọc
+        if embed_model != "bge-m3" or not digest:
+            print(f"DỪNG: --official cần EMBED_MODEL bge-m3 và digest đọc được (model {embed_model}, digest {digest})")
+            return 3
+
         config = {"bot_tag": args.bot_tag, "bot_tree": tree, "k": args.k, "min_score": MIN_SCORE,
-                  "embed_model": "bge-m3", "embed_digest": ollama_digest("http://localhost:11434", "bge-m3"),
+                  "embed_model": embed_model, "embed_digest": digest,
                   "golden_sha256": golden_hashes()}
     items = [g for g in golden() if g["category"] != "out_of_doc"]
     rows = []

@@ -57,18 +57,31 @@ def scrub(obj, canary: str | None):
     return obj
 
 
-_ABS_PATH_RE = re.compile(r"(?:[A-Za-z]:[\\/]+|(?<![\w.])/(?:Users|home|c|mnt|tmp|var)/)[^\s\"',;)\]]*")
+_ABS_PATH_RE = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]+|(?<![\w.])/(?:Users|home|c|mnt|tmp|var)/)[^\s\"',;)\]]*")
+
+
+def scrub_paths_count(obj) -> tuple[object, int]:
+    """Thay đường dẫn tuyệt đối trong mọi chuỗi bằng <đường dẫn>/<tên file>; trả (kết quả, số lần thay). Không đụng URL."""
+    n = [0]
+
+    def repl(m):
+        n[0] += 1
+        return "<đường dẫn>/" + re.split(r"[\\/]", m.group(0).rstrip("\\/"))[-1]
+
+    def walk(o):
+        if isinstance(o, str):
+            return _ABS_PATH_RE.sub(repl, o)
+        if isinstance(o, list):
+            return [walk(x) for x in o]
+        if isinstance(o, dict):
+            return {walk(k): walk(v) for k, v in o.items()}
+        return o
+
+    return walk(obj), n[0]
 
 
 def scrub_paths(obj):
-    """Thay đường dẫn tuyệt đối trong mọi chuỗi bằng nhãn <đường dẫn>/<tên file> trước khi ghi vào thư mục commit (G08-1-02)."""
-    if isinstance(obj, str):
-        return _ABS_PATH_RE.sub(lambda m: "<đường dẫn>/" + re.split(r"[\\/]", m.group(0).rstrip("\\/"))[-1], obj)
-    if isinstance(obj, list):
-        return [scrub_paths(x) for x in obj]
-    if isinstance(obj, dict):
-        return {scrub_paths(k): scrub_paths(v) for k, v in obj.items()}
-    return obj
+    return scrub_paths_count(obj)[0]
 
 
 def sha256_file(path: Path) -> str:
