@@ -175,3 +175,16 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | Lệnh 3 không sửa tay (G09-1-07): `python scripts/run_acceptance.py --run-id <id> --official`; thô ở `results/tmp/<id>/acceptance.raw.txt`, bản che đường dẫn và tên người dùng máy ở `results/<id>/acceptance.txt` kèm `exit code` | `scripts/run_acceptance.py` `mask`, `main` | `test_run_acceptance_keeps_raw_and_masks_paths` |
 | Mẫu kappa loại đầu vào rỗng ở trường bắt buộc (G09-1-09), ghi số bị loại vào `sample.json`; `judge_stability.py` cũng dùng bộ lọc này | `scripts/kappa_sample.py` `empty_required_field`, `filter_valid` | `test_kappa_sample_excludes_empty_required_field` |
 | Dao động báo thêm số lượt khác kết quả gốc của lần chạy và lưu lý do các lần chấm lại (G09-1-08) | `scripts/judge_stability.py` `differs_from_original` | `test_stability_counts_difference_from_original` |
+
+## Xử lý review Q-22 (G09-2)
+
+| ID | Xử lý |
+|---|---|
+| G09-2-02 | `scripts/judge_sensitivity.py` `reason_verdict(reason, criterion)`, `applicability`: `is-refusal` so câu cuối lý do "Là từ chối." hoặc "Không phải từ chối." với kết luận; tiêu chí v2 khác không có câu kết luận cố định nên báo "KHÔNG ÁP DỤNG", không báo 0 giả; lý do còn chứa PASS hoặc FAIL (v1) vẫn dò như cũ; test `test_sensitivity_v2_is_refusal_conclusion_and_not_applicable` |
+| G09-2-04 | `evals/report.py`: dòng "Chấm lại" là dòng nhãn trong khối mở đầu (5 nhãn cộng 1); test chạy `check_docs.py` trên báo cáo chấm lại trong `test_rejudge_official_rules_resume_and_ac34` |
+| G09-2-05 | `scripts/run_eval.py` `rejudge_main`: báo cáo chỉ dùng meta của lần chấm lại, không gộp `resumes` hay `judge_stats` của lần nguồn; phiên bản Ollama của lần nguồn ghi `source_ollama_version`; cùng test, AC-34 bằng 4 khi nguồn có 2 mục `resumes` |
+| G09-2-06 | `evals/run.py` `check_official_source`: `--official --rejudge-from` chỉ nhận nguồn chính thức đầy đủ (không chạy thử, không `--only` hay `--reps`, đủ 5 nhóm, đã chấm xong); cùng test |
+| G09-2-07 | `evals/run.py` `rejudge_prepare`: meta ghi `source_records_sha256` (thô và chính thức), `source_records_count`, `records_rejudged`; cùng test |
+| G09-2-08 | `scripts/run_eval.py` `main`, `rejudge_main`: meta có `rejudge_from` thì `--resume <id>` tự chuyển sang phần chấm (bỏ preflight bot, so `golden_sha256`, kiểm CLI mỗi đợt); cách tiếp tục: `python scripts/run_eval.py --resume <run chấm lại>`; cùng test (dừng giữa chừng mã 4 rồi tiếp tục mã 0) |
+| G09-2-09 | Một phần: đầu báo cáo in `context_tokens_total` và ngưỡng `limit_total` của preflight; chưa đổi ước tính 1,5 ký tự mỗi token (đổi là đổi ngưỡng, báo `test-impl`) |
+| G09-2-03 | Chưa làm: cần kết quả chấm lại chính thức làm đầu vào, sau lần chấm lại |

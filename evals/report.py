@@ -105,25 +105,22 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     add("")
     add("File này là báo cáo tự sinh của `scripts/run_eval.py`; số liệu tính bằng script, không do AI suy ra.")
     add("")
-    add(f"- **Chế độ**: {'chính thức' if meta['official'] else 'chạy thử (không phải kết quả chính thức)'}"
-        + ("; CHẤM LẠI từ output đã lưu" if meta.get("rejudge_from") else ""))
+    add(f"- **Chế độ**: {'chính thức' if meta['official'] else 'chạy thử (không phải kết quả chính thức)'}")
     add(f"- **Seed trộn thứ tự theo vòng**: {meta['seed']}")
     pre = meta.get("preflight") or {}
-    if meta.get("rejudge_from"):
-        add("")
-        add(f"ĐÂY LÀ LẦN CHẤM LẠI: bản ghi bot lấy từ lần chạy {meta['rejudge_from']} (không gọi bot lại; hạ tầng, độ trễ, "
-            f"phiên bản bot là của lần nguồn); giám khảo chấm theo config hiện tại; SHA-256 bộ đo nguồn "
-            f"{'có' if meta.get('source_golden_sha256') else 'không có'} trong meta, bộ đo mới ở `preflight.golden_sha256`.")
-        add("")
+    if meta.get("rejudge_from"):  # dòng nhãn trong khối mở đầu (check_docs: 3 đến 6 dòng nhãn) (G09-2-04)
+        add(f"- **Chấm lại**: ĐÂY LÀ LẦN CHẤM LẠI bản ghi bot của lần chạy {meta['rejudge_from']}, không gọi bot; hạ tầng, độ trễ, "
+            f"phiên bản bot là của lần nguồn; giám khảo theo config hiện tại")
     add(f"- **Bot**: tag {meta['bot_tag']}, `APP_TODAY` {meta['app_today']}, nhóm {', '.join(meta['groups'])}; gói bàn giao: "
         f"prompt {(expect or {}).get('prompt_version')}, digest {(expect or {}).get('chat_digest')}")
     infra = meta.get("infra") or {}
     gpu = (infra.get("gpu") or {})
-    add(f"- **Hạ tầng**: Ollama {pre.get('ollama_version')}, `OLLAMA_IGPU_ENABLE`={infra.get('OLLAMA_IGPU_ENABLE')}, "
+    add(f"- **Hạ tầng**: Ollama {pre.get('ollama_version') or meta.get('source_ollama_version')}, `OLLAMA_IGPU_ENABLE`={infra.get('OLLAMA_IGPU_ENABLE')}, "
         f"số lớp trên GPU {gpu.get('layers')}, kiểm log {'đạt' if gpu.get('ok') else 'KHÔNG đạt'}")
     judge_pre = (pre.get("checks") or {}).get("judge") or {}
     add(f"- **Giám khảo**: claude {judge_pre.get('cli_version_got')} (ghim {judge_pre.get('cli_version_expected')}), "
-        f"cache_creation mẫu {judge_pre.get('cache_creation_input_tokens')}; biến khoá API đã loại khỏi env: "
+        f"cache_creation mẫu {judge_pre.get('cache_creation_input_tokens')}, tổng ngữ cảnh mẫu {judge_pre.get('context_tokens_total')} "
+        f"so ngưỡng {judge_pre.get('limit_total')}; biến khoá API đã loại khỏi env: "
         f"{judge_pre.get('env_vars_removed')}")
     jm0 = judge_map(judgments)
     missing_jobs = [j for j in judge_jobs(records) if (j["unit_id"], j["attempt"], j["turn"], j["criterion"]) not in jm0

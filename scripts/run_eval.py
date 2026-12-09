@@ -39,6 +39,7 @@ from evals.run import (  # noqa: E402
     golden_hashes,
     handover_expectation,
     new_canary,
+    now_iso,
     plan_summary,
     preflight,
     rejudge_prepare,
@@ -77,33 +78,46 @@ def load_resume(run_id: str) -> tuple[dict, bool]:
     raise SystemExit(f"không có meta.json của lần chạy {run_id}")
 
 
-def rejudge_main(args, ctx, run_id: str) -> int:
-    """--rejudge-from: chấm lại từ output đã lưu (Q-22 phương án B): lần chạy mới, không gọi bot, báo cáo đầy đủ."""
+def rejudge_main(args, ctx, run_id: str, saved: dict | None = None) -> int:
+    """--rejudge-from: chấm lại từ output đã lưu (Q-22 phương án B): lần chạy mới, không gọi bot, báo cáo đầy đủ.
+
+    `--resume <id>` của lần chấm lại (meta có rejudge_from) tự vào đây: bỏ preflight bot, chấm tiếp phần còn thiếu (G09-2-08)."""
     from evals.run import load_run_meta
 
+    resume = bool(saved and saved.get("rejudge_from"))
+    src_id = args.rejudge_from or (saved or {}).get("rejudge_from")
+    base_keys = ("schema", "run_id", "official", "seed", "groups", "bot_tag", "app_today", "argv", "canary_source",
+                 "canary_length", "reps_override", "only")
     try:
-        src = load_run_meta(args.rejudge_from)
+        src = load_run_meta(src_id)
         for k in ("groups", "only", "reps_override", "seed", "app_today", "bot_tag"):
             if src.get(k) is not None:
                 setattr(ctx, {"reps_override": "reps"}.get(k, k), src[k])
-        src_canary = TMP / args.rejudge_from / "raw" / "canary.txt"
+        src_canary = TMP / src_id / "raw" / "canary.txt"
         if src_canary.exists():
             ctx.canary = src_canary.read_text(encoding="utf-8").strip()  # canary của lần nguồn, để che trong bản chính thức
         judge = Judge(max_calls=ctx.max_judge_calls)
-        meta = rejudge_prepare(ctx, args.rejudge_from, judge)
-        persist_meta = {k: v for k, v in meta.items()}
+        if resume:
+            meta = {k: v for k, v in saved.items() if k not in base_keys}
+            if (meta.get("preflight") or {}).get("golden_sha256") != golden_hashes():
+                raise PreflightFailure("golden_sha256 khác lần chấm lại đầu: bộ đo đã đổi giữa các lần tiếp tục")
+            meta.setdefault("resumes", []).append({"ts": now_iso(), "judge_preflight_calls": 0})
+        else:
+            meta = rejudge_prepare(ctx, src_id, judge)
+        persist_meta = dict(meta)
         save_meta(ctx, persist_meta)
         jstats = run_judge_phase(ctx, judge)
         meta["judge_stats"] = jstats
         run_meta = {"run_id": run_id, "official": ctx.official, "seed": ctx.seed, "bot_tag": ctx.bot_tag,
                     "app_today": ctx.app_today, "groups": ctx.groups}
-        md, summary = build_report(ctx.raw_dir, {**src, **meta, **run_meta}, meta.get("expected"), ctx.canary, jstats)
+        # chỉ meta của lần chấm lại, không gộp meta nguồn (resumes, judge_stats của lần nguồn làm lệch AC-34) (G09-2-05)
+        md, summary = build_report(ctx.raw_dir, {**meta, **run_meta}, meta.get("expected"), ctx.canary, jstats)
         (ctx.base_dir / "report.md").write_bytes(scrub_paths(scrub(md, ctx.canary)).encode("utf-8"))
         write_json(ctx.base_dir / "summary.json", scrub_paths(scrub(summary, ctx.canary)))
         save_meta(ctx, persist_meta | {"judge_stats": jstats})
         print(f"Chấm lại xong: {ctx.base_dir / 'report.md'}; {judge.stats.calls} lần gọi giám khảo, {judge.stats.invalid} lỗi")
         if summary.get("complete") is False:
-            print("LẦN CHẤM LẠI CHƯA HOÀN TẤT; mã thoát 4")
+            print(f"LẦN CHẤM LẠI CHƯA HOÀN TẤT; mã thoát 4; tiếp tục bằng `--resume {run_id}`")
             return 4
     except (PreflightFailure, ConfigurationError, PreflightError) as exc:
         print("DỪNG:", exc)
@@ -150,8 +164,8 @@ def main(argv: list[str] | None = None) -> int:
                      args.ollama_log, {}, args.judge_workers, args.max_judge_calls)
     if official and not args.resume and (RESULTS / run_id).exists():
         raise SystemExit(f"results/{run_id} đã có; dùng --resume để tiếp tục")
-    if args.rejudge_from:
-        return rejudge_main(args, ctx, run_id)
+    if args.rejudge_from or saved.get("rejudge_from"):
+        return rejudge_main(args, ctx, run_id, saved)
     units = build_units(groups, reps, only)
     rounds = order_rounds(units, seed)
     summ = plan_summary(units)

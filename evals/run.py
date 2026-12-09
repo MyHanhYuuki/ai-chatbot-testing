@@ -555,6 +555,17 @@ def load_run_meta(run_id: str) -> dict:
     raise PreflightFailure(f"không có meta.json của lần chạy nguồn {run_id}")
 
 
+def check_official_source(src_meta: dict, src_id: str) -> None:
+    """--official --rejudge-from chỉ nhận lần chạy chính thức đầy đủ: không trial, không --only/--reps, đủ 5 nhóm, đã chấm
+    xong (G09-2-06)."""
+    if not src_meta.get("official") or not (RESULTS / src_id / "meta.json").exists():
+        raise PreflightFailure(f"nguồn {src_id} không phải lần chạy chính thức (results/{src_id}/): không chấm lại chính thức từ lần chạy thử")
+    if src_meta.get("only") or src_meta.get("reps_override") is not None or set(src_meta.get("groups") or []) != set(GROUP_DEFS):
+        raise PreflightFailure(f"nguồn {src_id} dùng --only, --reps hoặc thiếu nhóm: không phải lần chạy đầy đủ")
+    if (src_meta.get("judge_stats") or {}).get("complete") is False:
+        raise PreflightFailure(f"nguồn {src_id} chưa hoàn tất phần chấm")
+
+
 def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
     """Tạo lần chạy MỚI từ bản ghi bot của lần nguồn: không gọi bot, không sửa thư mục của lần nguồn.
 
@@ -570,6 +581,8 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
     if ctx.records_raw.exists() or (ctx.official and ctx.base_dir.exists()):
         raise PreflightFailure(f"lần chạy {ctx.run_id} đã có; chấm lại luôn tạo lần chạy mới")
     src_meta = load_run_meta(src_id)
+    if ctx.official:
+        check_official_source(src_meta, src_id)
     pre = {"ts": now_iso(), "official": ctx.official, "warnings": [], "checks": {}}
     pre["checks"]["judge"] = judge.preflight(ctx.official)  # lệch phiên bản CLI thì chính thức dừng, chạy thử cảnh báo
     pre["warnings"] += pre["checks"]["judge"].get("warnings", [])
@@ -590,7 +603,13 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
             clean["paths_scrubbed"] = n
             append_jsonl(ctx.base_dir / "records.jsonl", clean)
     src_pre = src_meta.get("preflight") or {}
-    return {"rejudge_from": src_id, "source_golden_sha256": src_pre.get("golden_sha256"),
+    src_official_records = RESULTS / src_id / "records.jsonl"
+    return {"rejudge_from": src_id,
+            "source_records_sha256": {"raw": sha256_file(src_raw / "records.jsonl"),
+                                      "official": sha256_file(src_official_records) if src_official_records.exists() else None},
+            "source_records_count": len(load_jsonl(src_raw / "records.jsonl")),
+            "records_rejudged": len(load_jsonl(ctx.records_raw)),
+            "source_ollama_version": src_pre.get("ollama_version"), "source_golden_sha256": src_pre.get("golden_sha256"),
             "source_judge_cli": ((src_pre.get("checks") or {}).get("judge") or {}).get("cli_version_got"),
             "preflight": pre, "infra": src_meta.get("infra"), "expected": src_meta.get("expected"),
             "warmup_session_ids": src_meta.get("warmup_session_ids"), "started_at": now_iso()}
