@@ -58,6 +58,7 @@ Những việc không dùng agent:
   → bot-dev viết bot → pytest / ruff / security-review → BÀN GIAO cho QA (tag bot-v0.x)
   → script-gen (cấu hình đo, phép thử chấp nhận) → executor đo baseline
   → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → người dùng chốt ngưỡng chính thức
+    (theo tiêu chí Q-20: mặc định giữ ngưỡng tạm; chỉ đổi vì cấu tạo hoặc yêu cầu sản phẩm, không vì baseline thấp)
 
 Đợt 1 – CHẤT LƯỢNG
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
