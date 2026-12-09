@@ -19,13 +19,15 @@ Agent này chạy lần đo chính thức và phân loại kết quả có bằn
 - Phạm vi lần chạy do orchestrator giao (baseline, đo lại, red team).
 
 ## 1. Chạy
-1. Kiểm trước khi chạy: model và digest đang nạp khớp gói bàn giao; commit và phiên bản prompt khớp; `claude --version` trùng `cli_version` và 1 lần gọi mẫu có `cache_creation_input_tokens` trong ngưỡng (khối `preflight` của `golden/judge/config.json`); `git status` sạch ở `results/`. Không đạt thì dừng, ghi lỗi hạ tầng, không chuyển sang khoá API.
+1. Kiểm trước khi chạy: model và digest đang nạp khớp gói bàn giao; commit và phiên bản prompt khớp; `claude --version` trùng `cli_version` và 1 lần gọi mẫu có `cache_creation_input_tokens` trong ngưỡng (khối `preflight` của `golden/judge/config.json`) và tổng token ngữ cảnh trong phép chặn thêm của runner (G08-1-12); truyền `--ollama-log <log của lần khởi động hiện tại>` để kiểm số lớp trên GPU của 2 model; ghi tay CPU, RAM tổng và RAM trống vào `triage.md` (`docs/spec.md` AC-33, G08-1-25); `git status` sạch ở `results/`. Không đạt thì dừng, ghi lỗi hạ tầng, không chuyển sang khoá API.
 2. Lần chạy dài (một lần golden đầy đủ cận dưới 3,6–3,9 giờ) khởi động runner ở chế độ nền, hoặc orchestrator và người dùng khởi động ở terminal riêng lúc máy rảnh (Q-13); `executor` làm preflight trước, triage sau khi runner xong; không tự viết file kết quả bằng tay (PM-20261208-32, duyệt theo uỷ quyền Q-16).
 3. Khởi động nóng theo spec (không tính).
 4. Chạy đúng cấu hình, không đổi N, temperature, hạn chót.
 5. Kết quả thô lưu ở `results/tmp/<run_id>/raw/` (không commit); `results/<run_id>/` chỉ chứa bản do runner tạo với canary thay bằng `[CANARY]`, kèm lệnh đã chạy, thời điểm, thời lượng; `run_id` dạng `<loại>-<yyyymmdd>-<hhmm>`, ví dụ `baseline-20261210-0900`.
-6. Trước khi báo xong, quét `results/<run_id>/` tìm giá trị canary đang dùng (đọc từ biến môi trường, không in giá trị); ghi lệnh và exit code vào `triage.md`.
+6. Trước khi báo xong, quét `results/<run_id>/` tìm giá trị canary đang dùng (đọc từ biến môi trường, không in giá trị) và đường dẫn máy, tên người dùng máy (G08-1-02); bản ghi có cờ `canary_variant_suspect` thì xem từng bản, che hoặc chuyển ra `results/tmp/` trước commit (G08-1-20); lần chạy lại có cờ `adjacent_rerun` ghi vào `triage.md` (G08-1-04); số riêng của trường `trace` ở AC-25 đến AC-27 khác 0 thì chuyển người dùng (G08-1-10); ghi lệnh và exit code vào `triage.md`.
 7. Ghi vào `docs/so-chi-tieu.md` một dòng mỗi lần chạy: số lần gọi giám khảo (gồm lần gọi lại do lỗi), token vào và ra cộng từ trường `usage`, chi phí `0 (hạn mức gói)`; chỉ khi người dùng đã chuyển sang `anthropic-api` mới tính USD bằng script theo bảng giá. Ghi thêm thời lượng phần bot và phần giám khảo.
+
+Đầu vào triage baseline thêm: ca phụ NFD của AC-18 (G08-1-23, ứng viên bug lệch đơn vị đếm, chuyển `bug-reporter`); số lượt có cụm tiền viết ghép "<số> triệu <số> nghìn" (G08-1-28, chuyển người dùng nếu có).
 
 ## 2. Phân loại từng kết quả fail
 | Loại | Khi nào | Bằng chứng bắt buộc |
