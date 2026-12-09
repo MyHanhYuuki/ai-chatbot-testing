@@ -515,3 +515,4 @@ def test_rebuild_report_keeps_backup_and_adds_note():  # G09-5-06
     assert (TMP / "selftest-rebuild" / "report.before-rebuild.md").read_text(encoding="utf-8") == "# Báo cũ"
     assert "Ghi chú dựng lại báo cáo: đã sửa cách tính" in (TMP / "selftest-rebuild" / "report.md").read_text(encoding="utf-8")
     assert (raw / "records.jsonl").read_text(encoding="utf-8").count("\n") == 1  # dữ liệu gốc không bị sửa
+    shutil.rmtree(TMP / "selftest-rebuild", ignore_errors=True)  # không để file .md lại cho check_docs
