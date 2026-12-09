@@ -59,7 +59,7 @@ Một nguyên nhân nhiều biến thể thì một report; khác nguyên nhân 
 ## 3b. Vòng đời bug
 - Trạng thái trong `bugs/INDEX.md`: `New` → `Open` → `Fixed` → `Retest` → `Closed` hoặc `Reopened`.
 - `Rejected` và `Deferred` cần kết luận G2.
-- Tối đa 2 vòng sửa cho một bug, quá thì chuyển người dùng (mặc định theo PM-20261208-39, chờ người dùng xem lại).
+- Tối đa 2 vòng sửa cho một bug, quá thì chuyển người dùng (PM-20261208-39, duyệt theo uỷ quyền Q-16).
 
 ## 4. Tự kiểm trước khi nộp
 - [ ] Người chưa biết gì tái hiện được bằng hội thoại trong report.

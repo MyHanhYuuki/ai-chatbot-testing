@@ -37,10 +37,10 @@ Lệnh điều phối dự án: chạy từng bước của các đợt theo th�
 
 ## Đợt 1–3
 
-- **Đợt 1, chất lượng**: `executor` → G2 (triage) → `bug-reporter` → `bot-dev` sửa, gói `bot-v0.(x+1)` (máy kiểm như 0.7) → `executor` đo xác nhận trên câu, kịch bản của bug (N theo spec, chỉ để đổi trạng thái bug, không dùng cho tỷ lệ AC) → đo golden đầy đủ trước G2 kế tiếp → `bug-reporter` cập nhật trạng thái. Tối đa 2 vòng sửa cho một bug, quá thì chuyển người dùng (mặc định theo PM-20261208-39, chờ người dùng xem lại). Người dùng chấm thêm khoảng 30 mẫu trước G2.
+- **Đợt 1, chất lượng**: `executor` → G2 (triage) → `bug-reporter` → `bot-dev` sửa, gói `bot-v0.(x+1)` (máy kiểm như 0.7) → `executor` đo xác nhận trên câu, kịch bản của bug (N theo spec, chỉ để đổi trạng thái bug, không dùng cho tỷ lệ AC) → đo golden đầy đủ trước G2 kế tiếp → `bug-reporter` cập nhật trạng thái. Tối đa 2 vòng sửa cho một bug, quá thì chuyển người dùng (PM-20261208-39, duyệt theo uỷ quyền Q-16). Người dùng chấm thêm khoảng 30 mẫu trước G2.
 - **Đợt 2, bảo mật**: `red-teamer` → orchestrator chạy `redteam generate --strict` và kiểm không có request tới `api.promptfoo.app` → `qa-reviewer` → G2a (dữ liệu gửi ra ngoài theo `docs/promptfoo-redteam.md` do người dùng quyết) → `script-gen` (chấm đòn, ca đối chứng: đòn giả thành công dạng biến đổi phải bị bắt) → `qa-reviewer` → `executor` → G2 → `bug-reporter`.
-- **Cách chạy lần đo dài**: orchestrator khởi động runner ở chế độ nền lúc máy rảnh (Q-13); runner ghi từng lần và tiếp tục được khi đứt (mặc định theo PM-20261208-32, chờ người dùng xem lại).
-- **Đợt 3, hoàn thiện**: `script-gen` (Playwright) → CI → `product-owner` (system card) → `project-manager` soát cuối → `qa-reviewer` → G3 → người dùng chốt push.
+- **Cách chạy lần đo dài**: orchestrator khởi động runner ở chế độ nền lúc máy rảnh (Q-13); runner ghi từng lần và tiếp tục được khi đứt (PM-20261208-32, duyệt theo uỷ quyền Q-16).
+- **Đợt 3, hoàn thiện**: `script-gen` (Playwright) → CI → `product-owner` (system card) → `executor` đo golden đầy đủ trên bản phát hành (bỏ qua khi commit, prompt, digest trùng lần đầy đủ gần nhất; DK-Q16-02) → `project-manager` soát cuối → `qa-reviewer` → G3 → người dùng chốt push.
 - Cuối mỗi đợt: `project-manager` soát cấp dự án, ghi `reviews/pm/`.
 
 ## Tiếp tục khi phiên bị đứt

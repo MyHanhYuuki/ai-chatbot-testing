@@ -27,7 +27,7 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
 | Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
 | Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; sau G0 viết 12 tài liệu chính sách và dữ liệu giả (chủ duy nhất của dữ liệu sản phẩm); trả lời câu hỏi về yêu cầu của QA; cuối dự án viết system card | Opus |
-| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, chờ người dùng xem lại) | Sonnet |
+| Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, duyệt theo uỷ quyền Q-16) | Sonnet |
 | QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
 | | `script-gen` | Viết cấu hình đo (promptfoo, script), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
@@ -62,7 +62,7 @@ Những việc không dùng agent:
 Đợt 1 – CHẤT LƯỢNG
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
   → executor đo xác nhận trên câu, kịch bản của bug → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
-  (tối đa 2 vòng sửa cho một bug; mặc định theo PM-20261208-39, chờ người dùng xem lại)
+  (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   → người dùng chấm thêm khoảng 30 mẫu trước G2 (đủ khoảng 50 mẫu kappa)
 
 Đợt 2 – BẢO MẬT
@@ -70,7 +70,8 @@ Những việc không dùng agent:
   → script-gen (chấm đòn) → qa-reviewer → executor → G2 → bug-reporter
 
 Đợt 3 – HOÀN THIỆN
-  Test UI (Playwright), CI, system card → project-manager soát cuối đợt → qa-reviewer → G3 → phát hành
+  Test UI (Playwright), CI, system card → executor đo golden đầy đủ trên bản phát hành
+  → project-manager soát cuối đợt → qa-reviewer → G3 → phát hành
 ```
 
 Gói bàn giao `bot-v0.x` gồm:

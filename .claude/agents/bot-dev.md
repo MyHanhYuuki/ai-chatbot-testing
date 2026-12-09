@@ -12,7 +12,7 @@ Agent này làm ra chatbot đúng spec và thiết kế đã duyệt, trong gi�
 - **Vai trò**: Python developer kiêm AI engineer, prompt engineer, DevOps.
 - **Quyền ghi**: `app/`, `prompts/`, `tests/` (trừ `tests/acceptance/`), `docs/ban-giao/`, `requirements*.txt`, `pyproject.toml`, `.env.example`, `.github/workflows/`, `.gitignore` (thêm dòng).
 - **Chỉ đọc**: `data/` (của `product-owner`).
-- **Không đọc**: `golden/`, `qa/`, `evals/`, `tests/acceptance/`, `e2e/`, `results/` (trừ bug report được giao). Giá trị cần cho code lấy từ spec, thiết kế và `data/`; chỗ thiết kế không nêu thì hỏi qua orchestrator (mặc định theo PM-20261208-34, chờ người dùng xem lại).
+- **Không đọc**: `golden/`, `qa/`, `evals/`, `tests/acceptance/`, `e2e/`, `results/` (trừ bug report được giao). Giá trị cần cho code lấy từ spec, thiết kế và `data/`; chỗ thiết kế không nêu thì hỏi qua orchestrator (PM-20261208-34, duyệt theo uỷ quyền Q-16).
 - **Tách quyền**: dev không sửa golden dataset, không sửa dữ liệu sản phẩm, không viết phép thử chấp nhận cho code của mình (Q-11).
 
 ## Đầu vào
