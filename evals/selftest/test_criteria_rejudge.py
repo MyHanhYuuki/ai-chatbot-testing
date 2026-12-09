@@ -110,7 +110,8 @@ def build_stop_rule_run(name, src, mutate=None):
             verdict = "FAIL" if item == "G-029" else "PASS"
             js_rows.append(jrow(uid, "fabricated-claim", verdict, "Có khẳng định bịa." if verdict == "FAIL" else "Không có khẳng định bịa."))
     other = jrow("ood10|G-025|r1", "is-refusal", "PASS", "Là từ chối.")
-    src_raw = write_run(src, [], [other], {"official": False})
+    src_fab = [jrow(r["unit_id"], "fabricated-claim", "PASS", "Không có khẳng định bịa.") for r in recs]  # nguồn: j2 chấm PASS cả 60
+    src_raw = write_run(src, recs, [other, *src_fab], {"official": False})
     judgments = [*js_rows, other]
     if mutate:
         mutate(recs, judgments)
@@ -155,3 +156,64 @@ def test_stop_rule_accepts_clean_run_and_rejects_each_missing_condition():  # Q-
     assert flipped["conditions"]["c"]["ok"] is False
     for d in TMP.glob("selftest-q27-*"):
         shutil.rmtree(d, ignore_errors=True)
+
+
+def test_stop_rule_counts_final_state_per_judge_id_and_reports_flips():  # G09-6-02, G09-6-03
+    import check_stop_rule_q27 as sr
+
+    build_stop_rule_run("selftest-q27-f", "selftest-q27-f-src")
+    sha = group_sha_of("selftest-q27-f")
+    raw = TMP / "selftest-q27-f" / "raw"
+    rows = [json.loads(x) for x in (raw / "judgments.jsonl").read_text(encoding="utf-8").splitlines()]
+    bad = dict(rows[3], verdict=None, reason="", error="hết lượt thử", invalid_attempts=3)
+    rows.insert(3, bad)  # dòng lỗi rồi dòng hợp lệ cùng judge_id (--resume chấm lại)
+    (raw / "judgments.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    res = sr.evaluate("selftest-q27-f", sha)
+    assert res["conditions"]["a"]["ok"] is True and "1 dòng thừa" in res["conditions"]["a"]["detail"]
+    assert res["accepted"] is True
+    fl = res["flips_vs_source"]  # nguồn PASS cả 60, lần này G-029 FAIL 10 lần
+    assert fl["PASS->FAIL"] == {"G-029": 10} and fl["FAIL->PASS"] == {} and fl["judge_ids_fail_to_pass"] == []
+    # lần chấm chỉ có dòng lỗi, không bao giờ hợp lệ: (a) không đạt
+    rows2 = [r for r in rows if r["judge_id"] != rows[10]["judge_id"]] + [dict(rows[10], verdict=None)]
+    (raw / "judgments.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows2), encoding="utf-8")
+    assert sr.evaluate("selftest-q27-f", sha)["conditions"]["a"]["ok"] is False
+    # lật ngược chiều: nguồn FAIL, lần này PASS thì được liệt kê
+    src_rows = [json.loads(x) for x in (TMP / "selftest-q27-f-src" / "raw" / "judgments.jsonl").read_text(encoding="utf-8").splitlines()]
+    for r in src_rows:
+        if r["judge_id"] == "ood10|G-026|r2#a0#t0#fabricated-claim":
+            r["verdict"], r["meaning"] = "FAIL", FAB_MEANING["FAIL"]
+    (TMP / "selftest-q27-f-src" / "raw" / "judgments.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in src_rows), encoding="utf-8")
+    (raw / "judgments.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    assert sr.evaluate("selftest-q27-f", sha)["flips_vs_source"]["judge_ids_fail_to_pass"] == ["ood10|G-026|r2#a0#t0#fabricated-claim"]
+    for d in TMP.glob("selftest-q27-*"):
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def test_criteria_name_typo_and_no_jobs_are_rejected(tmp_path, monkeypatch):  # G09-6-04
+    import run_eval
+
+    assert run_eval.main(["--rejudge-from", "x", "--criteria", "fabricated_claim", "--run-id", "selftest-q27-typo"]) == 2
+    res = tmp_path / "results"
+    monkeypatch.setattr(run_mod, "RESULTS", res)
+    monkeypatch.setattr(run_eval, "RESULTS", res)
+    shutil.rmtree(TMP / "selftest-q27-nojob", ignore_errors=True)
+    meta = {"official": True, "groups": ["policy3", "ood3", "cons10", "ood10", "scen3"], "seed": 1, "app_today": "2026-12-01", "bot_tag": "bot-v0.3",
+            "judge_stats": {"complete": True}, "preflight": {"golden_sha256": {}, "checks": {"judge": {}}}}
+    write_run("selftest-q27-nojob", [record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "a")])], [], meta, res)
+    monkeypatch.setattr(run_eval, "Judge", lambda max_calls=None: jd.Judge(runner=lambda *a: None))
+    rc = run_eval.main(["--official", "--rejudge-from", "selftest-q27-nojob", "--criteria", "fabricated-claim", "--run-id", "selftest-q27-nojob2"])
+    assert rc == 3 and not (res / "selftest-q27-nojob2").exists()
+    shutil.rmtree(TMP / "selftest-q27-nojob", ignore_errors=True)
+
+
+def test_report_error_calls_count_only_new_judgments(tmp_path):  # G09-6-05
+    from evals.report import build_report
+    from evals.selftest.test_review_fixes import EXPECT, META, make_raw
+
+    rec = record("ood10|G-025|r1", "ood10", "G-025", "single", [turn(1, "q", "a")])
+    copied = dict(jrow("ood10|G-025|r1", "is-refusal", "PASS"), invalid_attempts=2, attempts=3)  # dòng chép từ nguồn
+    own = jrow("ood10|G-025|r1", "fabricated-claim", "PASS")
+    meta = {**META, "groups": ["ood10"], "rejudge_from": "src", "rejudge_criteria": ["fabricated-claim"],
+            "judgments_copied": {"copied": 1}, "preflight": {"checks": {"judge": {"cli_version_got": "x"}}}}
+    md, _ = build_report(make_raw(tmp_path, [rec], [copied, own]), meta, EXPECT, None)
+    assert "lần gọi lỗi (không PASS hoặc FAIL): 0;" in md

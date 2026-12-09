@@ -594,6 +594,11 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge, criteria: list[s
     if ctx.records_raw.exists() or (ctx.official and ctx.base_dir.exists()):
         raise PreflightFailure(f"lần chạy {ctx.run_id} đã có; chấm lại luôn tạo lần chạy mới")
     src_meta = load_run_meta(src_id)
+    if criteria:
+        have_jobs = {j["criterion"] for j in judge_jobs(load_jsonl(src_raw / "records.jsonl"))}
+        none_to_judge = [c for c in criteria if c not in have_jobs]
+        if none_to_judge:  # gõ sai hoặc không có việc chấm: không chép 663 dòng rồi báo như chấm lại (G09-6-04)
+            raise PreflightFailure(f"--criteria {none_to_judge} không có việc chấm nào trong bản ghi của lần nguồn")
     if ctx.official:
         check_official_source(src_meta, src_id)
     pre = {"ts": now_iso(), "official": ctx.official, "warnings": [], "checks": {}}

@@ -138,6 +138,13 @@ def rejudge_main(args, ctx, run_id: str, saved: dict | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
+    if args.criteria:
+        from evals.judge import ALL_CRITERIA
+
+        bad = [c for c in args.criteria.split(",") if c and c not in ALL_CRITERIA]
+        if bad:
+            print(f"DỪNG: --criteria có tên không thuộc 13 tiêu chí: {bad}")
+            return 2
     if args.criteria and not args.rejudge_from:
         print("DỪNG: --criteria chỉ dùng cùng --rejudge-from")
         return 2

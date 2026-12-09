@@ -220,3 +220,14 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 |---|---|---|
 | `python scripts/run_eval.py --rejudge-from <nguồn> --criteria fabricated-claim --official --run-id <mới>`: chỉ chấm lại các lần chấm của tiêu chí nêu theo config hiện tại; các lần chấm khác chép nguyên từng dòng từ `judgments.jsonl` của lần nguồn (nguồn là lần chính thức đầy đủ hoặc lần chấm lại chính thức đầy đủ); meta ghi `rejudge_criteria`, `judgments_copied` (số chép, trùng nguồn), SHA bộ đo nguồn và mới; báo cáo có dòng nhãn "Chấm lại theo tiêu chí", AC-34 chỉ đếm lần gọi của lần này; lệch nguồn thì dừng | `evals/run.py` `rejudge_prepare(criteria)`, `verify_copy`, `run_judge_phase(criteria)`; `scripts/run_eval.py` `rejudge_main` | `test_rejudge_only_selected_criteria_copies_the_rest_verbatim` (3 tiêu chí khác không bị gọi, chép trùng, `check_docs.py` qua) |
 | Luật dừng DK-Q27-01: `python scripts/check_stop_rule_q27.py <run_id>` (chỉ đọc): (a) 60/60 chấm hợp lệ, (b) 0 nhóm `fabricated-claim` không nhất quán, (c) nhóm G-029 `78179f992e24` FAIL 5/5, (d) 0 lần lý do trái kết luận, (e) các lần chấm khác trùng nguồn (603); thoát 0 khi nhận, 1 khi thiếu điều kiện | `scripts/check_stop_rule_q27.py` `evaluate` | `test_stop_rule_accepts_clean_run_and_rejects_each_missing_condition` (chạy sạch nhận, thiếu từng điều kiện thì không nhận). Trên j2: (a) và (d) đạt, (b), (c) không đạt (1 nhóm không nhất quán, FAIL 2/5), (e) không đạt vì nguồn của j2 là v1 |
+
+## Xử lý review G09-6
+
+| ID | Xử lý |
+|---|---|
+| G09-6-02 | `scripts/check_stop_rule_q27.py` `final_rows`: điều kiện (a) đếm theo trạng thái cuối mỗi `judge_id` (dòng lỗi rồi dòng hợp lệ không làm 61 dòng thành không đạt), tập `judge_id` phải trùng nguồn; in số dòng thừa do lỗi |
+| G09-6-03 | `flips`: in số lần lật PASS->FAIL và FAIL->PASS theo câu giữa lần nguồn và lần chấm lại, liệt kê `judge_id` của mọi lần FAIL->PASS |
+| G09-6-04 | `--criteria` chỉ nhận tên trong `ALL_CRITERIA` (sai thì thoát 2) và phải có việc chấm trong bản ghi nguồn (không thì thoát 3, chưa tạo thư mục) |
+| G09-6-05 | `evals/report.py`: số lần gọi lỗi chỉ cộng các dòng của tiêu chí chấm lại, không cộng dòng chép |
+| G09-6-06 | điều kiện (d) in "x/y áp dụng được" và chỉ đạt khi y lớn hơn 0 |
+| G09-6-07 đến 09 | Thuộc `golden/` hoặc triage, không thuộc script-gen |

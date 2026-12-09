@@ -155,7 +155,7 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     n_calls = sum(j.get("attempts", 1) for j in own) + ((1 + sum(r.get("judge_preflight_calls", 1) for r in meta.get("resumes") or [])) if judge_pre else 0)
     add("")
     add(f"Số lần gọi giám khảo (AC-34): {n_calls} (gồm lần gọi lại khi lỗi và mỗi lần preflight, kể cả các lần `--resume`); lần gọi lỗi (không PASS hoặc FAIL): "
-        f"{sum(j.get('invalid_attempts', 0) for j in judgments)}; số lần gọi của tiến trình này: {(judge_stats or {}).get('calls')}")
+        f"{sum(j.get('invalid_attempts', 0) for j in own)}; số lần gọi của tiến trình này: {(judge_stats or {}).get('calls')}")
     for w in pre.get("warnings", []):
         add(f"- {w}" if w.startswith("CẢNH BÁO") else f"- CẢNH BÁO: {w}")
 
