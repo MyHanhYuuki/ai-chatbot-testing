@@ -13,6 +13,7 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 
 ## Bắt đầu đọc
 
+- [Thuật ngữ và mã hiệu](docs/thuat-ngu.md): nghĩa của AC-, R-, DK-, Q-, G07-... và các thuật ngữ kiểm thử AI.
 - [So sánh LLM thuần và RAG](docs/llm-va-rag.md): khái niệm, bảng so sánh, lựa chọn của chatbot, cách kiểm thử RAG.
 - [Tài liệu kickoff](docs/kickoff.md): sơ đồ đội agent và pipeline, cấu trúc dự án, tính năng chatbot, luồng đo tự động, chiến lược test, kế hoạch.
 - [Quy trình dự án](docs/quy-trinh-du-an.md): vai trò từng agent, luồng công việc, các gate duyệt, chỉ số đo, chi phí, rủi ro.
@@ -20,6 +21,17 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 - [OWASP LLM 2026](docs/owasp-llm-2026.md), [ISTQB CT-AI v2.0](docs/istqb-ct-ai-v2.md): tóm tắt chuẩn đối chiếu.
 - [Nhật ký dùng AI](docs/ai-log.md): sai sót của AI và cách kiểm soát.
 - [Ghi chú red team promptfoo](docs/promptfoo-redteam.md): plugin, dữ liệu gửi ra ngoài, cấu hình.
+
+## Trạng thái và bằng chứng
+
+| Phần | Trạng thái (09/12/2026) | Bằng chứng |
+|---|---|---|
+| Spec, sổ rủi ro, thiết kế | Đã qua G0 (duyệt có điều kiện) | `approvals/dot-0/G0-20261208-2.md` |
+| Bộ đo v1 (golden, kịch bản, rubric) | Đã khoá ở G1 | `approvals/dot-0/G1-20261208-1.md`, SHA-256 ở `approvals/dot-0/G1-20261208-1-evidence.md` |
+| Chatbot | `bot-v0.3` đã bàn giao, 53 unit test, review bảo mật không có lỗ hổng tin cậy cao | `docs/ban-giao/bot-v0.3.md`, `reviews/dot-0/security-review-bot-v0.2-20261209.md` |
+| Công cụ đo | Đã qua 3 lượt soát; 50 phép thử chấp nhận, 58 ca đối chứng | `reviews/dot-0/evals-v1-20261209-review-3.md`, `approvals/dot-0/buoc-0.8-20261209-evidence.md` |
+| Baseline (đo lần đầu) | Đã chạy (`baseline-20261209-1442`); đang chấm lại bằng rubric giám khảo v2 (Q-22) | `results/baseline-20261209-1442/`, `reviews/dot-0/baseline-20261209-1442-review.md` |
+| Red team, test giao diện | Chưa bắt đầu (đợt 2, đợt 3) | `docs/quy-trinh-du-an.md` mục 3 |
 
 ## Cấu trúc
 
