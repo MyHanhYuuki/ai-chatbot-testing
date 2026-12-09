@@ -178,12 +178,15 @@ def write_source(run_id, official, meta_extra=None, res_dir=None):
 
 
 def test_rejudge_official_rules_resume_and_ac34(tmp_path, monkeypatch):  # G09-2-04..08
+    import shutil
     import subprocess
 
     import run_eval
 
     from evals import run as run_mod
 
+    for name in ("selftest-j3-trial", "selftest-j3-only", "selftest-j3-src", "selftest-j3-new"):
+        shutil.rmtree(TMP / name, ignore_errors=True)  # thư mục thô còn lại từ lần chạy trước
     res = tmp_path / "results"
     monkeypatch.setattr(run_mod, "RESULTS", res)
     monkeypatch.setattr(run_eval, "RESULTS", res)
