@@ -19,12 +19,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from kappa_sample import choose  # noqa: E402
+from kappa_sample import choose, filter_valid  # noqa: E402
 
 from evals.common import TMP, load_jsonl, wilson_line, write_json  # noqa: E402
 from evals.data import golden_by_id, scenario_by_id  # noqa: E402
 from evals.inputs import build_input  # noqa: E402
 from evals.judge import Judge  # noqa: E402
+
+
+def differs_from_original(results: list[list[str | None]], originals: list[str | None]) -> int:
+    """Số lượt có ít nhất 1 lần chấm lại khác kết quả gốc (kết quả được tính vào AC) hoặc không hợp lệ (G09-1-08)."""
+    return sum(1 for r, o in zip(results, originals, strict=True) if any(v != o for v in r))
 
 
 def stability(results: list[list[str | None]]) -> tuple[int, int]:
@@ -46,25 +51,31 @@ def main(argv: list[str] | None = None) -> int:
     records = {(r["unit_id"], r["attempt"]): r for r in load_jsonl(raw / "records.jsonl")}
     judgments = load_jsonl(raw / "judgments.jsonl")
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**31)
-    picked = choose(judgments, args.n, seed)
+    valid, _excluded = filter_valid(judgments, records)
+    picked = choose(valid, args.n, seed)
     print(f"Seed {seed}; {len(picked)} lượt × {args.repeats} lần = {len(picked) * args.repeats} lần gọi giám khảo dự kiến")
     judge = Judge(max_calls=args.max_judge_calls)
     pre = judge.preflight(official=False)
     for w in pre["warnings"]:
         print(w)
-    rows, results = [], []
+    rows, results, originals = [], [], []
     for j in picked:
         rec = records[(j["unit_id"], j["attempt"])]
         item = golden_by_id()[rec["item_id"]] if rec["kind"] == "single" else scenario_by_id()[rec["item_id"]]
         text = build_input(j["criterion"], rec, j["turn"], item)
-        verdicts = [judge.judge(j["criterion"], text).verdict for _ in range(args.repeats)]
+        res = [judge.judge(j["criterion"], text) for _ in range(args.repeats)]
+        verdicts = [r.verdict for r in res]
         results.append(verdicts)
-        rows.append({"judge_id": j["judge_id"], "criterion": j["criterion"], "original": j["verdict"], "repeats": verdicts})
+        originals.append(j["verdict"])
+        rows.append({"judge_id": j["judge_id"], "criterion": j["criterion"], "original": j["verdict"], "repeats": verdicts,
+                     "reasons": [r.reason for r in res]})
     differ, n = stability(results)
     print(f"Lượt có kết quả không giống nhau giữa {args.repeats} lần: {wilson_line(differ, n)}")
+    d_orig = differs_from_original(results, originals)
+    print(f"Lượt có ít nhất 1 lần chấm lại khác kết quả gốc của lần chạy (số tham khảo): {wilson_line(d_orig, n)}")
     if differ:
         print("Khác 0: báo người dùng trước khi chốt ngưỡng chính thức (spec 4.1.1)")
-    write_json(TMP / args.run_id / "stability.json", {"seed": seed, "n": n, "repeats": args.repeats, "differ": differ,
+    write_json(TMP / args.run_id / "stability.json", {"seed": seed, "n": n, "repeats": args.repeats, "differ": differ, "differs_from_original": d_orig,
                                                       "judge_calls": judge.stats.calls, "rows": rows,
                                                       "preflight": pre})
     print(f"Đã dùng {judge.stats.calls} lần gọi giám khảo (gồm 1 lần preflight)")

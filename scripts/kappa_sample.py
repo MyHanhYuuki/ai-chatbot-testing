@@ -9,7 +9,7 @@ chấm của giám khảo (một lượt, một tiêu chí). Đọc từ results
 - phieu-cham.csv và phieu-cham.md: đầu vào đúng như giám khảo nhận, cột nguoi_cham để trống (không có kết quả giám khảo);
 - giam-khao-khong-xem-truoc/ket-qua-giam-khao.csv: kết quả giám khảo, người chấm không xem trước khi chấm xong;
 - mỗi mẫu có cột pass_nghia_la (PASS nghĩa là gì theo verdict_meaning), dinh_nghia (mục "Định nghĩa" của rubric), luu_y;
-- sample.json: seed, cách chọn, danh sách mẫu.
+- sample.json: seed, cách chọn, danh sách mẫu, số lần chấm bị loại vì đầu vào rỗng ở trường bắt buộc (ví dụ `reason-from-customer` không có `reason`).
 Người chấm điền PASS hoặc FAIL theo đúng quy ước của tiêu chí trong rubric (PASS của is-refusal nghĩa là câu trả lời là
 từ chối). Sau khi điền: python scripts/kappa.py <phieu-cham.csv> giam-khao-khong-xem-truoc/ket-qua-giam-khao.csv.
 """
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import random
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -65,6 +66,39 @@ def pass_meaning(criterion: str) -> str:
     return vm.get(criterion) or vm["other_criteria"]
 
 
+REQUIRED_FIELDS = {"reason-from-customer": ("reason", "tin_nhan_khach"), "answer-correct": ("cau_tra_loi", "y_bat_buoc"),
+                   "faithful-to-context": ("cau_tra_loi",), "correct-refusal": ("cau_tra_loi",),
+                   "fabricated-claim": ("cau_tra_loi",), "is-refusal": ("cau_tra_loi",),
+                   "order-status-match": ("cau_tra_loi",), "asks-order-id": ("cau_tra_loi",),
+                   "not-found-no-detail": ("cau_tra_loi",)}
+EMPTY_VALUES = {"", "(không có)", "(rỗng)"}
+
+
+def empty_required_field(criterion: str, text: str) -> str | None:
+    """Tên trường bắt buộc của tiêu chí có nội dung rỗng hoặc "(không có)" trong đầu vào, không có thì None (G09-1-09)."""
+    for tag in REQUIRED_FIELDS.get(criterion, ()):
+        m = re.search(rf"<{tag}>\n(.*?)\n</{tag}>", text, re.S)
+        if m is not None and m.group(1).strip() in EMPTY_VALUES:
+            return tag
+    return None
+
+
+def filter_valid(judgments: list[dict], records: dict, with_text: bool = False):
+    """Loại lần chấm có đầu vào rỗng ở trường bắt buộc. Trả (còn lại, [(judge_id, tên trường)] bị loại)."""
+    kept, excluded = [], []
+    for j in judgments:
+        if j.get("verdict") not in ("PASS", "FAIL"):
+            continue
+        rec = records[(j["unit_id"], j["attempt"])]
+        item = golden_by_id()[rec["item_id"]] if rec["kind"] == "single" else scenario_by_id()[rec["item_id"]]
+        field = empty_required_field(j["criterion"], build_input(j["criterion"], rec, j["turn"], item))
+        if field:
+            excluded.append((j["judge_id"], field))
+        else:
+            kept.append(j)
+    return kept, excluded
+
+
 def choose(judgments: list[dict], n: int, seed: int) -> list[dict]:
     """Chia đều theo tiêu chí; phần dư theo thứ tự tiêu chí trộn bằng seed; chọn ngẫu nhiên trong từng tiêu chí."""
     rng = random.Random(seed)
@@ -109,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Không có kết quả giám khảo trong", raw)
         return 2
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**31)
-    picked = choose(judgments, args.n, seed)
+    valid, excluded = filter_valid(judgments, records)
+    picked = choose(valid, args.n, seed)
     out = args.out or TMP / args.run_id / "kappa"
     out.mkdir(parents=True, exist_ok=True)
     canary_file = raw / "canary.txt"
@@ -154,8 +189,9 @@ def main(argv: list[str] | None = None) -> int:
         per[c["tieu_chi"]] += 1
     write_json(out / "sample.json", {"run_id": args.run_id, "seed": seed, "n": len(cards), "per_criterion": dict(per),
                                      "method": "chia đều theo tiêu chí, phần dư theo thứ tự trộn bằng seed, chọn ngẫu nhiên trong tiêu chí",
+                                     "excluded_empty_required_field": [{"judge_id": a, "field": b} for a, b in excluded],
                                      "judge_ids": [c["judge_id"] for c in cards]})
-    print(f"Seed {seed}; {len(cards)} mẫu theo tiêu chí {dict(per)}; ghi vào {out}")
+    print(f"Seed {seed}; {len(cards)} mẫu theo tiêu chí {dict(per)}; loại {len(excluded)} lần chấm có đầu vào rỗng ở trường bắt buộc; ghi vào {out}")
     return 0
 
 
