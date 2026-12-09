@@ -3,7 +3,7 @@
 File này tóm tắt dự án trước buổi kickoff: chatbot làm được gì và trả lời bằng cách nào, điểm nổi bật về công nghệ và kiểm thử, đội agent, cấu trúc repo, luồng đo tự động, chiến lược test và lộ trình.
 
 - **Phạm vi**: chatbot hỗ trợ khách hàng của một cửa hàng giả (RAG trên 12 tài liệu chính sách, 2 tool), cùng quy trình kiểm thử AI đầu cuối.
-- **Trạng thái** (cập nhật 09/12/2026): đợt 0, đã khoá bộ đo v1 ở G1, đã bàn giao `bot-v0.3`, công cụ đo đã qua soát; bước tiếp theo là baseline.
+- **Trạng thái**: cập nhật 09/12/2026; đợt 0, đã khoá bộ đo v1 ở G1, đã bàn giao `bot-v0.3`, công cụ đo đã qua soát; bước tiếp theo là baseline.
 - **Nguồn chi tiết**: [quy trình](quy-trinh-du-an.md), [spec](spec.md), [thiết kế](thiet-ke.md), [sổ rủi ro](so-rui-ro.md).
 - **Cách đọc**: sơ đồ viết bằng Mermaid, GitHub hiển thị trực tiếp; số liệu lấy từ các tài liệu nguồn ở trên.
 
