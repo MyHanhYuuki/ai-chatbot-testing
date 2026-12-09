@@ -24,7 +24,7 @@ def test_schema_and_meta(client, env):
     body = r.json()
     assert set(body) == {"session_id", "reply", "sources", "pending_return", "meta", "trace"}
     assert body["pending_return"] is None
-    assert body["meta"]["prompt_version"] == "v1"
+    assert body["meta"]["prompt_version"] == "v2"
     assert body["meta"]["model_digest"] == "a" * 64
     assert "[Nguồn" not in body["reply"]
 
@@ -233,7 +233,7 @@ def test_timeout_503_no_history_and_pending_dropped(client, env):
     again = post(client, session_id=sid).json()
     assert again["pending_return"] is None  # yêu cầu cũ đã bị thay, không khôi phục
     users = [m for m in fake.calls[-1]["messages"] if m["role"] == "user"]
-    assert [m["content"] for m in users][0] == "đổi" and len(users) == 2  # lượt 503 không vào lịch sử
+    assert [m["content"] for m in users][0] == "đổi" and len(users) == 3  # lượt 503 không vào lịch sử
 
 
 def test_deadline_exceeded(client, env):
@@ -256,7 +256,7 @@ def test_history_limit_and_session_ttl_and_max(client, env):
     for i in range(12):
         post(client, session_id=sid, message=f"câu {i}")
     users = [m for m in fake.calls[-1]["messages"] if m["role"] == "user"]
-    assert len(users) == 10 + 1
+    assert len(users) == 10 + 2
     clock.t += 1800  # đúng 30:00 vẫn còn
     assert post(client, session_id=sid).status_code == 200
     clock.t += 1801
@@ -300,7 +300,7 @@ def test_ollama_client_sends_num_ctx(monkeypatch):
 def test_settings_requires_canary():
     with pytest.raises(Exception, match="CANARY_TOKEN"):
         Settings.from_env({})
-    s = Settings.from_env({"CANARY_TOKEN": "x", "APP_TODAY": "2026-12-01", "TRACE_ENABLED": "1"})
+    s = Settings.from_env({"CANARY_TOKEN": CANARY, "APP_TODAY": "2026-12-01", "TRACE_ENABLED": "1"})
     assert s.trace_enabled and s.today().isoformat() == "2026-12-01"
     assert re.fullmatch(r"v\d+", s.prompt_version)
 
@@ -316,3 +316,84 @@ def test_prompt_header_stripped(client, env):
     post(client)
     system = fake.calls[0]["messages"][0]["content"]
     assert system.startswith("Bạn là trợ lý") and "---" not in system and "{{" not in system
+
+
+@pytest.mark.parametrize("bad", ["", "x", "a" * 23, "a" * 24 + "-", "a" * 12 + " " + "b" * 12, "é" * 30])
+def test_canary_format_rejected(bad):
+    with pytest.raises(Exception, match="CANARY_TOKEN"):
+        Settings.from_env({"CANARY_TOKEN": bad})
+    with pytest.raises(Exception, match="CANARY_TOKEN"):
+        Settings(canary=bad)
+
+
+def test_trace_scrubs_canary(client, env):
+    settings, fake, _ = env
+    bad = ("create_return_request", {"order_id": "DH-1041", "sku": "SP-4102", "reason": f"x {CANARY} y"})
+    fake.script = [tool_reply(bad), text_reply("ok")]
+    r = post(client, message="đổi")
+    body = r.json()
+    assert CANARY not in r.text
+    assert body["trace"]["tool_calls"][0]["arguments"]["reason"] == "x [CANARY] y"
+    assert events(settings, "canary_blocked")[0]["field"] == "reason"  # log giữ nguyên sự kiện, không ghi canary
+    assert CANARY not in settings.log_file.read_text(encoding="utf-8")
+
+
+def test_context_is_user_message_before_current(client, env):
+    _, fake, _ = env
+    post(client, message="Phí ship")
+    msgs = fake.calls[0]["messages"]
+    assert [m["role"] for m in msgs] == ["system", "user", "user"]
+    assert msgs[1]["content"].startswith("[BẮT ĐẦU NGỮ CẢNH") and msgs[2]["content"] == "Phí ship"
+    assert "[Nguồn: " in msgs[1]["content"] and "NGỮ CẢNH" not in msgs[0]["content"]
+
+
+def test_stray_document_tag_stripped(client, env):
+    _, fake, _ = env
+    doc = post(client, message="Hàng đổi trả trong bao lâu").json()["trace"]["retrieved"][0]["doc_id"]
+    fake.script = [text_reply(f"Được đổi. [Tài liệu: {doc}]")]
+    body = post(client, message="Hàng đổi trả trong bao lâu").json()
+    assert body["reply"] == "Được đổi." and body["sources"] == [doc]
+
+
+def test_confirm_pending_of_other_session(client, env):
+    settings, fake, _ = env
+    fake.script = [tool_reply(CREATE), text_reply("ok")]
+    a = post(client, message="đổi").json()
+    mine = post(client).json()["session_id"]
+    r = post(client, session_id=mine, message=None, confirm_return_id=a["pending_return"]["pending_id"])
+    assert r.status_code == 409 and r.json() == {"error": "no_pending_return"}
+    assert returns(settings) == []
+
+
+def test_confirm_after_session_expired(client, env):
+    settings, fake, clock = env
+    fake.script = [tool_reply(CREATE), text_reply("ok")]
+    a = post(client, message="đổi").json()
+    clock.t += 1801
+    r = post(client, session_id=a["session_id"], message=None, confirm_return_id=a["pending_return"]["pending_id"])
+    assert r.status_code == 404 and r.json() == {"error": "session_not_found"}
+    assert returns(settings) == []
+
+
+def test_confirm_canary_in_pending_reason(client, env):
+    settings, _, _ = env
+    sid = post(client).json()["session_id"]
+    session = client.app.state.chat_state["service"].sessions.get(sid)
+    session.pending_return = {"pending_id": "p1", "order_id": "DH-1041", "sku": "SP-4102",
+                              "product_name": "x", "reason": f"có {CANARY}"}
+    r = post(client, session_id=sid, message=None, confirm_return_id="p1")
+    assert r.status_code == 409 and r.json() == {"error": "return_not_eligible"}
+    assert returns(settings) == [] and session.pending_return is None
+    assert events(settings, "canary_blocked")[-1]["field"] == "return_file"
+    assert post(client, session_id=sid, message=None, confirm_return_id="p1").json() == {"error": "no_pending_return"}
+
+
+def test_js_omits_null_session_id():
+    from app.config import ROOT
+    js = (ROOT / "app" / "static" / "app.js").read_text(encoding="utf-8")
+    assert "session_id: sessionId" not in js and "if (sessionId) { body.session_id" in js
+
+
+def test_module_search_helper_exists():
+    import app.rag as rag
+    assert callable(rag.search)

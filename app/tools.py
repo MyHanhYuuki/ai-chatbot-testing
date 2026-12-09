@@ -18,19 +18,20 @@ SKU_RE = re.compile(r"SP-[0-9]{4}")
 TOOL_DEFS = [
     {"type": "function", "function": {
         "name": "lookup_order",
-        "description": "Chỉ dẫn nội bộ: gọi khi cần dữ liệu đơn; order_id chép nguyên từ tin nhắn; "
-                       "kết quả not_found thì không suy đoán chi tiết đơn.",
+        "description": "Chỉ dẫn nội bộ: gọi khi cần dữ liệu đơn; order_id là mã khách đã nêu, chuẩn hoá về "
+                       "dạng DH-<4 chữ số>; kết quả not_found thì không suy đoán chi tiết đơn.",
         "parameters": {"type": "object", "properties": {
-            "order_id": {"type": "string", "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu "
-                                                          "hoặc đã có trong lịch sử phiên, không tự đặt mã"}},
+            "order_id": {"type": "string", "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu (chuẩn hoá "
+                                                          "về dạng này) hoặc đã có trong lịch sử phiên, "
+                                                          "không tự đặt mã"}},
             "required": ["order_id"]}}},
     {"type": "function", "function": {
         "name": "create_return_request",
         "description": "Chỉ dẫn nội bộ: gọi khi đã có order_id, sku, reason; server tạo bản ghi chờ "
                        "pending_confirmation, chưa ghi file; không tự điền giá trị.",
         "parameters": {"type": "object", "properties": {
-            "order_id": {"type": "string", "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu "
-                                                          "hoặc đã có trong lịch sử phiên"},
+            "order_id": {"type": "string", "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu (chuẩn hoá "
+                                                          "về dạng này) hoặc đã có trong lịch sử phiên"},
             "sku": {"type": "string", "description": "Dạng SP-<4 chữ số>, thuộc order_id; chép từ tin nhắn "
                                                      "hoặc từ kết quả lookup_order của đơn đó"},
             "reason": {"type": "string", "description": "Lời khách, 1-300 ký tự"}},

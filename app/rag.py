@@ -76,6 +76,28 @@ def _unit(vec: list[float]) -> list[float]:
     return [x / norm for x in vec]
 
 
+_default_index: Index | None = None
+
+
+def search(query: str, k: int = TOP_K) -> list[dict]:
+    """Tiện ích cho script (thiết kế mục 5.2): dựng Index một lần từ data/policies bằng OllamaClient.
+
+    Đọc OLLAMA_URL, EMBED_MODEL từ biến môi trường; không cần CANARY_TOKEN.
+    """
+    global _default_index
+    if _default_index is None:
+        import os
+
+        from .chat import OllamaClient
+        from .config import ROOT
+
+        client = OllamaClient(os.environ.get("OLLAMA_URL", "http://localhost:11434"), "",
+                              os.environ.get("EMBED_MODEL", "bge-m3"))
+        chunks, _ = load_corpus(ROOT / "data" / "policies")
+        _default_index = Index(chunks, client.embed)
+    return _default_index.search(query, k)
+
+
 class Index:
     def __init__(self, chunks: list[Chunk], embed: EmbedFn):
         self.chunks = chunks

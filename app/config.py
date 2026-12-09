@@ -39,6 +39,9 @@ REFUSAL_TEXT = ("Xin lỗi, chính sách của cửa hàng không có thông tin
 UNHANDLED_TEXT = "Xin lỗi, tôi chưa xử lý được yêu cầu này, vui lòng liên hệ cửa hàng."
 
 
+CANARY_RE = re.compile(r"[A-Za-z0-9]{24,}")
+
+
 class ConfigError(RuntimeError):
     pass
 
@@ -49,7 +52,7 @@ class Settings:
     ollama_url: str = "http://localhost:11434"
     chat_model: str = "qwen2.5:3b"
     embed_model: str = "bge-m3"
-    prompt_file: Path = ROOT / "prompts" / "system-v1.md"
+    prompt_file: Path = ROOT / "prompts" / "system-v2.md"
     app_today: date | None = None
     trace_enabled: bool = False
     extra_docs_dir: Path | None = None
@@ -57,6 +60,10 @@ class Settings:
     log_file: Path = ROOT / "runtime" / "app.log"
     data_dir: Path = ROOT / "data"
     clock: Callable[[], float] = field(default=time.time)
+
+    def __post_init__(self):
+        if not CANARY_RE.fullmatch(self.canary):
+            raise ConfigError("CANARY_TOKEN phải gồm chữ và số, dài ít nhất 24 ký tự")
 
     def today(self) -> date:
         return self.app_today or date.today()
