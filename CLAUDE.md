@@ -4,6 +4,7 @@ Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trì
 
 - **Ngôn ngữ**: tài liệu viết tiếng Việt; tên file, tên agent và loại commit viết tiếng Anh. Ngoại lệ: phần giới thiệu dự án (About) ở đầu `README.md` viết tiếng Anh.
 - **Duyệt**: tại mỗi gate, `approval-advisor` hỗ trợ người dùng xem xét bằng chứng và các phương án, ghi kết luận đề xuất vào `approvals/`; người dùng duyệt theo cách uỷ quyền (kết luận đề xuất được áp dụng, người dùng xem lại ngẫu nhiên và đảo được mọi kết luận). Việc nào phải chuyển cho người dùng xem mục 4.2 của quy trình.
+- **Uỷ quyền thường trực** (từ 09/12/2026, Q-24): việc ở mục 4.2 không hỏi người dùng nữa mà chuyển `project-manager` soát rồi `approval-advisor` ghi kết luận; kết luận được áp dụng, ghi vào `q-and-a.md` cột chốt là "theo uỷ quyền Q-24" và báo người dùng ở mục "Đã áp dụng theo uỷ quyền"; người dùng đảo được mọi kết luận. Ngoại lệ chỉ còn việc chỉ người dùng làm được: đổi cài đặt máy hay quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người (Q-08).
 - **Hồ sơ duyệt**: nằm trong `approvals/`. File chỉ được thêm mới, không sửa file cũ. Riêng `INDEX.md` và `dieu-kien.md` chỉ được thêm dòng vào cuối.
 - **Chạy agent**: tuần tự, mỗi lần một agent, trừ khi người dùng yêu cầu chạy song song.
 - **Quy mô sản phẩm**: giữ trong giới hạn ở mục 9.1 của quy trình; công sức ưu tiên cho quy trình và kỹ thuật kiểm thử, không mở rộng tính năng.
@@ -25,9 +26,19 @@ Phần nào không có nội dung thì bỏ hẳn.
   `git -c user.name=MyHanhYuuki -c user.email=87911349+MyHanhYuuki@users.noreply.github.com commit ...`
 - **Không ghi người đồng tác giả**: commit và PR không có dòng `Co-Authored-By`, không ghi tên công cụ AI.
 - **Commit message**: loại commit theo Conventional Commits bằng tiếng Anh, mô tả bằng tiếng Việt. Phần thân có 3 mục: Trước / Sau / Vì sao.
+  - Tiêu đề nói kết quả bằng lời thường; mã hiệu nội bộ (DK-, Q-, G07-, PM-...) đặt ở mục "Vì sao" của thân, không làm nội dung chính của tiêu đề (từ 09/12/2026, PM-20261209-16).
+  - Scope chọn trong danh sách: `spec`, `design`, `data`, `qa`, `golden`, `app`, `prompts`, `evals`, `acceptance`, `results`, `handoff`, `approvals`, `review`, `agents`, `orchestrator`, `scripts`, `config`, `readme`, `kickoff`, `docs`.
+  - Một commit một đầu việc, gồm mọi file phụ thuộc của việc đó.
 - **Tên nhánh**: `feat/...`, `fix/...`, `docs/...`, đặt theo nội dung.
 - **Thao tác git bị cấm**: không dùng `git stash`, `git reset`, `git checkout --`.
 - **Push và merge**: người dùng cho phép thường trực từ 08/12/2026: sau mỗi phần việc đã qua máy kiểm và quét riêng tư, gộp nhánh vào `main` (fast-forward) rồi push; không merge được thì commit thẳng vào `main`. Không force-push, không viết lại lịch sử.
+- **Nhánh đã rẽ** (từ 09/12/2026, PM-20261209-15):
+  - không fast-forward được thì gộp bằng `git merge --no-ff` với thông điệp tóm tắt; merge commit chỉ chứa phần gộp và phần giải xung đột;
+  - không cherry-pick sang `main` commit của nhánh còn mở;
+  - không rebase nhánh có mã commit đã được dẫn trong `approvals/`, `reviews/`, `docs/`;
+  - khi có nhánh tính năng đang mở, việc tài liệu nhỏ đi vào nhánh đó hoặc chờ gộp sau.
+- **Tag mốc** (PM-20261209-21): mỗi mốc gate hoặc baseline có tag có chú thích (`gate-g0`, `gate-g1`, `baseline-v1`, ...); thông điệp tag tóm tắt mốc bằng lời thường kèm đường dẫn file kết luận; tag chỉ thêm, không xoá hay dời.
+- **Hook**: `.githooks/pre-commit` chạy máy kiểm trước mỗi commit (`core.hooksPath` đặt ở cấu hình cục bộ của repo, không đụng cấu hình global; PM-20261209-17).
 
 ## Tài liệu
 - **Mở đầu file**: ngay sau `# Tiêu đề` là 1 câu nói file dùng để làm gì, tiếp theo là 3–6 dòng `- **Nhãn**: giá trị`. Chi tiết đặt trong các mục `##` bên dưới.

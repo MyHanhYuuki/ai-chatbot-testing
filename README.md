@@ -4,10 +4,10 @@ Builds a small LLM customer-support chatbot, then tests it for accuracy, halluci
 
 - **System under test**: a basic customer-support chatbot for a fictional shop: RAG over 12 short Vietnamese policy documents, plus 2 tools (order lookup, return request).
 - **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and thorough AI testing techniques.
-- **Stack**: Python FastAPI, Ollama (`qwen2.5:3b`, `bge-m3`), Claude Haiku 5.5 as LLM judge, promptfoo, Playwright TypeScript.
+- **Stack**: Python FastAPI, Ollama (`qwen2.5:3b`, `bge-m3`), Claude Haiku 5.5 as LLM judge; Python runner for golden evals (`scripts/run_eval.py`, `evals/`); promptfoo for red teaming (phase 2, planned); Playwright TypeScript for UI tests (phase 3, planned).
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
 - **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, applied under the project owner's delegation and spot-checked by the owner.
-- **Status**: phase 0; measurement suite v1 locked at gate G1, chatbot `bot-v0.1` delivered; next: eval config and baseline run.
+- **Status**: updated 09/12/2026; phase 0; measurement suite v1 locked at gate G1; chatbot `bot-v0.3` delivered; eval tooling reviewed; next: baseline run.
 
 Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
 

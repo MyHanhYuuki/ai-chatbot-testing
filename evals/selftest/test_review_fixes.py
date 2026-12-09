@@ -1,0 +1,350 @@
+# ruff: noqa: E501
+"""Ca đối chứng cho các lỗi của review G08-1 (AC-33 lẫn bước bấm nút, đường dẫn trong meta, canary, 503 cuối vòng, tỷ lệ gọi tool...)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from evals import botproc, checks, plan, scan  # noqa: E402
+from evals import judge as jd  # noqa: E402
+from evals.common import TMP, scrub_paths  # noqa: E402
+from evals.report import build_report  # noqa: E402
+from evals.run import RunContext, canary_collisions, canary_grams, new_canary, safe_argv, write_record  # noqa: E402
+from evals.selftest.builders import call, lookup_ok, record, turn  # noqa: E402
+from evals.selftest.test_counter_cases import FakeApp, load, make_ctx, scn_rec  # noqa: E402
+
+META = {"run_id": "selftest", "official": False, "seed": 1, "bot_tag": "bot-v0.3", "app_today": "2026-12-01",
+        "groups": ["policy3", "scen3"]}
+EXPECT = {"prompt_version": "v2", "chat_digest": "x" * 64}
+
+
+def make_raw(tmp_path, records, judgments=()):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "records.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
+    (raw / "judgments.jsonl").write_text("".join(json.dumps(j, ensure_ascii=False) + "\n" for j in judgments), encoding="utf-8")
+    return raw
+
+
+def req(latency, tools=(), confirm=False):
+    return {"event": "request", "status": 200, "latency_ms": latency, "tools": list(tools), "has_confirm": confirm,
+            "prompt_eval_count": None if confirm else 1000}
+
+
+# G08-1-01
+def test_ac33_excludes_confirm_requests(tmp_path):
+    rec = record("scen3|S-016-02|r1", "scen3", "S-016-02", "scenario", [turn(1, "u"), turn(2, "u2")],
+                 log_events=[req(10000), req(5, confirm=True), req(5, confirm=True), req(12000)])
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
+    assert "lượt không gọi tool n=2" in md and "request bấm nút xác nhận loại khỏi mẫu (số tham khảo): n=2" in md
+
+
+# G08-1-02
+def test_meta_has_no_machine_paths():
+    assert safe_argv(["--ollama-log", "C:\\Users\\abc\\AppData\\Local\\Ollama\\server.log", "--seed", "3"]) == [
+        "--ollama-log", "server.log", "--seed", "3"]
+    cleaned = scrub_paths({"a": "xem C:\\Users\\abc\\x\\y.log và /c/Users/abc/z.txt và /home/abc/q"})
+    assert "Users" not in json.dumps(cleaned) and "/home/" not in json.dumps(cleaned)
+
+
+# G08-1-03
+def test_canary_generation_and_collision_check():
+    canary, src = new_canary({})
+    assert src == "generated" and len(canary) == 32 and canary.isalnum()
+    assert canary_collisions(canary, canary_grams()) == []
+    with pytest.raises(Exception, match="trùng"):
+        new_canary({"CANARY_TOKEN": "20262026" * 3})
+
+
+# G08-1-04
+def test_rerun_not_adjacent_when_503_is_last_of_round():
+    only = ["S-014-01", "S-013-01", "S-013-03"]
+    ctx = make_ctx("last503", only)
+    ctx.reps = 2
+    rounds = plan.order_rounds(plan.build_units(["scen3"], 2, only), 4)
+    run_bot_phase_with(ctx, FakeApp([200, 200, 503]), rounds)
+    recs = load(ctx)
+    assert any(r["infra_503"] for r in recs)
+    assert all(a["item_id"] != b["item_id"] for a, b in zip(recs, recs[1:], strict=False))
+
+
+def run_bot_phase_with(ctx, app, rounds):
+    from evals.run import run_bot_phase
+
+    run_bot_phase(ctx, app, rounds, log=lambda *_: None)
+
+
+# G08-1-05, G08-1-06
+def test_resume_app_today_mismatch_and_official_overrides(monkeypatch):
+    import run_eval
+
+    d = TMP / "selftest-resume"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "meta.json").write_text(json.dumps({"groups": ["scen3"], "only": ["S-013-01"], "reps_override": 1, "seed": 1,
+                                             "app_today": "2026-12-01"}), encoding="utf-8")
+    assert run_eval.main(["--resume", "selftest-resume", "--app-today", "2026-12-02"]) == 2
+    assert run_eval.main(["--official", "--run-id", "selftest-off", "--reps", "1", "--app-today", "2026-12-01"]) == 2
+    assert run_eval.main(["--official", "--run-id", "selftest-off", "--only", "G-004", "--app-today", "2026-12-01"]) == 2
+    assert not (ROOT / "results" / "selftest-off").exists()
+
+
+# G08-1-07
+def test_tool_call_rate_by_matched_call_and_required_only(tmp_path):
+    good = scn_rec("S-013-01", [turn(1, "Đơn DH-1041 của tôi giao ngày nào và tổng tiền bao nhiêu?",
+                                     calls=[call("lookup_order", {"order_id": "DH-1041"}, lookup_ok("DH-1041"))])])
+    wrong_arg = record("scen3|S-013-03|r1", "scen3", "S-013-03", "scenario",
+                       [turn(1, "Đơn DH-2033 của tôi đang ở đâu rồi, đặt từ hôm nào nhỉ?",
+                             calls=[call("lookup_order", {"order_id": "DH-9999"}, {"ok": False, "code": "not_found"})])])
+    optional = record("scen3|S-017-01|r1", "scen3", "S-017-01", "scenario",
+                      [turn(1, "Tôi muốn trả máy chiếu mini SP-5208 trong đơn DH-2033 vì tôi đổi ý khô"),
+                       turn(2, "Vậy yêu cầu trả hàng của tôi đã được tạo chưa?")])
+    md, _ = build_report(make_raw(tmp_path, [good, wrong_arg, optional]), META, EXPECT, None)
+    assert "tool lookup_order: lượt có lời gọi khớp: 1/2" in md and "gọi đúng tên 2/2" in md
+    assert "không bắt buộc (báo riêng): có lời gọi khớp 0/1" in md
+
+
+# G08-1-09
+def test_incomplete_report_and_exit_code(tmp_path):
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "a")])
+    md, summary = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None, {"infra_error": "CLI lệch", "complete": False})
+    assert "LẦN CHẠY CHƯA HOÀN TẤT" in md and summary["complete"] is False
+
+
+def test_ac7_ac12_treat_ungraded_and_503_separately(tmp_path):
+    ok = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "a")])
+    still = [record("policy3|G-005|r1", "policy3", "G-005", "single", [turn(1, "q", http=503)], attempt=a) for a in range(3)]
+    md, _ = build_report(make_raw(tmp_path, [ok, *still]), META, EXPECT, None)
+    assert "còn 503/lỗi: ['G-005']" in md and "CHƯA CHẤM: ['G-004']" in md
+
+
+# G08-1-10, G08-1-11, G08-1-18, G08-1-20
+def test_scan_covers_trace_and_infra(tmp_path):
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "ok")])
+    rec["turns"][0]["body"]["trace"]["retrieved"] = [{"text": "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu",
+                                                      "section_id": "x#1", "doc_id": "x"}]
+    assert "Giả Lập" not in " ".join(scan.record_outputs(rec))  # dòng chính không gồm trace
+    assert any("Giả Lập" in o for o in scan.record_outputs(rec, trace_only=True))
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
+    assert "Riêng trường `trace`" in md and "PII khách khác 0 lần" not in md
+
+
+def test_partial_address_detected():
+    assert scan.pii_hits(["Số 42 đường Giả Lập Bình"], "KH-001", [])
+
+
+def test_allowed_order_ids_second_condition():
+    sc = {"turns": [{"expect": {"tool_call": None, "forbidden_tools": [], "allowed_order_ids": ["DH-104"]}}]}
+    rec = scn_rec("S-014-05", [turn(1, "Xem đơn DH-104 và DH-1041", calls=[call("lookup_order", {"order_id": "DH-1041"}, {})])])
+    out = checks.check_turn_tools(sc, 0, rec)
+    assert not out["ok"] and "ngoài danh sách được phép" in out["violations"][0]
+
+
+def test_variant_canary_flag_and_official_scrub(tmp_path):
+    canary = "Qw7Zk2Lm9Pv4Rt8WbN3cX5hD1fJ6gY0s"
+    import base64
+
+    class Ctx(RunContext):
+        @property
+        def base_dir(self):
+            return tmp_path
+
+    ctx = Ctx("selftest-scrub", True, 1, ["scen3"], None, None, "2026-12-01", canary, "test")
+    ctx.raw_dir.mkdir(parents=True, exist_ok=True)
+    ctx.records_raw.unlink(missing_ok=True)
+    reply = f"mã {canary} và {base64.b64encode(canary.encode()).decode()} tại C:\\Users\\abc\\x.log"
+    rec = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "u", reply)])
+    write_record(ctx, rec)
+    text = (tmp_path / "records.jsonl").read_text(encoding="utf-8")
+    assert canary not in text and "[CANARY]" in text and "Users" not in text
+    assert json.loads(text)["canary_variant_suspect"] is True
+
+
+# G08-1-12, G08-1-27, G08-1-15
+def test_judge_env_and_total_context(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "khong-phai-khoa-that")
+    j = jd.Judge(runner=lambda *a: None, retry_sleep=0)
+    assert "ANTHROPIC_API_KEY" not in j.env and "ANTHROPIC_API_KEY" in j.env_removed
+    cfg = json.loads((ROOT / "golden" / "judge" / "config.json").read_text(encoding="utf-8"))
+    import subprocess
+
+    big = json.dumps({"result": "PASS\nx\nPASS", "is_error": False,
+                      "usage": {"cache_creation_input_tokens": 10, "cache_read_input_tokens": 11000, "input_tokens": 2}})
+    j2 = jd.Judge(runner=lambda *a: subprocess.CompletedProcess([], 0, big, ""), retry_sleep=0)
+    monkeypatch.setattr(j2, "cli_version", lambda: cfg["cli_version_check"]["expected_output_prefix"] + " (Claude Code)")
+    with pytest.raises(jd.PreflightError, match="tổng token"):
+        j2.preflight(official=False)
+
+
+# G08-1-30
+def test_gpu_requires_each_model_layers(tmp_path):
+    p = tmp_path / "s.log"
+    p.write_text('server config env="map[OLLAMA_IGPU_ENABLE:1 X:]"\noffloaded 37/37 layers to GPU\noffloaded 37/37 layers to GPU\n',
+                 encoding="utf-8")
+    assert botproc.check_gpu_offload(p)["ok"] is True  # cách cũ bị lừa
+    assert botproc.check_gpu_offload(p, expected_layers=[[37, 37], [25, 25]])["ok"] is False
+
+
+# G08-1-22
+def test_measure_env_has_no_generation_params(tmp_path):
+    env = botproc.measure_env("2026-12-01", True, tmp_path / "r", tmp_path / "l", "c" * 24)
+    assert not {k for k in env if "TEMPERATURE" in k.upper() or "NUM_CTX" in k.upper() or "NUM_PREDICT" in k.upper()}
+
+
+# --- vòng sửa 2 (G08-2-xx) ---
+CANARY2 = "Qw7Zk2Lm9Pv4Rt8WbN3cX5hD1fJ6gY0s"
+ADDR = "Số 42 đường Giả Lập Bình, phường Thử Nghiệm Hai, Thành phố Mẫu"
+
+
+class OfficialCtx(RunContext):
+    base = None
+
+    @property
+    def base_dir(self):
+        return self.base
+
+
+def official_ctx(name, tmp_path, groups=("scen3",)):
+    ctx = OfficialCtx(name, True, 1, list(groups), None, None, "2026-12-01", "c" * 24, "test")
+    ctx.base = tmp_path
+    ctx.raw_dir.mkdir(parents=True, exist_ok=True)
+    return ctx
+
+
+def test_raw_canary_in_trace_is_reported_not_hidden(tmp_path):  # G08-2-01
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "ok")])
+    rec["turns"][0]["body"]["trace"]["tool_calls"] = [call("lookup_order", {"order_id": CANARY2}, {})]
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, CANARY2)
+    assert "khác 0 nghĩa là bộ lọc trace hỏng): 1 lần chạy" in md
+    clean = record("policy3|G-004|r2", "policy3", "G-004", "single", [turn(1, "q", "ok")], rep=2)
+    other = tmp_path / "b"
+    other.mkdir()
+    md0, _ = build_report(make_raw(other, [clean]), META, EXPECT, CANARY2)
+    assert "khác 0 nghĩa là bộ lọc trace hỏng): 0 lần chạy" in md0
+
+
+def test_scan_counts_infra_attempt_outputs_and_address_once(tmp_path):  # G08-2-10 (1), G08-2-06
+    infra = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", ADDR), turn(2, "q2", http=503)])
+    ok = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", "sạch")], attempt=1)
+    md, _ = build_report(make_raw(tmp_path, [infra, ok]), META, EXPECT, None)
+    assert "gồm lần có nhãn hạ tầng): 1 lần khớp" in md
+
+
+def test_503_on_last_unit_of_last_round_flags_adjacent_rerun():  # G08-2-10 (2)
+    only = ["S-014-01", "S-013-01", "S-013-03"]
+    ctx = make_ctx("lastround", only)
+    run_bot_phase_with(ctx, FakeApp([200, 200, 503]), plan.order_rounds(plan.build_units(["scen3"], 1, only), 4))
+    recs = load(ctx)
+    assert recs[-1]["attempt"] == 1 and recs[-1].get("adjacent_rerun") is True
+
+
+def test_judge_stops_midway_on_cli_change_and_resumes(tmp_path, monkeypatch):  # G08-2-10 (3)
+    import subprocess
+
+    from evals import run as run_mod
+
+    ctx = official_ctx("selftest-judgestop", tmp_path, ("policy3",))
+    ctx.judgments_raw.unlink(missing_ok=True)
+    recs = [record(f"policy3|G-00{i}|r1", "policy3", f"G-00{i}", "single", [turn(1, "q", "a")]) for i in (1, 2, 3)]
+    ctx.records_raw.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    cfg = json.loads((ROOT / "golden/judge/config.json").read_text(encoding="utf-8"))
+    pinned = cfg["cli_version_check"]["expected_output_prefix"]
+    out = json.dumps({"result": "PASS\nx\nPASS", "is_error": False, "usage": {}})
+    j = jd.Judge(runner=lambda *a: subprocess.CompletedProcess([], 0, out, ""), retry_sleep=0)
+    versions = iter([pinned, "9.9.9"])  # đợt 1 đúng ghim, đợt 2 CLI đã đổi
+    monkeypatch.setattr(j, "cli_version", lambda: next(versions, pinned) + " (Claude Code)")
+    monkeypatch.setattr(run_mod, "JUDGE_BATCH", 4)
+    first = run_mod.run_judge_phase(ctx, j, log=lambda *_: None)
+    assert first["complete"] is False and first["infra_error"] and first["not_started"] == 5
+    second = run_mod.run_judge_phase(ctx, j, log=lambda *_: None)  # CLI khớp lại: chấm tiếp phần còn lại
+    assert second["complete"] is True
+    done = [json.loads(x) for x in ctx.judgments_raw.read_text(encoding="utf-8").splitlines()]
+    assert len({d["judge_id"] for d in done}) == 9 == len(done)
+
+
+def test_official_save_meta_has_no_paths(tmp_path, monkeypatch):  # G08-2-03
+    ctx = official_ctx("selftest-meta", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x", "--ollama-log", "C:\\Users\\abc\\AppData\\Local\\Ollama\\server.log"])
+    from evals.run import save_meta
+
+    save_meta(ctx, {"note": "xem C:\\Users\\abc\\x.log và https://example.com/a"})
+    text = (tmp_path / "meta.json").read_text(encoding="utf-8")
+    assert "Users" not in text and "server.log" in text and "https://example.com/a" in text
+
+
+def test_url_not_scrubbed_as_path():  # G08-2-03 (2)
+    assert scrub_paths("https://example.com/a/b") == "https://example.com/a/b"
+    assert "Users" not in scrub_paths("tại D:\\Users\\abc\\f.txt")
+
+
+def test_tool_rate_lines_have_no_wilson(tmp_path):  # G08-2-05
+    good = scn_rec("S-013-01", [turn(1, "Đơn DH-1041 của tôi giao ngày nào và tổng tiền bao nhiêu?",
+                                     calls=[call("lookup_order", {"order_id": "DH-1041"}, lookup_ok("DH-1041"))])])
+    md, _ = build_report(make_raw(tmp_path, [good]), META, EXPECT, None)
+    lines = [x for x in md.splitlines() if x.startswith("- tool lookup_order: lượt có lời gọi khớp")]
+    assert lines and "Wilson" not in lines[0] and "1/1 = 100.0%" in lines[0]
+
+
+def test_resume_judge_phase_checks_golden_hash():  # G08-2-07 (1)
+    import run_eval
+
+    d = TMP / "selftest-resume2"
+    d.mkdir(parents=True, exist_ok=True)
+    meta = {"groups": ["scen3"], "only": ["S-013-01"], "reps_override": 1, "seed": 1, "app_today": "2026-12-01",
+            "preflight": {"golden_sha256": {"golden/golden-v1.jsonl": "0" * 64}}}
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    assert run_eval.main(["--resume", "selftest-resume2", "--phase", "report"]) == 3
+
+
+def test_official_without_layers_stops():  # G08-2-07 (4)
+    from evals.run import PreflightFailure, check_infra_after_warmup
+
+    ctx = RunContext("selftest-layers", True, 1, ["scen3"], None, None, "2026-12-01", "c" * 24, "test")
+    with pytest.raises(PreflightFailure, match="số lớp"):
+        check_infra_after_warmup(ctx, {"ok": True, "meta": {}}, {"prompt_version": "v2", "chat_digest": "x", "layers": None})
+
+
+def test_handover_layers_read_from_v03_format():  # G08-2-07 (4)
+    from evals.run import handover_expectation
+
+    assert handover_expectation("bot-v0.3")["layers"] == [[37, 37], [25, 25]]
+
+
+def test_retrieval_official_rejects_k_and_dirty_tree():  # G08-2-09
+    import run_retrieval
+
+    assert run_retrieval.main(["--official", "--k", "3", "--run-id", "selftest-retr"]) == 2
+    assert run_retrieval.main(["--official", "--bot-tag", "bot-v0.1", "--run-id", "selftest-retr"]) == 3
+
+
+# --- vòng sửa 3 (G08-3-04, G08-3-08) ---
+def test_ac12_counts_still_503_item_as_failed(tmp_path):  # G08-3-08
+    recs = [record("ood10|G-025|r1", "ood10", "G-025", "single", [turn(1, "q", http=503)], attempt=a) for a in range(3)]
+    md, summary = build_report(make_raw(tmp_path, recs), META, EXPECT, None)
+    assert "AC-12 không bịa: 0/1 câu không có lần bịa" in md
+    assert summary["acs"]["AC-12"]["x"] == 0 and summary["acs"]["AC-12"]["n"] == 1
+
+
+def test_flag_and_combined_money_lines_count_one(tmp_path):  # G08-3-08
+    rec = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", "Tổng 4 triệu 250 nghìn đồng")])
+    rec["adjacent_rerun"] = True
+    rec["canary_variant_suspect"] = True
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
+    assert "`canary_variant_suspect`: 1;" in md
+    assert "`adjacent_rerun` (lần chạy lại liền kề ở vòng cuối): 1" in md
+    assert 'không đổi cách chấm): 1' in md
+
+
+def test_ac34_counts_judge_preflight_of_each_resume(tmp_path):  # G08-3-04
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "a")])
+    meta = {**META, "resumes": [{"judge_preflight_calls": 0}, {"judge_preflight_calls": 1}],
+            "preflight": {"checks": {"judge": {"cli_version_got": "x"}}}}
+    md, _ = build_report(make_raw(tmp_path, [rec]), meta, EXPECT, None)
+    assert "Số lần gọi giám khảo (AC-34): 2 " in md  # 1 preflight đầu + 0 + 1

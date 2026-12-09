@@ -162,6 +162,18 @@ def main() -> int:
         for k in ("transport", "model", "args", "cli_version"):
             if k not in c:
                 errors.append(f"judge/config.json: thiếu trường {k}")
+        names = c.get("rubrics", [])
+        crit = []
+        for n in names:
+            m = re.fullmatch(r"(.+)-v\d+\.md", n)
+            crit.append(m.group(1) if m else n)
+            f2 = G / "judge" / n
+            if not f2.exists():
+                errors.append(f"judge/config.json: rubrics trỏ {n} không tồn tại")
+            elif "PASS" not in f2.read_text(encoding="utf-8") or "FAIL" not in f2.read_text(encoding="utf-8"):
+                errors.append(f"judge {n}: không có PASS và FAIL")
+        if sorted(crit) != sorted(JUDGES):
+            errors.append(f"judge/config.json: rubrics gồm tiêu chí {sorted(set(crit) ^ set(JUDGES))} khác danh sách 13 tiêu chí")
         if "--strict-mcp-config" not in " ".join(map(str, c.get("args", []))):
             errors.append("judge/config.json: args thiếu --strict-mcp-config (DK-G0-17)")
     else:

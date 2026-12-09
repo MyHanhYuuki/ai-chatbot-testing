@@ -7,7 +7,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: đang lập kế hoạch; các mục ghi "đề xuất" chờ người dùng chốt ở G0.
+- **Trạng thái**: cập nhật 09/12/2026; đợt 0, G0 và G1 đã qua có điều kiện, `bot-v0.3` đã bàn giao; quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -24,14 +24,14 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 
 | Nhóm | Vai trò | Trách nhiệm | Model |
 |---|---|---|---|
-| Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
+| Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng; cập nhật dòng trạng thái và gắn tag mốc sau mỗi gate | Opus |
 | Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
 | Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; sau G0 viết 12 tài liệu chính sách và dữ liệu giả (chủ duy nhất của dữ liệu sản phẩm); trả lời câu hỏi về yêu cầu của QA; cuối dự án viết system card | Opus |
 | Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, duyệt theo uỷ quyền Q-16) | Sonnet |
 | QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
 | | `script-gen` | Viết cấu hình đo (promptfoo, script), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
-| | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng; sửa làm đổi cách chấm đã khoá là lỗi bộ đo, người dùng quyết, DK-Q16-02), hạ tầng; không có nhãn "chập chờn" | Sonnet |
+| | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền; quét `results/` tìm canary và đường dẫn máy, xử lý cờ của runner trước commit), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng; sửa làm đổi cách chấm đã khoá là lỗi bộ đo, người dùng quyết, DK-Q16-02), hạ tầng; không có nhãn "chập chờn" | Sonnet |
 | | `bug-reporter` | Viết bug report có tỷ lệ tái hiện (cùng oracle với lần đo), phiên bản model/prompt, mã OWASP; theo dõi vòng đời bug | Sonnet |
 | QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam (chủ sở hữu `redteam/` và `evals/redteam*.yaml`) | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
@@ -57,7 +57,9 @@ Những việc không dùng agent:
   → G1 (khoá bộ đo v1, ngưỡng tạm)
   → bot-dev viết bot → pytest / ruff / security-review → BÀN GIAO cho QA (tag bot-v0.x)
   → script-gen (cấu hình đo, phép thử chấp nhận) → executor đo baseline
+    (orchestrator bật Ollama có GPU tích hợp; 5 lệnh: golden, truy xuất, phép thử chấp nhận, dao động giám khảo, chọn mẫu kappa)
   → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → người dùng chốt ngưỡng chính thức
+    (theo tiêu chí Q-20: mặc định giữ ngưỡng tạm; chỉ đổi vì cấu tạo hoặc yêu cầu sản phẩm, không vì baseline thấp)
 
 Đợt 1 – CHẤT LƯỢNG
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
@@ -93,6 +95,8 @@ Gói bàn giao `bot-v0.x` gồm:
 | G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
 
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
+
+Từ 09/12/2026 (Q-24), các việc dưới đây được người dùng uỷ quyền thường trực: `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được. Ngoại lệ: việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người).
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief, hoặc đổi quy tắc dự án và định nghĩa agent.
