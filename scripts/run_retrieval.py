@@ -30,7 +30,26 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-id", default=datetime.now().strftime("%Y%m%d-%H%M%S") + "-retrieval")
     ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--official", action="store_true", help="ghi results/<run_id>/retrieval.json kèm cấu hình; k phải bằng 4")
+    ap.add_argument("--bot-tag", default="bot-v0.3")
     args = ap.parse_args(argv)
+    if args.official and args.k != 4:
+        print("DỪNG: --official chỉ nhận k = 4 (top-k là hằng số của thiết kế mục 10)")
+        return 2
+    config = {}
+    if args.official:
+        from evals.botproc import ollama_digest
+        from evals.run import bot_tree_check, golden_hashes
+
+        tree = bot_tree_check(args.bot_tag)
+        if not tree["ok"]:
+            print("DỪNG: app/, prompts/, data/ khác tag", args.bot_tag, tree["diff_vs_tag"] + tree["dirty"])
+            return 3
+        from app.config import MIN_SCORE
+
+        config = {"bot_tag": args.bot_tag, "bot_tree": tree, "k": args.k, "min_score": MIN_SCORE,
+                  "embed_model": "bge-m3", "embed_digest": ollama_digest("http://localhost:11434", "bge-m3"),
+                  "golden_sha256": golden_hashes()}
     items = [g for g in golden() if g["category"] != "out_of_doc"]
     rows = []
     nondeterministic = []
@@ -59,8 +78,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Câu có thứ hạng khác nhau giữa 2 lần gọi: {nondeterministic or 'không'}")
     print("Câu không đạt AC-8:", [r["id"] for r in rows if not r["recall"]])
     print("Câu không đạt AC-9:", [r["id"] for r in rows if not r["p1"]])
-    write_json(TMP / args.run_id / "retrieval.json", {"n": n, "ac8": r8, "ac9": r9, "nondeterministic": nondeterministic,
-                                                       "rows": rows})
+    result = {"n": n, "ac8": r8, "ac9": r9, "nondeterministic": nondeterministic, "rows": rows, "config": config,
+              "wilson": {"ac8": wilson_line(r8, n), "ac9": wilson_line(r9, n)}}
+    write_json(TMP / args.run_id / "retrieval.json", result)
+    if args.official:
+        from evals.common import RESULTS
+
+        write_json(RESULTS / args.run_id / "retrieval.json", result)
     return 0
 
 

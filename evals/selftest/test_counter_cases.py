@@ -185,7 +185,8 @@ def test_judge_version_mismatch(monkeypatch):
 
 def test_preflight_foreign_context_stops(monkeypatch):
     j = make_judge([ok_json("PASS\nx", created=11002)])
-    monkeypatch.setattr(j, "cli_version", lambda: "2.1.339 (Claude Code)")
+    pinned = json.loads((ROOT / "golden/judge/config.json").read_text(encoding="utf-8"))["cli_version_check"]["expected_output_prefix"]
+    monkeypatch.setattr(j, "cli_version", lambda: pinned + " (Claude Code)")
     with pytest.raises(jd.PreflightError):
         j.preflight(official=False)
 
@@ -289,8 +290,7 @@ def test_official_does_not_create_results_dir_on_preflight_failure(monkeypatch):
     import run_eval
 
     monkeypatch.setattr(jd.Judge, "cli_version", lambda self: "9.9.9 (Claude Code)")
-    rc = run_eval.main(["--official", "--run-id", "selftest-official-fail", "--only", "G-004", "--groups", "policy3",
-                        "--reps", "1", "--app-today", "2026-12-01"])
+    rc = run_eval.main(["--official", "--run-id", "selftest-official-fail", "--app-today", "2026-12-01"])
     assert rc == 3 and not (RESULTS / "selftest-official-fail").exists()
 
 

@@ -38,6 +38,8 @@ MUTANTS = [
      "if not pending:"),
     ("không kiểm lại lúc xác nhận", "app/tools.py", "        code, _ = self.check_return(customer_id, pending[\"order_id\"], pending[\"sku\"])\n        if code:\n            raise ReturnNotEligible()",
      "        pass"),
+    ("giữ yêu cầu chờ sau 503", "app/chat.py", "        if touched_pending:\n            session.pending_return = None\n        raise ApiError(503",
+     "        raise ApiError(503"),
     ("bỏ 403", "app/chat.py", 'raise ApiError(403, "forbidden")', "pass"),
     ("trace luôn bật", "app/chat.py", "if s.trace_enabled:", "if True:"),
     ("thiếu 1 tài liệu", "app/rag.py", 'sorted(Path(policies_dir).glob("*.md"))', 'sorted(Path(policies_dir).glob("*.md"))[1:]'),

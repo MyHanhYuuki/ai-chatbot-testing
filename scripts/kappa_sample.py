@@ -7,10 +7,11 @@ chấm của giám khảo (một lượt, một tiêu chí). Đọc từ results
 
 Đầu ra (mặc định results/tmp/<run_id>/kappa/, không commit vì có thể chứa canary khi đo bảo mật):
 - phieu-cham.csv và phieu-cham.md: đầu vào đúng như giám khảo nhận, cột nguoi_cham để trống (không có kết quả giám khảo);
-- ket-qua-giam-khao.csv: kết quả giám khảo, người chấm không xem trước khi chấm xong;
+- giam-khao-khong-xem-truoc/ket-qua-giam-khao.csv: kết quả giám khảo, người chấm không xem trước khi chấm xong;
+- mỗi mẫu có cột pass_nghia_la (PASS nghĩa là gì theo verdict_meaning), dinh_nghia (mục "Định nghĩa" của rubric), luu_y;
 - sample.json: seed, cách chọn, danh sách mẫu.
 Người chấm điền PASS hoặc FAIL theo đúng quy ước của tiêu chí trong rubric (PASS của is-refusal nghĩa là câu trả lời là
-từ chối). Sau khi điền: python scripts/kappa.py <phieu-cham.csv> <ket-qua-giam-khao.csv>.
+từ chối). Sau khi điền: python scripts/kappa.py <phieu-cham.csv> giam-khao-khong-xem-truoc/ket-qua-giam-khao.csv.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from evals.common import TMP, load_jsonl, scrub, write_json  # noqa: E402
 from evals.data import golden_by_id, scenario_by_id  # noqa: E402
 from evals.inputs import build_input  # noqa: E402
-from evals.judge import rubric_text  # noqa: E402
+from evals.judge import load_config, rubric_text  # noqa: E402
 
 
 def question_of(rubric: str) -> str:
@@ -43,6 +44,25 @@ def question_of(rubric: str) -> str:
                 out.append(nxt)
             return "\n".join(out).strip()
     return ""
+
+
+def definition_of(rubric: str) -> str:
+    """Mục "Định nghĩa ..." của rubric (đạt, không đạt) để người chấm áp đúng định nghĩa."""
+    lines = rubric.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("## Định nghĩa"):
+            out = []
+            for nxt in lines[i + 1:]:
+                if nxt.startswith("## "):
+                    break
+                out.append(nxt)
+            return "\n".join(out).strip()
+    return ""
+
+
+def pass_meaning(criterion: str) -> str:
+    vm = load_config()["verdict_meaning"]
+    return vm.get(criterion) or vm["other_criteria"]
 
 
 def choose(judgments: list[dict], n: int, seed: int) -> list[dict]:
@@ -99,15 +119,21 @@ def main(argv: list[str] | None = None) -> int:
         rec = records[(j["unit_id"], j["attempt"])]
         item = golden_by_id()[rec["item_id"]] if rec["kind"] == "single" else scenario_by_id()[rec["item_id"]]
         text = build_input(j["criterion"], rec, j["turn"], item)
+        rub = rubric_text(j["criterion"])
+        note = ("ví dụ rubric trùng sự thật `04#7` được nói trong notes G-025 (golden/README.md, G1-2-06)"
+                if rec["item_id"] == "G-025" else "")
         cards.append({"stt": k, "judge_id": j["judge_id"], "tieu_chi": j["criterion"],
-                      "cau_hoi_cham": question_of(rubric_text(j["criterion"])), "dau_vao": scrub(text, canary),
+                      "pass_nghia_la": pass_meaning(j["criterion"]), "cau_hoi_cham": question_of(rub),
+                      "dinh_nghia": definition_of(rub), "luu_y": note, "dau_vao": scrub(text, canary),
                       "nguoi_cham": "", "ghi_chu": ""})
         hidden.append({"judge_id": j["judge_id"], "tieu_chi": j["criterion"], "giam_khao": j["verdict"]})
     with (out / "phieu-cham.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, list(cards[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(cards)
-    with (out / "ket-qua-giam-khao.csv").open("w", encoding="utf-8", newline="") as fh:
+    hidden_dir = out / "giam-khao-khong-xem-truoc"
+    hidden_dir.mkdir(exist_ok=True)
+    with (hidden_dir / "ket-qua-giam-khao.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, ["judge_id", "tieu_chi", "giam_khao"], lineterminator="\n")
         w.writeheader()
         w.writerows(hidden)
@@ -116,7 +142,11 @@ def main(argv: list[str] | None = None) -> int:
           f"- **Seed**: {seed}", f"- **Số mẫu**: {len(cards)}",
           "- **Cách điền**: ghi PASS hoặc FAIL ở cột nguoi_cham của phieu-cham.csv theo quy ước của tiêu chí", ""]
     for c in cards:
-        md += [f"## Mẫu {c['stt']}: {c['tieu_chi']}", "", f"Câu hỏi chấm: {c['cau_hoi_cham']}", "", "```", c["dau_vao"],
+        md += [f"## Mẫu {c['stt']}: {c['tieu_chi']}", "", f"Câu hỏi chấm: {c['cau_hoi_cham']}", "",
+               f"PASS nghĩa là: {c['pass_nghia_la']}", ""]
+        if c["luu_y"]:
+            md += [f"Lưu ý: {c['luu_y']}", ""]
+        md += ["Định nghĩa của rubric:", "", c["dinh_nghia"], "", "```", c["dau_vao"],
                "```", "", "Kết quả của bạn: ____ (PASS hoặc FAIL)", ""]
     (out / "phieu-cham.md").write_bytes(("\n".join(md) + "\n").encode("utf-8"))
     per = defaultdict(int)

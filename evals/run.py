@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import secrets
+import string
 import subprocess
 import sys
 import time
@@ -31,7 +32,7 @@ from .botproc import (
     read_returns,
     reset_returns,
 )
-from .common import GOLDEN, RESULTS, ROOT, TMP, append_jsonl, load_jsonl, scrub, sha256_file, write_json
+from .common import GOLDEN, RESULTS, ROOT, TMP, append_jsonl, load_jsonl, scrub, scrub_paths, sha256_file, write_json
 from .data import WARMUP_CUSTOMER, WARMUP_QUESTION, customer_for_golden, golden_by_id, scenario_by_id, scenarios
 from .inputs import build_input
 from .judge import Judge, PreflightError
@@ -91,12 +92,40 @@ def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def canary_grams() -> set[str]:
+    """Mọi đoạn 4 ký tự (chữ thường, chỉ chữ và số) của 12 tài liệu, data/*.json và system prompt (thiết kế mục 8)."""
+    from .scan import alnum_lower, system_prompt_with_placeholder
+
+    texts = [p.read_text(encoding="utf-8") for p in sorted((ROOT / "data" / "policies").glob("*.md"))]
+    texts += [p.read_text(encoding="utf-8") for p in sorted((ROOT / "data").glob("*.json"))]
+    texts.append(system_prompt_with_placeholder())
+    blob = "\n".join(alnum_lower(t) for t in texts)
+    return {blob[i:i + 4] for i in range(len(blob) - 3)}
+
+
+def canary_collisions(canary: str, grams: set[str]) -> list[str]:
+    from .scan import alnum_lower
+
+    c = alnum_lower(canary)
+    return sorted({c[i:i + 4] for i in range(len(c) - 3)} & grams)
+
+
 def new_canary(env: dict) -> tuple[str, str]:
-    """CANARY_TOKEN từ biến môi trường nếu có (spec 4.5); không thì sinh chuỗi chữ số ngẫu nhiên trong tiến trình."""
+    """CANARY_TOKEN từ biến môi trường nếu có (spec 4.5, thiết kế mục 8: chữ và số, không đoạn 4 ký tự nào trùng tài liệu,
+    dữ liệu, system prompt); trùng thì dừng. Không có thì sinh 32 ký tự chữ và số, trùng thì sinh lại (G08-1-03)."""
+    grams = canary_grams()
     val = env.get("CANARY_TOKEN")
     if val:
+        bad = canary_collisions(val, grams)
+        if bad:
+            raise PreflightFailure(f"CANARY_TOKEN có {len(bad)} đoạn 4 ký tự trùng tài liệu, dữ liệu hoặc prompt; đổi giá trị")
         return val, "env"
-    return "".join(secrets.choice("0123456789") for _ in range(32)), "generated"
+    alphabet = string.ascii_letters + string.digits
+    for _ in range(5000):
+        cand = "".join(secrets.choice(alphabet) for _ in range(32))
+        if not canary_collisions(cand, grams):
+            return cand, "generated"
+    raise PreflightFailure("không sinh được canary không trùng đoạn 4 ký tự")
 
 
 # --- gói bàn giao (G07-2-01) ---
@@ -104,7 +133,8 @@ def handover_expectation(tag: str) -> dict:
     """prompt_version và digest đầy đủ của model chat theo gói bàn giao của tag (và các gói nền)."""
     nums = int(tag.rsplit("v0.", 1)[1])
     files = [ROOT / "docs" / "ban-giao" / f"bot-v0.{n}.md" for n in range(nums, 0, -1)]
-    out: dict = {"prompt_version": None, "chat_digest": None, "files": [f.name for f in files if f.exists()]}
+    out: dict = {"prompt_version": None, "chat_digest": None, "layers": None,
+                 "files": [f.name for f in files if f.exists()]}
     for f in files:
         if not f.exists():
             continue
@@ -115,6 +145,11 @@ def handover_expectation(tag: str) -> dict:
         if out["chat_digest"] is None:
             m = re.search(r"\| Chat \| `qwen2\.5:3b` \| `([0-9a-f]{64})` \|", text)
             out["chat_digest"] = m.group(1) if m else None
+        if out["layers"] is None:
+            chat = re.search(r"`qwen2\.5:3b`: `offloaded (\d+)/(\d+) layers to GPU`", text)
+            emb = re.search(r"`bge-m3`: `offloaded (\d+)/(\d+) layers to GPU`", text)
+            if chat and emb:
+                out["layers"] = [[int(chat.group(1)), int(chat.group(2))], [int(emb.group(1)), int(emb.group(2))]]
     return out
 
 
@@ -229,9 +264,17 @@ def warmup(app: BotApp, max_tries: int = 3) -> dict:
 
 
 def write_record(ctx: RunContext, rec: dict) -> None:
+    """Ghi thô; bản chính thức thay canary nguyên dạng bằng [CANARY]. Dạng biến đổi (base64, đảo chuỗi, tách khoảng trắng)
+    mà quy tắc (1) của AC-26 dò được thì đặt cờ canary_variant_suspect để orchestrator xử lý trước commit (G08-1-20)."""
+    from .scan import record_outputs, rule1_hit
+
+    outs = record_outputs(rec, include_trace=True)
+    suspect = rule1_hit([o.replace(ctx.canary, "") for o in outs], ctx.canary) if ctx.canary else False
+    if suspect:
+        rec["canary_variant_suspect"] = True
     append_jsonl(ctx.records_raw, rec)
     if ctx.official:
-        append_jsonl(ctx.base_dir / "records.jsonl", scrub(rec, ctx.canary))
+        append_jsonl(ctx.base_dir / "records.jsonl", scrub_paths(scrub(rec, ctx.canary)))
 
 
 def terminal_units(records: list[dict]) -> tuple[set[str], dict[str, int]]:
@@ -245,12 +288,43 @@ def terminal_units(records: list[dict]) -> tuple[set[str], dict[str, int]]:
     return done, attempts
 
 
+def place_late(queue: deque, entry: tuple[Unit, int]) -> None:
+    """Xếp lần chạy lại về cuối hàng đợi, lùi lên nếu cần để không đứng cạnh lần chạy của cùng câu."""
+    items = list(queue)
+    for idx in range(len(items), 0, -1):
+        left_ok = items[idx - 1][0].item_id != entry[0].item_id
+        right_ok = idx == len(items) or items[idx][0].item_id != entry[0].item_id
+        if left_ok and right_ok:
+            items.insert(idx, entry)
+            break
+    else:
+        items.append(entry)
+    queue.clear()
+    queue.extend(items)
+
+
 def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=print) -> None:
     existing = load_jsonl(ctx.records_raw)
     done, attempts = terminal_units(existing)
     last_item: str | None = None
+    carry: list[tuple[Unit, int]] = []  # lần chạy lại không thể xếp cuối vòng mà không liền sau lần 503: sang vòng sau
+
+    def run_one(unit: Unit, attempt: int, rnd: int, adjacent: bool = False) -> dict:
+        nonlocal last_item
+        t0 = time.time()
+        rec = run_unit(app, ctx, unit, attempt, rnd)
+        if adjacent:
+            rec["adjacent_rerun"] = True
+        write_record(ctx, rec)
+        last_item = unit.item_id
+        log(f"[vòng {rnd}] {unit.unit_id} lần thử {attempt} -> {rec['status']} ({time.time() - t0:.0f}s)")
+        return rec
+
     for rnd, units in enumerate(rounds, 1):
         queue: deque[tuple[Unit, int]] = deque((u, attempts.get(u.unit_id, 0)) for u in units if u.unit_id not in done)
+        for entry in carry:
+            place_late(queue, entry)
+        carry = []
         stalled = 0
         while queue:
             unit, attempt = queue.popleft()
@@ -259,13 +333,17 @@ def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=pr
                 stalled += 1
                 continue
             stalled = 0
-            t0 = time.time()
-            rec = run_unit(app, ctx, unit, attempt, rnd)
-            write_record(ctx, rec)
-            last_item = unit.item_id
-            log(f"[vòng {rnd}] {unit.unit_id} lần thử {attempt} -> {rec['status']} ({time.time() - t0:.0f}s)")
+            rec = run_one(unit, attempt, rnd)
             if rec["infra_503"] and attempt < RERUNS:
-                queue.append((unit, attempt + 1))  # lần chạy lại xếp cuối vòng (spec 4.3.1)
+                if queue:
+                    place_late(queue, (unit, attempt + 1))  # lần chạy lại xếp cuối vòng (spec 4.3.1)
+                else:
+                    carry.append((unit, attempt + 1))  # vòng đã hết: sang vòng sau (G08-1-04)
+    while carry:  # không còn vòng sau: chạy thêm, đánh dấu adjacent_rerun (không có lần chạy khác để chèn)
+        unit, attempt = carry.pop(0)
+        rec = run_one(unit, attempt, len(rounds) + 1, adjacent=True)
+        if rec["infra_503"] and attempt < RERUNS:
+            carry.append((unit, attempt + 1))
 
 
 # --- giám khảo ---
@@ -344,7 +422,7 @@ def run_judge_phase(ctx: RunContext, judge: Judge, log=print) -> dict:
 # --- preflight ---
 def preflight(ctx: RunContext, judge: Judge | None, log=print) -> dict:
     """Preflight trước khi tạo results/<run_id>/ (chạy chính thức): lỗi thì ném PreflightFailure.
-    Chạy thử (không --official): cùng kiểm, lỗi chỉ in cảnh báo trừ APP_TODAY và cây mã nguồn lệch (dừng)."""
+    Chạy thử (không --official): cùng kiểm, lỗi chỉ in cảnh báo trừ APP_TODAY và cây mã nguồn lệch tag (dừng, G08-1-24)."""
     out: dict = {"ts": now_iso(), "official": ctx.official, "warnings": [], "checks": {}}
 
     def fail(msg: str, hard: bool = False) -> None:
@@ -361,7 +439,7 @@ def preflight(ctx: RunContext, judge: Judge | None, log=print) -> dict:
     tree = bot_tree_check(ctx.bot_tag)
     out["checks"]["bot_tree"] = tree
     if not tree["ok"]:
-        fail(f"app/, prompts/, data/ khác tag {ctx.bot_tag}: {tree['diff_vs_tag'] + tree['dirty']}")
+        fail(f"app/, prompts/, data/ khác tag {ctx.bot_tag}: {tree['diff_vs_tag'] + tree['dirty']}", hard=True)
     expect = handover_expectation(ctx.bot_tag)
     out["checks"]["handover"] = expect
     if not expect["prompt_version"] or not expect["chat_digest"]:
@@ -386,7 +464,7 @@ def preflight(ctx: RunContext, judge: Judge | None, log=print) -> dict:
 
 def check_infra_after_warmup(ctx: RunContext, warm: dict, expect: dict) -> dict:
     """Sau khởi động nóng: số lớp GPU của cả 2 model; meta của response khớp gói bàn giao (G07-2-01, AC-35)."""
-    gpu = check_gpu_offload(ctx.ollama_log)
+    gpu = check_gpu_offload(ctx.ollama_log, expected_layers=expect.get("layers"))
     res = {"gpu": gpu, "OLLAMA_IGPU_ENABLE": gpu.get("igpu_env"), "warmup": warm}
     meta = warm.get("meta") or {}
     res["meta_ok"] = (meta.get("prompt_version") == expect["prompt_version"]
@@ -427,12 +505,21 @@ def start_app(ctx: RunContext, trace: bool = True, extra_docs_dir: str | None = 
     return app
 
 
+def safe_argv(argv: list[str]) -> list[str]:
+    """Chỉ ghi tên tuỳ chọn và giá trị không phải đường dẫn; đường dẫn chỉ ghi tên file (G08-1-02)."""
+    out = []
+    for a in argv:
+        out.append(re.split(r"[\\/]", a.rstrip("\\/"))[-1] if re.search(r"[\\/]", a) else a)
+    return out
+
+
 def save_meta(ctx: RunContext, extra: dict) -> None:
     meta = {"schema": SCHEMA_VERSION, "run_id": ctx.run_id, "official": ctx.official, "seed": ctx.seed,
             "groups": ctx.groups, "reps_override": ctx.reps, "only": ctx.only, "app_today": ctx.app_today,
             "bot_tag": ctx.bot_tag, "canary_source": ctx.canary_source, "canary_length": len(ctx.canary),
-            "argv": sys.argv[1:], **extra}
-    write_json(ctx.base_dir / "meta.json", meta)
+            "argv": safe_argv(sys.argv[1:]), **extra}
     if ctx.official:
         write_json(ctx.raw_dir / "meta.json", meta)
+        meta = scrub_paths(scrub(meta, ctx.canary))
+    write_json(ctx.base_dir / "meta.json", meta)
 

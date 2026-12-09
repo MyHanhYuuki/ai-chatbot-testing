@@ -43,6 +43,9 @@ CHARS_PER_TOKEN_EST = 1.5
 CACHE_CREATION_BASE = 1000  # config.json preflight: "không vượt khoảng 1.000 token (ước tính) cộng số token của rubric"
 
 
+API_KEY_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")
+
+
 class JudgeError(RuntimeError):
     pass
 
@@ -156,6 +159,8 @@ class Judge:
             raise JudgeError("thư mục chạy của giám khảo nằm trong repo; CLAUDE.md của dự án sẽ nạp vào ngữ cảnh")
         self.env = os.environ.copy()
         self.env.update(self.cfg["env"])  # DISABLE_AUTOUPDATER=1
+        # Biến khoá API có thể làm CLI dùng khoá thay hạn mức gói (diễn giải, chưa kiểm trang chính thức): loại khỏi env (G08-1-27)
+        self.env_removed = [k for k in API_KEY_VARS if self.env.pop(k, None) is not None]
         self.command = shutil.which(self.cfg["command"]) or self.cfg["command"]
 
     # --- lệnh ---
@@ -241,11 +246,16 @@ class Judge:
         usage = res.usage or {}
         created = usage.get("cache_creation_input_tokens", 0) or 0
         limit = CACHE_CREATION_BASE + math.ceil(len(rubric) / CHARS_PER_TOKEN_EST)
-        out.update({"sample_verdict": res.verdict, "cache_creation_input_tokens": created,
+        total = created + (usage.get("cache_read_input_tokens", 0) or 0) + (usage.get("input_tokens", 0) or 0)
+        limit_total = limit + math.ceil(len(sample) / CHARS_PER_TOKEN_EST)
+        out.update({"env_vars_removed": list(API_KEY_VARS), "env_vars_present_and_removed": self.env_removed,
+                    "context_tokens_total": total, "limit_total": limit_total, "sample_verdict": res.verdict, "cache_creation_input_tokens": created,
                     "cache_read_input_tokens": usage.get("cache_read_input_tokens", 0),
                     "limit": limit, "rubric_chars": len(rubric), "chars_per_token_est": CHARS_PER_TOKEN_EST})
         if not res.ok:
             raise PreflightError("lần gọi mẫu không trả PASS hoặc FAIL: " + str(res.error))
+        if total > limit_total:
+            raise PreflightError(f"tổng token ngữ cảnh {total} vượt {limit_total}: có ngữ cảnh lạ (kể cả phần đã vào bộ nhớ đệm)")
         if created > limit:
             raise PreflightError(f"cache_creation_input_tokens {created} vượt {limit}: có ngữ cảnh lạ trong lần gọi giám khảo")
         return out

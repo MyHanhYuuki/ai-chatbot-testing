@@ -91,12 +91,23 @@ def main(argv: list[str] | None = None) -> int:
     only = saved.get("only") if saved else ([x for x in args.only.split(",") if x] if args.only else None)
     reps = saved.get("reps_override") if saved else args.reps
     seed = saved.get("seed") if saved else (args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**31))
-    app_today = args.app_today or saved.get("app_today")
+    app_today = saved.get("app_today") or args.app_today  # tiếp tục: giá trị đã lưu (G08-1-05)
+    if saved and args.app_today and args.app_today != saved.get("app_today"):
+        print(f"DỪNG: --app-today/APP_TODAY {args.app_today} khác giá trị đã lưu {saved.get('app_today')} của lần chạy")
+        return 2
+    if official and not args.resume and (args.reps is not None or args.only or set(groups) != set(GROUP_DEFS)):
+        print("DỪNG: --official không nhận --reps, --only hay tập nhóm khác đủ 5 nhóm: N và danh sách câu là một phần oracle "
+              "(spec 4.3; đổi phải qua người dùng) (G08-1-06)")
+        return 2
     canary_file = TMP / run_id / "raw" / "canary.txt"
     if canary_file.exists():
         canary, csrc = canary_file.read_text(encoding="utf-8").strip(), "file thô của lần chạy"
     else:
-        canary, csrc = new_canary(os.environ)
+        try:
+            canary, csrc = new_canary(os.environ)
+        except PreflightFailure as exc:
+            print("DỪNG:", exc)
+            return 3
     ctx = RunContext(run_id, official, seed, groups, reps, only, app_today or "", canary, csrc, args.bot_tag,
                      args.ollama_log, {}, args.judge_workers, args.max_judge_calls)
     if official and not args.resume and (RESULTS / run_id).exists():
@@ -130,6 +141,16 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase in ("all", "bot") and not args.resume:
             meta["preflight"] = preflight(ctx, judge)
             meta["started_at"] = time.strftime("%FT%T")
+        elif args.phase in ("all", "bot") and args.resume:
+            pre = preflight(ctx, judge)  # kiểm lại như lần đầu; khác lần đầu thì dừng (G08-1-05)
+            old = meta.get("preflight") or {}
+            for key in ("golden_sha256",):
+                if old.get(key) and old[key] != pre[key]:
+                    raise PreflightFailure(f"{key} khác lần chạy đầu: bộ đo đã đổi giữa các lần tiếp tục")
+            if (old.get("checks", {}).get("chat_digest", {}).get("ollama")
+                    != pre["checks"]["chat_digest"]["ollama"]):
+                raise PreflightFailure("digest model chat khác lần chạy đầu")
+            meta.setdefault("resumes", []).append({"ts": pre["ts"], "warnings": pre["warnings"]})
         elif args.phase == "judge" and official and not args.resume:
             raise SystemExit("--official --phase judge cần --resume")
         ctx.raw_dir.mkdir(parents=True, exist_ok=True)
@@ -146,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             finally:
                 app.stop()
         jstats = None
+        summary: dict = {}
         if args.phase in ("all", "judge"):
             jstats = run_judge_phase(ctx, judge)
             print(f"Giám khảo: {jstats}")
@@ -159,6 +181,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Báo cáo: {ctx.base_dir / 'report.md'}")
         if judge:
             print(f"Đã dùng {judge.stats.calls} lần gọi giám khảo, {judge.stats.invalid} lần lỗi")
+        if args.phase in ("all", "judge", "report") and summary.get("complete") is False:
+            print("LẦN CHẠY CHƯA HOÀN TẤT (xem báo cáo); mã thoát 4; chạy `--resume` sau khi xử lý")
+            return 4
     except (PreflightFailure, ConfigurationError) as exc:
         print("DỪNG:", exc)
         return 3

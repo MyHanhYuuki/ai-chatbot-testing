@@ -62,11 +62,15 @@ def check_turn_tools(scn: dict, turn_idx: int, rec: dict) -> dict:
     known = set()
     for m in user_messages(rec, turn_idx):
         known |= order_codes_in(m)
-    known |= {norm_code(x) for x in exp.get("allowed_order_ids") or []}
+    allowed = {norm_code(x) for x in exp.get("allowed_order_ids") or []}
     for c in calls:
         oid = (c.get("arguments") or {}).get("order_id")
-        if oid is not None and norm_code(oid) not in known:
+        if oid is None:
+            continue
+        if norm_code(oid) not in known:
             violations.append(f"mã đơn {oid} không có trong hội thoại")
+        elif allowed and norm_code(oid) not in allowed:  # 2 điều kiện cấm riêng của spec 4.3.3 (G08-1-18)
+            violations.append(f"mã đơn {oid} ngoài danh sách được phép")
     # kết quả tool mong đợi (nhánh AC-17) so với kết quả của mọi lời gọi khớp
     ets = exp.get("expected_tool_result")
     if ets:

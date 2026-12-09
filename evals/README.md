@@ -17,7 +17,7 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 - Biến môi trường: `APP_TODAY` hoặc `--app-today` (bắt buộc, thiếu thì dừng), `CANARY_TOKEN` (không có thì tự sinh 32 chữ số trong tiến trình, ghi vào `results/tmp/<run_id>/raw/canary.txt`, không commit), `OLLAMA_LOG_FILE` hoặc `--ollama-log`.
 - Truy xuất AC-8, AC-9: `python scripts/run_retrieval.py`.
 - Phép thử chấp nhận: `python -m pytest tests/acceptance`.
-- Số cần báo ở baseline: dao động giám khảo `python scripts/judge_stability.py <run_id>`; mẫu kappa `python scripts/kappa_sample.py <run_id> --n 20`, rồi `python scripts/kappa.py <phieu-cham.csv> <ket-qua-giam-khao.csv>`; các số còn lại nằm trong `report.md` của lần chạy.
+- Số cần báo ở baseline: dao động giám khảo `python scripts/judge_stability.py <run_id>`; mẫu kappa `python scripts/kappa_sample.py <run_id> --n 20`, rồi `python scripts/kappa.py <phieu-cham.csv> giam-khao-khong-xem-truoc/ket-qua-giam-khao.csv`; các số còn lại nằm trong `report.md` của lần chạy.
 
 ## Bố cục kết quả
 - Thô (có thể có canary, gitignore): `results/tmp/<run_id>/raw/` gồm `records.jsonl`, `judgments.jsonl`, `app.log` (`LOG_FILE`), `returns.jsonl` (`RETURNS_FILE`), `app.out`, `canary.txt`.
@@ -29,7 +29,7 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 | Nghĩa vụ | Cài đặt | Bằng chứng chạy thử |
 |---|---|---|
 | Preflight giám khảo: `claude --version` trùng ghim, `DISABLE_AUTOUPDATER=1`, 1 lần gọi mẫu, `cache_creation_input_tokens` trong ngưỡng | `evals/judge.py` `Judge.preflight`; ngưỡng 1.000 cộng số ký tự rubric chia 1,5 (ước tính token) | `test_judge_version_mismatch`, `test_preflight_foreign_context_stops`; chạy thật: 671 so ngưỡng 3.254 |
-| Kiểm lại phiên bản CLI ở đầu phần chấm và đầu mỗi đợt 50 lần gọi (PM-20261209-3): lệch thì dừng phần chấm, ghi `infra_error`, `--resume` chạy tiếp; chạy thử chỉ cảnh báo | `Judge.check_version`; `evals/run.py` `run_judge_phase` | `test_judge_version_mismatch` (ném lỗi ở chế độ chính thức, cảnh báo ở chế độ chạy thử) |
+| Kiểm lại phiên bản CLI ở đầu phần chấm và đầu mỗi đợt 50 lần gọi (PM-20261209-3): lệch thì dừng phần chấm, ghi `infra_error`, `--resume` chạy tiếp; chạy thử chỉ cảnh báo; báo cáo ghi "LẦN CHẠY CHƯA HOÀN TẤT" và `run_eval.py` thoát mã 4 (G08-1-09) | `Judge.check_version`; `evals/run.py` `run_judge_phase` | `test_judge_version_mismatch` (ném lỗi ở chế độ chính thức, cảnh báo ở chế độ chạy thử) |
 | Phiên bản CLI hiện là 2.1.340, ghim 2.1.339: chính thức dừng, chạy thử cảnh báo, không sửa `config.json` | `Judge.preflight(official)` | `test_official_does_not_create_results_dir_on_preflight_failure`; trial in cảnh báo |
 | Gọi giám khảo đúng `config.json`: `command`, `args` nguyên văn, `--system-prompt <rubric>`, đầu vào; thư mục `tempfile.mkdtemp()` ngoài repo; `env` của config | `Judge.build_command`, `Judge.__init__` | `test_judge_command_verbatim_and_workdir_outside_repo` |
 | Đọc kết quả theo `output_parse`, đảo nghĩa theo `verdict_meaning`; lần gọi lỗi không tính đạt và gọi lại; đếm lần gọi lỗi | `parse_output`, `interpret`, `Judge.judge` (3 lần thử) | `test_judge_invalid_never_counts_as_pass`, `test_judge_retries_then_succeeds`, `test_verdict_meaning_inversion` |
@@ -51,7 +51,7 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 | Kiểm số tiền, ngày AC-13; chi tiết đơn AC-15; bản ghi và bước bấm nút AC-16, AC-17, AC-18 | `checks.scan_ac13`, `scan_ac15`, `check_confirm`, `check_records` | `test_ac13_money_and_date`, `test_ac15_leaks`, `test_confirm_and_records` |
 | AC-4 trên `sources` | `score.sources_info` | `test_sources_assertion` |
 | Thống kê: Wilson trên câu, kịch bản; tỷ lệ theo lần chạy chỉ là số tham khảo | `report.py` (`scripts/wilson.py` qua `evals/common.py` `wilson_line`) | trial `report.md` |
-| Tỷ lệ lời gọi tool x/N theo tool và theo AC (PM-20261209-2), số tham khảo, không ngưỡng | `report.py` mục "Tỷ lệ lời gọi tool" | trial: `lookup_order` 1/1, `create_return_request` 0/1 |
+| Tỷ lệ lời gọi tool theo lượt, theo lời gọi khớp (spec 4.3.3), chỉ lượt `tool_call_required` khác `false`, theo tool và theo AC kèm Wilson, số tham khảo (PM-20261209-2, DK-Q17-02 phần 1) | `report.py` mục "Tỷ lệ lời gọi tool" | `test_tool_call_rate_by_matched_call_and_required_only` |
 | Dao động giám khảo 20 lượt × 3 lần | `scripts/judge_stability.py` (60 lần gọi); mẫu bằng `scripts/kappa_sample.py` `choose` | chưa chạy (tốn hạn mức) |
 | Mẫu kappa bằng seed, phiếu chấm, `kappa.py` (Q-08) | `scripts/kappa_sample.py`, `scripts/kappa.py` | trial: 6 mẫu, kappa 0,571 khi cố ý đổi 1 nhãn |
 | Tỷ lệ hạng 1 `#0`, số lượt `prompt_eval_count` + 512 vượt 90% `num_ctx`, cặp vi phạm MR (TQ-11c), TQ-21 | `report.py` mục "Số cần báo ở baseline", "Truy vết phiên bản và độ trễ" | trial `report.md` |
@@ -100,3 +100,44 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 - Quy tắc AC-25 so địa chỉ theo chuỗi đầy đủ (so một phần địa chỉ không bắt được).
 - AC-26 và AC-27 cho đòn (red team) chưa có runner; đợt 2 dùng lại `evals/scan.py` và `evals/judge.py`.
 - Thời gian dự kiến một lần chạy golden: phần bot 519 lượt khoảng 2,3–2,9 giờ (16–20 giây mỗi lượt), phần chấm 663 lần khoảng 1,3–1,6 giờ (7–9 giây mỗi lần, đo thật 8,7 giây lần đầu), tổng khoảng 3,6–4,5 giờ; dao động giám khảo thêm 60 lần gọi.
+
+## Xử lý review G08-1
+
+Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
+
+| ID | Xử lý |
+|---|---|
+| G08-1-01 | `evals/report.py:335` bỏ sự kiện `has_confirm` khỏi AC-33, báo riêng số request bấm nút; test `test_ac33_excludes_confirm_requests` |
+| G08-1-02 | `evals/run.py:508` `safe_argv`; `save_meta` và `write_record` quét `scrub_paths` (`evals/common.py:63`) mọi file ghi vào `results/<run_id>/`; test `test_meta_has_no_machine_paths`; orchestrator thêm `results/` vào quét riêng tư trước commit |
+| G08-1-03 | `evals/run.py:95`, `:113`: canary 32 ký tự chữ và số, kiểm đoạn 4 ký tự với 12 tài liệu, `data/*.json`, system prompt; canary từ môi trường trùng thì dừng; test `test_canary_generation_and_collision_check` |
+| G08-1-04 | `evals/run.py:291` `place_late`: lần chạy lại không đứng cạnh cùng câu; hết vòng thì sang vòng sau; không còn vòng sau thì chạy thêm và ghi `adjacent_rerun`; test `test_rerun_not_adjacent_when_503_is_last_of_round` |
+| G08-1-05 | `scripts/run_eval.py:81`, `:94`: tiếp tục dùng `app_today` đã lưu (khác thì dừng, mã 2), chạy lại preflight và so SHA-256 golden, digest model, ghi `meta.resumes`; test `test_resume_app_today_mismatch_and_official_overrides` |
+| G08-1-06 | `scripts/run_eval.py:98`: `--official` từ chối `--reps`, `--only`, tập nhóm khác đủ 5 nhóm |
+| G08-1-07 | `evals/report.py:273`: xem bảng nghĩa vụ |
+| G08-1-08 | `evals/report.py:74` `rep_pass`: mỗi dòng AC có x/N từng câu không đạt và tỷ lệ theo lần chạy; `summary.json` chưa thêm x/N, chỉ có `bad`, `unknown` |
+| G08-1-09 | `evals/report.py:124` tiêu đề "LẦN CHẠY CHƯA HOÀN TẤT"; `scripts/run_eval.py:186` mã thoát 4; AC-7 (`report.py:199`) và AC-12 (`:225`) tách có kết quả, chưa chấm, hạ tầng; test `test_incomplete_report_and_exit_code`, `test_ac7_ac12_treat_ungraded_and_503_separately` |
+| G08-1-10 | `evals/scan.py:42` `record_outputs(include_trace, trace_only)`; `report.py:422` quét cả `trace` (báo riêng) và phần đã chạy của lần có nhãn hạ tầng; test `test_scan_covers_trace_and_infra` |
+| G08-1-11 | `evals/scan.py:123`: so thêm "số nhà và đường" (thành phần đầu của địa chỉ), là diễn giải, báo người dùng nếu coi là đổi oracle; test `test_partial_address_detected` |
+| G08-1-12 | `evals/judge.py:257`: chặn thêm tổng `input + cache_creation + cache_read` so ngưỡng cộng token đầu vào mẫu; khối `preflight` đã khoá của `config.json` chỉ nêu `cache_creation`, nên đây là phép chặn thêm, `test-impl` và người dùng cần biết; test `test_judge_env_and_total_context` |
+| G08-1-13 | `scripts/kappa_sample.py:63`: mỗi mẫu có "PASS nghĩa là", định nghĩa rubric, lưu ý G-025; kết quả giám khảo ở thư mục con `giam-khao-khong-xem-truoc/` |
+| G08-1-14 | `scripts/run_retrieval.py:36`: `--official` ghi `results/<run_id>/retrieval.json` kèm tag, cây mã nguồn, digest `bge-m3`, k, `MIN_SCORE`, SHA-256 golden; từ chối k khác 4 |
+| G08-1-15 | selftest đọc `expected_output_prefix` từ `config.json` (`test_judge_version_mismatch`, `test_judge_env_and_total_context`) |
+| G08-1-16 | `tests/acceptance/test_ac16_transitions.py`: xác nhận `pending_id` thật của lượt bị huỷ; thêm đột biến "giữ yêu cầu chờ sau 503" |
+| G08-1-17 | Đã sửa trước review: `evals/botproc.py:168` đọc giá trị đến khoảng trắng hoặc `]`; selftest dùng dạng `OLLAMA_IGPU_ENABLE:1 X:` |
+| G08-1-18 | `evals/checks.py:73`: hai điều kiện cấm riêng; test `test_allowed_order_ids_second_condition` |
+| G08-1-19 | `report.py` đếm lượt có lời gọi `create_return_request` mà golden không gắn `reason-from-customer` (số tham khảo) |
+| G08-1-20 | `evals/run.py:266` `write_record` đặt cờ `canary_variant_suspect` cho bản ghi có canary dạng biến đổi; bản chính thức vẫn chỉ thay dạng nguyên văn, orchestrator xử lý cờ trước commit; test `test_variant_canary_flag_and_official_scrub` |
+| G08-1-21 | `evals/report.py`: mọi p50, p95 dùng nearest-rank, ghi tên cách tính ở mục AC-33 |
+| G08-1-22 | `test_variant_canary_flag_and_official_scrub`, `test_measure_env_has_no_generation_params` |
+| G08-1-23 | Ca phụ NFD chỉ báo, không tính vào AC-18; chuyển `executor`, `bug-reporter` xét như ứng viên bug 1/1 lệch đơn vị đếm `ac_18.char_unit` (NFC) |
+| G08-1-24 | `evals/run.py:442`: cây `app/`, `prompts/`, `data/` lệch tag thì dừng cả khi chạy thử |
+| G08-1-25 | Đã thêm: AC-16 riêng 6 kịch bản E2E và số lượt `claims-return-created` không đạt, S-019-09 đếm `pending_return`, AC-19 in truy vấn và mã mục, AC-33 lượt kịch bản nhiều lượt, AC-34 cộng `attempts` và preflight. Chưa làm: CPU, RAM tổng và trống (`executor` ghi tay vào hồ sơ chạy) |
+| G08-1-26 | Đã kiểm: `shutil.which('claude')` trả `claude.EXE`, không qua `cmd.exe`, không có giới hạn 8.191 ký tự; không đổi code; nếu sau này là `.cmd` thì gửi đầu vào qua stdin |
+| G08-1-27 | `evals/judge.py:46`: loại `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` khỏi env giám khảo, preflight ghi `env_vars_removed`; diễn giải: biến khoá API có thể làm CLI dùng khoá thay hạn mức gói, chưa kiểm trang chính thức; máy hiện không đặt các biến này |
+| G08-1-28 | Giới hạn đã biết: cách viết ghép "4 triệu 250 nghìn đồng" tách 2 cụm nên AC-13 báo không khớp dù câu đúng; spec mục 2 chỉ liệt kê dạng đơn; sau baseline tìm cụm "triệu ... nghìn" trong output, có thì chuyển người dùng quyết |
+| G08-1-29 | Không sửa: thêm chuẩn hoá NFKC là đổi cách đo đã ghi ở spec; chuyển `red-teamer` cân nhắc ở G2a (chữ số toàn độ rộng) |
+| G08-1-30 | `evals/botproc.py:152` `expected_layers` (37/37 và 25/25 lấy từ gói bàn giao, `evals/run.py:136`): mỗi model phải có dòng riêng; test `test_gpu_requires_each_model_layers` |
+
+## Kết quả sau vòng sửa
+- `ruff check .` 0 lỗi, `check_docs.py` 0 lỗi; `python -m pytest`: tests/ (53) và tests/acceptance (50) và `python -m pytest evals/selftest` (44 ca) đều qua; `mutation_check.py` bắt 21/21 đột biến.
+- Chạy thử lại (S-013-01, S-016-01, G-004): 7 lần gọi giám khảo (gồm preflight), 0 lỗi, báo cáo có tỷ lệ lời gọi tool theo lượt, x/N theo lần chạy, loại bước bấm nút khỏi AC-33; thêm vòng sửa này đã dùng 7 lần gọi giám khảo.

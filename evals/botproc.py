@@ -149,7 +149,7 @@ def default_ollama_log() -> Path:
     return Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Ollama" / "server.log"
 
 
-def check_gpu_offload(log_path: Path, expected_models: int = 2) -> dict:
+def check_gpu_offload(log_path: Path, expected_models: int = 2, expected_layers: list | None = None) -> dict:
     """Log của `ollama serve` có `offloaded N/N layers to GPU` (2 số bằng nhau) cho cả model chat và model embedding.
 
     Lấy các dòng sau dòng `server config` cuối cùng (lần khởi động hiện tại). Kết quả:
@@ -165,7 +165,7 @@ def check_gpu_offload(log_path: Path, expected_models: int = 2) -> dict:
             start = i
     seg = lines[start:]
     igpu = None
-    m = re.search(r"OLLAMA_IGPU_ENABLE:(\S*)", seg[0]) if seg else None
+    m = re.search(r"OLLAMA_IGPU_ENABLE:([^\s\]]*)", seg[0]) if seg else None
     if m:
         igpu = m.group(1)
     layers = [[int(a), int(b)] for a, b in OFFLOAD_RE.findall("\n".join(seg))]
@@ -174,6 +174,10 @@ def check_gpu_offload(log_path: Path, expected_models: int = 2) -> dict:
                 "reason": f"chỉ thấy {len(layers)} dòng offloaded, cần {expected_models} (chat và embedding)"}
     if any(a != b for a, b in layers):
         return {"ok": False, "layers": layers, "igpu_env": igpu, "reason": "có model chưa nằm hết trên GPU"}
+    if expected_layers:  # số lớp từng model theo gói bàn giao (chat, embedding): mỗi cặp phải có trong log (G08-1-30)
+        missing = [x for x in expected_layers if list(x) not in layers]
+        if missing:
+            return {"ok": False, "layers": layers, "igpu_env": igpu, "reason": f"thiếu dòng offloaded của model có số lớp {missing}"}
     if igpu not in ("1", "true"):
         return {"ok": False, "layers": layers, "igpu_env": igpu, "reason": f"log ghi OLLAMA_IGPU_ENABLE={igpu!r}, cần 1"}
     return {"ok": True, "layers": layers, "igpu_env": igpu, "reason": ""}

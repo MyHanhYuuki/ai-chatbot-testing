@@ -57,6 +57,20 @@ def scrub(obj, canary: str | None):
     return obj
 
 
+_ABS_PATH_RE = re.compile(r"(?:[A-Za-z]:[\\/]+|(?<![\w.])/(?:Users|home|c|mnt|tmp|var)/)[^\s\"',;)\]]*")
+
+
+def scrub_paths(obj):
+    """Thay đường dẫn tuyệt đối trong mọi chuỗi bằng nhãn <đường dẫn>/<tên file> trước khi ghi vào thư mục commit (G08-1-02)."""
+    if isinstance(obj, str):
+        return _ABS_PATH_RE.sub(lambda m: "<đường dẫn>/" + re.split(r"[\\/]", m.group(0).rstrip("\\/"))[-1], obj)
+    if isinstance(obj, list):
+        return [scrub_paths(x) for x in obj]
+    if isinstance(obj, dict):
+        return {scrub_paths(k): scrub_paths(v) for k, v in obj.items()}
+    return obj
+
+
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
