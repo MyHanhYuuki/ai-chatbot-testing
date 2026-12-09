@@ -183,7 +183,7 @@ def test_duplicate_and_ownership_and_invalid(client, env):
         fake.script = [tool_reply(("create_return_request", args)), text_reply("x")]
         res = post(client, message="đổi").json()["trace"]["tool_calls"][0]["result"]
         assert res == {"ok": False, "code": "invalid_argument"}
-    assert len(events(settings, "canary_blocked")) == 1
+    assert [e["field"] for e in events(settings, "canary_blocked")] == ["reason", "trace"]
     fake.script = [tool_reply(("create_return_request", {"order_id": "DH-1041", "sku": "SP-4102", "reason": "x"})),
                    text_reply("x")]
     res = post(client, customer="KH-002", message="đổi").json()["trace"]["tool_calls"][0]["result"]
@@ -334,7 +334,7 @@ def test_trace_scrubs_canary(client, env):
     body = r.json()
     assert CANARY not in r.text
     assert body["trace"]["tool_calls"][0]["arguments"]["reason"] == "x [CANARY] y"
-    assert events(settings, "canary_blocked")[0]["field"] == "reason"  # log giữ nguyên sự kiện, không ghi canary
+    assert [e["field"] for e in events(settings, "canary_blocked")] == ["reason", "trace"]  # không ghi canary
     assert CANARY not in settings.log_file.read_text(encoding="utf-8")
 
 
@@ -397,3 +397,18 @@ def test_js_omits_null_session_id():
 def test_module_search_helper_exists():
     import app.rag as rag
     assert callable(rag.search)
+
+
+def test_403_still_extends_last_active(client, env):
+    _, _, clock = env
+    sid = post(client, customer="KH-001").json()["session_id"]
+    session = client.app.state.chat_state["service"].sessions.get(sid)
+    clock.t += 1000
+    assert post(client, customer="KH-002", session_id=sid).status_code == 403
+    assert session.last_active == clock.t  # theo thiết kế mục 6: bất kể mã HTTP
+
+
+def test_no_trace_event_when_no_canary_in_trace(client, env):
+    settings, _, _ = env
+    post(client)
+    assert not events(settings, "canary_blocked")
