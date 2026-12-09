@@ -31,7 +31,7 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
 | | `script-gen` | Viết cấu hình đo (promptfoo, script), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
-| | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng), hạ tầng; không có nhãn "chập chờn" | Sonnet |
+| | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng; sửa làm đổi cách chấm đã khoá là lỗi bộ đo, người dùng quyết, DK-Q16-02), hạ tầng; không có nhãn "chập chờn" | Sonnet |
 | | `bug-reporter` | Viết bug report có tỷ lệ tái hiện (cùng oracle với lần đo), phiên bản model/prompt, mã OWASP; theo dõi vòng đời bug | Sonnet |
 | QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam (chủ sở hữu `redteam/` và `evals/redteam*.yaml`) | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
