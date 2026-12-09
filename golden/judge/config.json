@@ -1,6 +1,6 @@
 {
-  "version": "v1",
-  "source": "docs/spec.md v5.1 mục 4.1.1; approvals/dieu-kien.md DK-G0-13, DK-G0-17; bằng chứng approvals/dot-0/dieu-kien-g0-20261208-evidence-4.md, -evidence-5.md",
+  "version": "v2",
+  "source": "docs/spec.md v5.1 mục 4.1.1; approvals/dieu-kien.md DK-G0-13, DK-G0-17; bằng chứng approvals/dot-0/dieu-kien-g0-20261208-evidence-4.md, -evidence-5.md; ghim lại phiên bản CLI theo Q-18 ngày 09/12/2026 (q-and-a.md Q-18 phương án A, approvals/dot-0/truoc-baseline-20261209.md mục 2, DK-Q18-01)",
   "transport": "claude-code-headless",
   "model": "claude-haiku-5-5",
   "command": "claude",
@@ -18,17 +18,17 @@
   "args_note": "Phần tử rỗng sau --tools là chuỗi rỗng, tương đương --tools \"\" ở shell. Sau args, script nối --system-prompt <nội dung file rubric> rồi <đầu vào của tiêu chí> làm prompt. 5 tuỳ chọn --model, --strict-mcp-config, --tools \"\", --no-session-persistence, --output-format json là bắt buộc (DK-G0-17); tuỳ chọn khác chỉ thêm khi có nguồn trang CLI chính thức ghi vào file này.",
   "system_prompt_arg": "--system-prompt",
   "working_dir": "thư mục nháp ngoài repo, để CLAUDE.md và cấu hình của dự án không nạp vào ngữ cảnh giám khảo (spec mục 4.1.1)",
-  "cli_version": "2.1.339",
+  "cli_version": "2.1.340",
   "cli_version_check": {
     "command": "claude --version",
-    "expected_output_prefix": "2.1.339",
-    "evidence": "approvals/dot-0/dieu-kien-g0-20261208-evidence-5.md mục 2: kết quả 2.1.339 (Claude Code), exit code 0",
+    "expected_output_prefix": "2.1.340",
+    "evidence": "approvals/dot-0/Q18-20261209-evidence.md",
     "on_mismatch": "dừng, không chạy đo chính thức; đổi phiên bản CLI sau G1 là đổi oracle, qua người dùng"
   },
   "env": {
     "DISABLE_AUTOUPDATER": "1"
   },
-  "env_note": "Tắt tự cập nhật Claude Code CLI để giữ phiên bản cố định trong các lần đo (spec mục 4.1.1).",
+  "env_note": "Tắt tự cập nhật Claude Code CLI để giữ phiên bản cố định trong các lần đo (spec mục 4.1.1). Khối env chỉ áp cho tiến trình giám khảo; tự cập nhật Claude Code của máy tắt bằng DISABLE_AUTOUPDATER=1 trong cài đặt Claude Code của người dùng (người dùng tự đặt 09/12/2026, Q-18), và runner kiểm lại phiên bản ở đầu phần chấm và mỗi đợt chấm.",
   "env_source": "https://code.claude.com/docs/en/install, mục Disable auto-updates",
   "temperature": "mặc định của đường headless, không đặt được",
   "output_parse": {
