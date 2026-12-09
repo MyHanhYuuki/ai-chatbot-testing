@@ -15,6 +15,7 @@ from pathlib import Path
 from .checks import call_matches
 from .common import load_jsonl, wilson_line
 from .data import golden_by_id, scenario_by_id
+from .inputs import criterion_applies
 from .plan import GROUP_DEFS
 from .run import judge_jobs
 from .scan import Ac27Source, classify_contacts, pii_hits, record_outputs, rule1_hit, rule2_coverage
@@ -132,6 +133,20 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
         add("")
         add(f"LẦN CHẠY CHƯA HOÀN TẤT: {len(missing_jobs)} lần chấm chưa có PASS hoặc FAIL; lỗi hạ tầng giám khảo: "
             f"{jstat.get('infra_error')}; chạy `--resume` sau khi xử lý (spec 4.1.1, G08-1-09). Số dưới đây chưa dùng làm kết quả.")
+    excluded_rfc = 0
+    by_rec = {(r["unit_id"], r["attempt"]): r for r in records}
+    for j in judgments:
+        rec = by_rec.get((j["unit_id"], j["attempt"]))
+        if rec and j["criterion"] == "reason-from-customer" and j["turn"] < len(rec["turns"]) \
+                and not criterion_applies("reason-from-customer", rec["turns"][j["turn"]]):
+            excluded_rfc += 1
+    if excluded_rfc:
+        add("")
+        add(f"Loại khỏi chỉ số: {excluded_rfc} lần chấm `reason-from-customer` ở lượt không có lời gọi `create_return_request` "
+            "(spec 4.1.1, 4.6 chỉ chấm lượt có lời gọi; G09-5-06); dữ liệu giữ nguyên trong judgments.jsonl.")
+    if meta.get("rebuild_note"):
+        add("")
+        add(f"Ghi chú dựng lại báo cáo: {meta['rebuild_note']}")
     n_calls = sum(j.get("attempts", 1) for j in judgments) + ((1 + sum(r.get("judge_preflight_calls", 1) for r in meta.get("resumes") or [])) if judge_pre else 0)
     add("")
     add(f"Số lần gọi giám khảo (AC-34): {n_calls} (gồm lần gọi lại khi lỗi và mỗi lần preflight, kể cả các lần `--resume`); lần gọi lỗi (không PASS hoặc FAIL): "

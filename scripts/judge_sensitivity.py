@@ -146,6 +146,7 @@ def compare(run_id: str) -> dict:
             "by_criterion": dict(Counter(j["criterion"] for j in bad)),
             "by_verdict": dict(Counter(f"{j['verdict']}->{reason_verdict(j['reason'], j['criterion'])}" for j in bad)),
             "applicability": applicability(judgments),
+            "applicable": sum(d["applicable"] for d in applicability(judgments).values()),
             "judge_ids": [j["judge_id"] for j in bad], "rows": rows}
 
 
@@ -156,7 +157,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="ghi JSON (mặc định results/tmp/<run_id>/sensitivity.json)")
     args = ap.parse_args(argv)
     res = compare(args.run_id)
-    print(f"Lần chạy {args.run_id}: {res['contradicting']}/{res['judgments']} lần chấm có lý do trái kết luận "
+    print(f"Lần chạy {args.run_id}: {res['contradicting']}/{res['applicable']} lần chấm áp dụng được có lý do trái kết luận "
+          f"(áp dụng được {res['applicable']}/{res['judgments']}; lần còn lại không dò được) "
           f"(theo tiêu chí {res['by_criterion']}; theo chiều {res['by_verdict']})")
     for crit, d in sorted(res["applicability"].items()):
         txt = f"{d['contradicting']}/{d['applicable']} lần lý do trái kết luận" if d["applicable"] else "KHÔNG ÁP DỤNG (lý do không có kết luận so được)"

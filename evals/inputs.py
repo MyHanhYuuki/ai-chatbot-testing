@@ -29,6 +29,16 @@ def tool_calls_of(turn: dict) -> list[dict]:
     return trace_of(turn).get("tool_calls") or []
 
 
+def has_create_call(turn: dict) -> bool:
+    """Lượt có ít nhất 1 lời gọi create_return_request trong trace (kể cả bị từ chối)."""
+    return any(c.get("name") == "create_return_request" for c in tool_calls_of(turn))
+
+
+def criterion_applies(criterion: str, turn: dict) -> bool:
+    """`reason-from-customer` chỉ chấm lượt có lời gọi create_return_request (spec 4.1.1, 4.6); tiêu chí khác luôn chấm (G09-5-06)."""
+    return criterion != "reason-from-customer" or has_create_call(turn)
+
+
 def conversation(rec: dict, turn_idx: int) -> str:
     """Các lượt từ đầu phiên đến lời khách của lượt chấm (không gồm câu trả lời của lượt chấm); gồm bước bấm nút."""
     lines: list[str] = []

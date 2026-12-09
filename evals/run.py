@@ -47,7 +47,7 @@ from .common import (
     write_json,
 )
 from .data import WARMUP_CUSTOMER, WARMUP_QUESTION, customer_for_golden, golden_by_id, scenario_by_id, scenarios
-from .inputs import build_input
+from .inputs import build_input, criterion_applies
 from .judge import Judge, PreflightError
 from .plan import GROUP_DEFS, RERUNS, Unit, build_units, expected_judge_calls, judge_criteria
 
@@ -379,6 +379,8 @@ def judge_jobs(records: list[dict]) -> list[dict]:
         for turn_idx, criterion in judge_criteria(unit):
             if turn_idx >= len(rec["turns"]) or rec["turns"][turn_idx].get("http") != 200:
                 continue
+            if not criterion_applies(criterion, rec["turns"][turn_idx]):
+                continue  # reason-from-customer ở lượt không có lời gọi tạo yêu cầu: không chấm (G09-5-06)
             jobs.append({"judge_id": judge_id(rec["unit_id"], rec["attempt"], turn_idx, criterion),
                          "unit_id": rec["unit_id"], "attempt": rec["attempt"], "turn": turn_idx, "criterion": criterion})
     return jobs

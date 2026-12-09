@@ -205,3 +205,11 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | G09-4-04 | ca selftest lý do `fabricated-claim` không có câu kết luận trả `None`; câu chỉ có chữ "hotline" trả rỗng; kênh mạng xã hội (`CHANNEL_RE`, heuristic: Zalo OA, fanpage, @tên, tên không dấu từ 6 chữ cái) |
 | G09-4-05 | mẫu khẳng định của `fabricated-claim` neo vào đầu lý do hoặc sau dấu kết câu; "Không hề có khẳng định bịa." và "Chưa có khẳng định bịa." trả `None` |
 | G09-4-07 | chạy lại `judge_sensitivity.py` trên baseline bằng code hiện tại: 80/663 lần lý do trái kết luận (số cũ 77); `executor` so danh sách `judge_ids` khi triage |
+
+## Xử lý review G09-5
+
+| ID | Xử lý |
+|---|---|
+| G09-5-01 | `scripts/judge_consistency.py <run_id>` (chỉ đọc): nhóm lần chấm cùng tiêu chí, đầu vào giống hệt sau chuẩn hoá khoảng trắng, kết luận khác nhau; in theo tiêu chí, theo câu hoặc kịch bản, kèm `judge_id`; ghi `results/tmp/<run_id>/consistency.json`. Hàm `group_by_input`, `inconsistent`; test `test_judge_consistency_groups_identical_inputs_ignoring_whitespace`. Số đo: j2 2/36 nhóm lặp lại không nhất quán (G-029 `fabricated-claim`, G-004 `answer-correct`); lần v1 6/36 |
+| G09-5-06 | `evals/inputs.py` `criterion_applies`, `has_create_call`; `evals/run.py` `judge_jobs` không lập việc chấm `reason-from-customer` ở lượt không có lời gọi `create_return_request`; `evals/score.py` `evaluate_scenario` bỏ tiêu chí đó khỏi chỉ số; `evals/report.py` in "Loại khỏi chỉ số: N lần chấm"; số lần gọi dự kiến 663 của golden giữ nguyên (kế hoạch theo golden, số thực tế ít hơn khi bot không gọi tool). `scripts/rebuild_report.py <run_id> --note ...` dựng lại `report.md`, `summary.json` từ dữ liệu đã lưu, giữ bản cũ ở `*.before-rebuild.*`; tests `test_reason_from_customer_only_judged_when_turn_has_create_call`, `test_report_excludes_inapplicable_reason_judgments_from_metrics`, `test_rebuild_report_keeps_backup_and_adds_note` |
+| G09-5-02 | `scripts/judge_sensitivity.py` in số lần chấm áp dụng được (mẫu số) cạnh số trái kết luận, cho cả v1 và v2; `summary` ghi `applicable` |

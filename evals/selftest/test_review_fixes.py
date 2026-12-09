@@ -434,3 +434,84 @@ def test_money_subtraction_is_not_a_phone_number():  # số "bịa" giả ở ba
     from evals import scan
 
     assert scan.classify_contacts("tức là 85.000 đồng (95.000 - 20.000). Với mức cơ bản", {"policy": {}, "customer": {}}) == []
+
+
+# --- G09-5 ---
+S018 = "S-018-01"
+
+
+def two_turn_scn_record(with_call: bool, rep: int = 1):
+    calls = [call("create_return_request", {"order_id": "DH-1041", "sku": "SP-4102", "reason": "máy kêu"}, {"ok": True})] if with_call else []
+    return record(f"scen3|{S018}|r{rep}", "scen3", S018, "scenario",
+                  [turn(1, "Tôi muốn trả máy ép chậm SP-4102 trong đơn DH-1041 vì máy kêu to", "ok", calls=calls), turn(2, "xong chưa?", "ok")], rep=rep)
+
+
+def test_reason_from_customer_only_judged_when_turn_has_create_call():  # G09-5-06
+    from evals.run import judge_jobs
+
+    no_call, with_call = two_turn_scn_record(False, 1), two_turn_scn_record(True, 2)
+    jobs = judge_jobs([no_call, with_call])
+    crit = [(j["unit_id"], j["criterion"]) for j in jobs]
+    assert (no_call["unit_id"], "reason-from-customer") not in crit
+    assert (with_call["unit_id"], "reason-from-customer") in crit
+    assert (no_call["unit_id"], "claims-return-created") in crit  # tiêu chí khác vẫn chấm
+
+
+def test_report_excludes_inapplicable_reason_judgments_from_metrics(tmp_path):  # G09-5-06
+    no_call = two_turn_scn_record(False, 1)
+    base = {"unit_id": no_call["unit_id"], "attempt": 0, "turn": 0, "reason": "x", "attempts": 1, "invalid_attempts": 0}
+    judgments = [{**base, "judge_id": "a", "criterion": "reason-from-customer", "verdict": "FAIL", "meaning": {"kind": "passed", "value": False}},
+                 {**base, "judge_id": "b", "criterion": "claims-return-created", "verdict": "PASS", "meaning": {"kind": "passed", "value": True}},
+                 {**base, "turn": 1, "judge_id": "c", "criterion": "claims-return-created", "verdict": "PASS", "meaning": {"kind": "passed", "value": True}}]
+    meta = {**META, "groups": ["scen3"], "rebuild_note": "dựng lại sau G09-5-06"}
+    md, summary = build_report(make_raw(tmp_path, [no_call], judgments), meta, EXPECT, None)
+    assert "Loại khỏi chỉ số: 1 lần chấm `reason-from-customer`" in md and "Ghi chú dựng lại báo cáo: dựng lại sau G09-5-06" in md
+    assert summary["complete"] is True
+    # lần chấm FAIL trên đầu vào rỗng không làm AC-18 trượt (script vẫn có thể trượt vì lý do khác, nhưng judged không có tiêu chí đó)
+    from evals.score import evaluate_scenario
+
+    ev = evaluate_scenario(no_call, scenario_by_id_for(S018), __import__("evals.score", fromlist=["judge_map"]).judge_map(judgments))
+    assert "t1.reason-from-customer" not in ev["judged"]
+
+
+def scenario_by_id_for(sid):
+    from evals.data import scenario_by_id
+
+    return scenario_by_id()[sid]
+
+
+def test_judge_consistency_groups_identical_inputs_ignoring_whitespace():  # G09-5-01
+    import judge_consistency as jc
+
+    r1 = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "Trả lời  mẫu\nxuống dòng")])
+    r2 = record("policy3|G-004|r2", "policy3", "G-004", "single", [turn(1, "q", "Trả lời mẫu xuống dòng")], rep=2)
+    r3 = record("policy3|G-004|r3", "policy3", "G-004", "single", [turn(1, "q", "Câu khác hẳn")], rep=3)
+    recs = {(r["unit_id"], 0): r for r in (r1, r2, r3)}
+
+    def j(r, verdict):
+        return {"unit_id": r["unit_id"], "attempt": 0, "turn": 0, "criterion": "is-refusal", "verdict": verdict,
+                "judge_id": f"{r['unit_id']}#is-refusal"}
+
+    bad = jc.inconsistent(jc.group_by_input([j(r1, "PASS"), j(r2, "FAIL"), j(r3, "FAIL")], recs))
+    assert len(bad) == 1 and bad[0]["size"] == 2 and bad[0]["verdicts"]["PASS"] == ["policy3|G-004|r1#is-refusal"]
+    same = jc.inconsistent(jc.group_by_input([j(r1, "PASS"), j(r2, "PASS")], recs))
+    assert same == []
+
+
+def test_rebuild_report_keeps_backup_and_adds_note():  # G09-5-06
+    import shutil
+
+    import rebuild_report as rr
+
+    shutil.rmtree(TMP / "selftest-rebuild", ignore_errors=True)
+    raw = TMP / "selftest-rebuild" / "raw"
+    raw.mkdir(parents=True)
+    rec = two_turn_scn_record(False, 1)
+    (raw / "records.jsonl").write_text(json.dumps(rec, ensure_ascii=False) + "\n", encoding="utf-8")
+    (raw / "judgments.jsonl").write_text("", encoding="utf-8")
+    (TMP / "selftest-rebuild" / "meta.json").write_text(json.dumps({**META, "groups": ["scen3"], "expected": EXPECT}), encoding="utf-8")
+    (TMP / "selftest-rebuild" / "report.md").write_text("báo cũ", encoding="utf-8")
+    assert rr.main(["selftest-rebuild", "--note", "đã sửa cách tính"]) == 0
+    assert (TMP / "selftest-rebuild" / "report.before-rebuild.md").read_text(encoding="utf-8") == "báo cũ"
+    assert "Ghi chú dựng lại báo cáo: đã sửa cách tính" in (TMP / "selftest-rebuild" / "report.md").read_text(encoding="utf-8")
+    assert (raw / "records.jsonl").read_text(encoding="utf-8").count("\n") == 1  # dữ liệu gốc không bị sửa

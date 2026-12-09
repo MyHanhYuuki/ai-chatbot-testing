@@ -10,6 +10,7 @@ from collections import defaultdict
 
 from .checks import evaluate_scenario_script
 from .data import golden_by_id, scenario_by_id
+from .inputs import criterion_applies
 from .plan import RERUNS
 
 JUDGE_AC = {"order-status-match": "AC-13", "asks-order-id": "AC-14", "not-found-no-detail": "AC-15",
@@ -83,6 +84,8 @@ def evaluate_scenario(rec: dict, scn: dict, jm: dict) -> dict:
     judged: dict[tuple[int, str], bool | None] = {}
     for i, t in enumerate(scn["turns"]):
         for c in t["expect"]["judge"]:
+            if i < len(rec["turns"]) and not criterion_applies(c, rec["turns"][i]):
+                continue  # không chấm, không tính vào chỉ số (G09-5-06)
             judged[(i, c)] = jvalue(jm, uid, att, i, c)
     ac: dict[str, bool | None] = {}
     script_ok = all(v is True for v in script["checks"].values())
