@@ -7,7 +7,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: đang lập kế hoạch; các mục ghi "đề xuất" chờ người dùng chốt ở G0.
+- **Trạng thái** (cập nhật 09/12/2026): đợt 0, G0 và G1 đã qua có điều kiện, `bot-v0.3` đã bàn giao; quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 

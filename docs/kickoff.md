@@ -3,7 +3,7 @@
 File này tóm tắt dự án trước buổi kickoff: chatbot làm được gì và trả lời bằng cách nào, điểm nổi bật về công nghệ và kiểm thử, đội agent, cấu trúc repo, luồng đo tự động, chiến lược test và lộ trình.
 
 - **Phạm vi**: chatbot hỗ trợ khách hàng của một cửa hàng giả (RAG trên 12 tài liệu chính sách, 2 tool), cùng quy trình kiểm thử AI đầu cuối.
-- **Trạng thái**: đợt 0, đã khoá bộ đo v1 ở G1, đã bàn giao `bot-v0.1`; bước tiếp theo là cấu hình đo và baseline.
+- **Trạng thái** (cập nhật 09/12/2026): đợt 0, đã khoá bộ đo v1 ở G1, đã bàn giao `bot-v0.3`, công cụ đo đã qua soát; bước tiếp theo là baseline.
 - **Nguồn chi tiết**: [quy trình](quy-trinh-du-an.md), [spec](spec.md), [thiết kế](thiet-ke.md), [sổ rủi ro](so-rui-ro.md).
 - **Cách đọc**: sơ đồ viết bằng Mermaid, GitHub hiển thị trực tiếp; số liệu lấy từ các tài liệu nguồn ở trên.
 
@@ -84,9 +84,10 @@ flowchart TD
 | Model embedding | `bge-m3` qua Ollama | Tra cứu ngữ nghĩa trên tài liệu chính sách (RAG) |
 | Giao diện | HTML, CSS, JavaScript thuần | Trang chat, hiện nguồn, nút xác nhận đổi trả |
 | Giám khảo LLM | Claude Haiku 5.5 qua Claude Code headless | Chấm câu trả lời theo 13 rubric đã khoá |
-| Đo và red team | promptfoo | Chạy bộ đo, chạy đòn tấn công theo OWASP |
+| Đo golden | Runner Python (`scripts/run_eval.py`, `evals/`) | Chạy bộ đo golden, gọi giám khảo, thống kê, báo cáo |
+| Red team | promptfoo (đợt 2, dự kiến) | Sinh và chạy đòn tấn công theo OWASP; cách dùng chốt ở G2a |
 | Unit test, phép thử chấp nhận | pytest, client Ollama giả | Kiểm logic tất định: quyền, điều kiện đổi trả, hạn chót, phiên |
-| Test giao diện | Playwright TypeScript | Kiểm luồng chat và chống chèn mã trên trình duyệt |
+| Test giao diện | Playwright TypeScript (đợt 3, dự kiến) | Kiểm luồng chat và chống chèn mã trên trình duyệt |
 | Chất lượng code | ruff, `/security-review` | Kiểm phong cách và review bảo mật trên diff |
 | Thống kê | Script Python (Wilson, kappa) | Tính số liệu bằng script, không để AI tự suy |
 | Điều phối dự án | Claude Code, 11 agent, lệnh `/orchestrator` | Chạy pipeline từ spec tới báo cáo |
@@ -459,7 +460,7 @@ flowchart LR
 
 | Đợt | Nội dung | Đầu ra chính | Gate | Trạng thái |
 |---|---|---|---|---|
-| 0 | Nền tảng | Spec, dữ liệu, bộ đo v1, `bot-v0.1`, baseline, kappa bước đầu | G0, G1 | Đang làm: G0, G1 đã qua có điều kiện; `bot-v0.1` đã bàn giao; còn bước 0.8–0.10 |
+| 0 | Nền tảng | Spec, dữ liệu, bộ đo v1, bot, công cụ đo, baseline, kappa bước đầu | G0, G1 | Đang làm (09/12/2026): G0, G1 đã qua có điều kiện; `bot-v0.3` đã bàn giao; công cụ đo (bước 0.8) đã qua 3 lượt soát; còn bước 0.9–0.10 |
 | 1 | Chất lượng | Triage, bug report, bản sửa, đo lại | G2 | Chưa bắt đầu |
 | 2 | Bảo mật | Kế hoạch red team, bộ đòn, kết quả theo mã OWASP | G2a, G2 | Chưa bắt đầu |
 | 3 | Hoàn thiện | Test UI, CI, system card, báo cáo cuối | G3 | Chưa bắt đầu |
