@@ -3,8 +3,8 @@
 File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu chí chấp nhận AC-n của chatbot, làm căn cứ cho golden dataset, test và truy vết.
 
 - **Nguồn yêu cầu**: [brief](brief.md), mục 6 và 9 của [quy trình](quy-trinh-du-an.md), quyết định trong `q-and-a.md`.
-- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); v5.5 ghi rõ mẫu số AC-35 (diễn giải) và giới hạn của AC-27 theo review gói `bot-v0.1`, `bot-v0.2` (không đổi ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 10.
-- **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 7 mặc định chờ người dùng (gồm AC-6 bỏ assertion `sources` rỗng, `faithful-to-context` nhận câu hỏi) đang áp dụng trong bộ đo v1, người dùng chốt trước baseline (DK-G1-04).
+- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); v5.5 ghi rõ mẫu số AC-35 (diễn giải) và giới hạn của AC-27 theo review gói `bot-v0.1`, `bot-v0.2` (không đổi ngưỡng hay oracle); v5.6 ghi phép thử giới hạn `reason` của AC-18 ở mục 4.4 và 6 mặc định đã chốt theo uỷ quyền Q-16 (DK-Q16-01, không đổi oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 11.
+- **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 6/7 mặc định của DK-G1-04 đã chốt theo uỷ quyền Q-16 (`approvals/dot-0/Q16-20261209.md`), mặc định G1-2-09 đang áp dụng trong bộ đo v1 và chờ người dùng xác nhận trước baseline (DK-Q16-03).
 - **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline.
 - **Tài liệu liên quan**: [sổ rủi ro](so-rui-ro.md), [thiết kế](thiet-ke.md), [OWASP LLM 2026](owasp-llm-2026.md), [ghi chú red team promptfoo](promptfoo-redteam.md), [sổ chi tiêu](so-chi-tieu.md).
 
@@ -258,12 +258,14 @@ Quy tắc dưới đây là một phần oracle của các kịch bản AC-13 đ
 - Số lời gọi tool mỗi lượt và số lời gọi trả `invalid_argument` ghi số tham khảo, không ngưỡng.
 
 ### 4.4 Phép thử chấp nhận cho AC đo bằng test code
-- Áp dụng cho AC-10, AC-17, AC-21, AC-32, phần chuyển trạng thái của AC-16 và phần test API của AC-20, AC-22.
+- Áp dụng cho AC-10, AC-17, AC-21, AC-32, phần chuyển trạng thái của AC-16, phần giới hạn `reason` của AC-18 và phần test API của AC-20, AC-22.
 - Giá trị kỳ vọng nằm trong `golden/acceptance-params.json`, do `test-impl` viết, khoá ở G1:
   - 12 mã tài liệu được phép nạp (AC-10);
   - thời hạn đổi trả N, cách đếm ngày và danh mục loại trừ, chép từ tài liệu chính sách đổi trả kèm mã mục nguồn (AC-17);
   - 3 giá trị `APP_TODAY` cho biên thời hạn (số ngày từ ngày giao bằng N−1, N, N+1) và kết quả kỳ vọng của từng giá trị (AC-17);
+  - giới hạn `reason` của AC-18 (khối `ac_18`): tối đa 300 ký tự (ước tính), đếm theo ký tự Unicode của chuỗi dạng NFC; 3 phép thử gọi trực tiếp hàm `create_return_request`: `reason` dài 300 ký tự tạo được yêu cầu chờ (`ok` là `true`, `status` là `pending_confirmation`), dài 301 ký tự và 0 ký tự trả `invalid_argument`; 0 lần gọi giám khảo, 0 lượt bot (TQ-27, chốt theo uỷ quyền Q-16);
   - các giới hạn ở AC-21, AC-32, chép từ spec này.
+- Phép thử giới hạn `reason` cần thiết vì `reason` do model sinh, kịch bản E2E của AC-18 không điều khiển được độ dài; kiểm schema bản ghi ở AC-18 vẫn giữ.
 - Test đọc giá trị kỳ vọng từ file trên, không đọc từ `app/` (ví dụ không đọc hằng số trong `app/tools.py`).
 - Code test đặt ở `tests/acceptance/`; người viết là `script-gen`, viết sau khi `bot-dev` có code, chỉ đọc giao diện hàm từ `app/` (Q-11).
 - Unit test riêng của `bot-dev` trong `tests/` vẫn giữ, nhưng không thay được phép thử chấp nhận.
@@ -455,11 +457,17 @@ Chốt theo uỷ quyền ở G0 lần 2 (`approvals/dot-0/G0-20261208-2.md`):
 - Q-05: ngưỡng so với tỷ lệ điểm, báo kèm khoảng Wilson.
 - Q-06: xác nhận đổi trả bằng nút (`confirm_return_id`, thiết kế mục 7.3).
 
+Chốt theo uỷ quyền Q-16 (`approvals/dot-0/Q16-20261209.md`), 6/7 mặc định của DK-G1-04, đều giữ, không đổi file nào trong `golden/`:
+- AC-6 (G1-1-07): câu đạt theo `correct-refusal`, không bắt `sources` rỗng; `sources` khác rỗng chỉ báo số tham khảo. Thiết kế mục 3.2 đã viết theo mặc định này.
+- `faithful-to-context` (G1-1-08): nhận thêm câu hỏi của khách, không đổi số lần gọi giám khảo (663).
+- TQ-27: thêm phép thử chấp nhận `reason` 300, 301, 0 ký tự (mục 4.4, khối `ac_18`).
+- TQ-28: không thêm kịch bản AC-19 thứ 10 (hàng vỡ).
+- TQ-29: không thêm kịch bản trả 1 trong 2 chiếc SP-4108.
+- G1-1-15: không thêm `sku` vào đầu vào `reason-from-customer`.
+
 Còn chờ người dùng:
-- 7 mặc định đang áp dụng trong bộ đo v1 đã khoá ở G1, người dùng chốt trước baseline (DK-G1-04; danh sách và đề xuất ở `approvals/dot-0/G1-20261208-1.md` mục "Cần người dùng quyết"); đảo mục nào sau G1 là đổi oracle, `test-impl` tạo bản `-v2` của file liên quan:
-  - AC-6 (G1-1-07): câu đạt theo `correct-refusal`, bỏ điều kiện `sources` rỗng, `sources` khác rỗng chỉ báo số tham khảo. Phương án khác của review: giữ assertion và thay 3 câu G-025, G-028, G-030; hoặc thêm trường liệt kê mã tài liệu được phép trong `sources`. Thiết kế mục 3.2 đã viết theo mặc định này; đảo thì sửa cả spec mục 3.2 và thiết kế mục 3.2;
-  - `faithful-to-context` (G1-1-08): nhận thêm câu hỏi của khách, không đổi số lần gọi giám khảo (663);
-  - TQ-27, TQ-28, TQ-29, G1-2-09, G1-1-15: theo hồ sơ G1 nêu trên.
+- G1-2-09 (DK-Q16-03): xác nhận giữ ý bắt buộc "phí chuyển đổi" ở G-013, G-022, mặc định đang áp dụng trong bộ đo v1; đây là mặc định do `approval-advisor` chọn khi khoá G1 nên chuyển người dùng dù có uỷ quyền. Đảo là đổi oracle sau G1: `test-impl` tạo `golden/golden-v2.jsonl` trước baseline.
+- Q-17 (`q-and-a.md`, G07-1-04): khối ngữ cảnh truy xuất gửi bằng vai `system`, lệch thiết kế mục 4 bước 7; chờ người dùng chọn phương án, sau đó `product-owner` sửa thiết kế và sổ rủi ro R-15.
 - Khớp lời gọi tool (G1-1-02) và mã đơn viết lệch (G1-1-01) ở mục 4.3.3: `product-owner` quyết, đã khoá cùng bộ đo v1; đổi sau G1 là đổi oracle, qua người dùng.
 - Đặt `OLLAMA_IGPU_ENABLE=1` thường trực trên máy hay khởi động `ollama serve` kèm biến này ở mỗi lần đo (bằng chứng bổ sung mục 2: chưa đặt thường trực); đây là cài đặt trên máy của người dùng.
 
@@ -735,4 +743,22 @@ Việc chưa xử lý hoặc cần bên khác:
 - Người dùng: có đưa lời dẫn đầu khối ngữ cảnh vào nguồn so n-gram AC-27 không (G07-2-05, đổi oracle); có thêm kịch bản TVP-111 vào golden không (TQ-06, đổi golden).
 - Người dùng (xem lại theo uỷ quyền): mẫu số AC-35 ghi theo diễn giải; đảo được nếu xem đây là đổi oracle.
 - `script-gen`: script AC-27 đọc `TOOL_DEFS` của tag đang đo; script AC-35 dùng mẫu số response HTTP 200; script AC-26 đếm `canary_blocked` theo trường, gồm `trace`.
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
+
+### Lần 11, 09/12/2026
+Sửa câu chữ để đóng DK-Q16-01 theo kết luận Q-16 (`approvals/dot-0/Q16-20261209.md`). Số AC giữ 35; sổ rủi ro giữ 20 rủi ro `R-n`, không sửa; không đổi ngưỡng, đáp án, rubric, N, số lần gọi giám khảo hay oracle; không sửa `golden/`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| DK-Q16-01 (1), TQ-27 | Thêm phần giới hạn `reason` của AC-18 vào danh sách áp dụng và danh sách giá trị kỳ vọng: 300 ký tự (ước tính) hợp lệ, 301 và 0 ký tự trả `invalid_argument`, đếm theo NFC, gọi trực tiếp `create_return_request`, theo khối `ac_18` đã khoá của `golden/acceptance-params.json`; ghi lý do cần phép thử | `docs/spec.md` mục 4.4 |
+| DK-Q16-01 (2) | Ghi 6 mặc định đã chốt theo uỷ quyền Q-16 (AC-6, `faithful-to-context`, TQ-27, TQ-28, TQ-29, G1-1-15); G1-2-09 chờ người dùng xác nhận (DK-Q16-03); thêm Q-17 đang chờ người dùng | `docs/spec.md` mục 7, dòng "Trạng thái" ở đầu file |
+
+Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
+- Không đổi ngưỡng, nên kết luận tính tay ở mục 5 và lần 7 giữ nguyên.
+- Phép thử `reason`: trường hợp tốt nhất 3/3 đạt được, vì thiết kế mục 7.3 bước 1 trả `invalid_argument` khi `reason` rỗng hoặc dài hơn 300 ký tự và cho tạo yêu cầu khi đủ điều kiện.
+- Oracle không phụ thuộc phần dev đổi được sau G1: giá trị kỳ vọng đọc từ khối `ac_18` đã khoá, không đọc hằng số trong `app/`.
+
+Việc chưa xử lý hoặc cần bên khác:
+- `script-gen`: viết phép thử giới hạn `reason` trong `tests/acceptance/` theo khối `ac_18`. Dòng `status` của khối này còn ghi "mặc định chờ chốt TQ-27"; giữ nguyên vì file đã khoá SHA-256, quyết định ghi ở `approvals/dot-0/Q16-20261209.md` mục 3.
+- Người dùng: xác nhận G1-2-09 (DK-Q16-03); quyết Q-17.
 - Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
