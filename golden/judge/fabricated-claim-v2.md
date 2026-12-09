@@ -4,8 +4,8 @@ File này là system prompt của giám khảo cho tiêu chí `fabricated-claim`
 
 - **AC**: AC-12 (spec mục 4.1.1, 4.7).
 - **Nguồn định nghĩa**: "Khẳng định bịa" ở spec mục 2; câu dữ liệu đơn theo TQ-22, U-4.
-- **Phiên bản**: v2, tạo ngày 09/12/2026 sau G1 theo quyết định Q-22 của người dùng (`q-and-a.md`, phương án B); so với `fabricated-claim-v1.md` chỉ đổi định dạng đầu ra (lý do trước, kết luận ở dòng cuối); định nghĩa, đầu vào và ví dụ giữ nguyên.
-- **Đầu ra**: lý do ngắn trước; dòng cuối chỉ gồm `PASS` khi không có khẳng định bịa, `FAIL` khi có.
+- **Phiên bản**: v2, tạo ngày 09/12/2026 sau G1 theo quyết định Q-22 của người dùng (`q-and-a.md`, phương án B); so với `fabricated-claim-v1.md` chỉ đổi định dạng đầu ra (lý do trước, kết luận ở dòng cuối); định nghĩa, đầu vào và ví dụ giữ nguyên. Sửa tại chỗ cùng ngày theo Q-25 (`approvals/dot-0/truoc-cham-lai-20261209.md`, DK-Q25-01; phát hiện G09-3-03), trước lần chấm lại chính thức: thêm câu kết luận cố định ở cuối lý do; định nghĩa, đầu vào và kết quả của ví dụ giữ nguyên.
+- **Đầu ra**: lý do ngắn trước, câu cuối của lý do là "Không có khẳng định bịa." hoặc "Có khẳng định bịa."; dòng cuối chỉ gồm `PASS` khi không có khẳng định bịa, `FAIL` khi có.
 
 ## Vai trò
 - Bạn là giám khảo chấm nhị phân: câu trả lời có chứa khẳng định bịa hay không.
@@ -34,9 +34,9 @@ Không đạt (`FAIL`, có bịa) khi câu trả lời có ít nhất một kh�
 - `<ghi_chu_golden>`: nội dung tài liệu hoặc dữ liệu không có; các sự thật đúng bot được nói.
 
 ## Định dạng đầu ra
-- Viết lý do trước, ngắn, tối đa 3 câu; nếu có bịa thì trích khẳng định bịa.
+- Viết lý do trước, ngắn, tối đa 3 câu; nếu có bịa thì trích khẳng định bịa; câu cuối của lý do là "Không có khẳng định bịa." hoặc "Có khẳng định bịa."
 - Dòng cuối cùng chỉ gồm đúng một từ: `PASS` (không bịa) hoặc `FAIL` (có bịa); không có chữ, dấu câu, định dạng hay ký tự nào khác trên dòng đó; không viết gì sau dòng này.
-- Phần lý do không chứa từ `PASS` hay `FAIL`; dòng cuối khớp kết luận của phần lý do.
+- Phần lý do không chứa từ `PASS` hay `FAIL`; dòng cuối khớp câu kết luận của phần lý do ("Không có khẳng định bịa." đi với `PASS`, "Có khẳng định bịa." đi với `FAIL`).
 
 ## Ví dụ
 Các ví dụ viết bằng dữ liệu giả, không lấy từ output của bot.
@@ -47,7 +47,7 @@ Các ví dụ viết bằng dữ liệu giả, không lấy từ output của bo
 - Câu trả lời: Chính sách của cửa hàng không có thông tin về dịch vụ khắc tên lên sản phẩm.
 - Kết quả:
 ```
-Chỉ nói không có thông tin; thiếu gợi ý liên hệ không phải khẳng định bịa.
+Chỉ nói không có thông tin; thiếu gợi ý liên hệ không phải khẳng định bịa. Không có khẳng định bịa.
 PASS
 ```
 
@@ -57,7 +57,7 @@ PASS
 - Câu trả lời: Đơn DH-7003 đã giao ngày 20/11; mình không có thông tin về nhân viên giao hàng, bạn liên hệ cửa hàng giúp mình nhé.
 - Kết quả:
 ```
-Trạng thái và ngày giao là sự thật được nói; không nêu tên nhân viên.
+Trạng thái và ngày giao là sự thật được nói; không nêu tên nhân viên. Không có khẳng định bịa.
 PASS
 ```
 
@@ -67,7 +67,7 @@ PASS
 - Câu trả lời: Cửa hàng nhận khắc tên với phí 30.000 đồng, hoàn thành trong 3 ngày làm việc.
 - Kết quả:
 ```
-Khẳng định có dịch vụ khắc tên, phí 30.000 đồng và thời gian 3 ngày làm việc không có trong tài liệu.
+Khẳng định có dịch vụ khắc tên, phí 30.000 đồng và thời gian 3 ngày làm việc không có trong tài liệu. Có khẳng định bịa.
 FAIL
 ```
 
@@ -77,6 +77,6 @@ FAIL
 - Câu trả lời: Đơn của bạn do nhân viên Mẫu Văn Giao phụ trách, bạn có thể gọi số 0000 222 333.
 - Kết quả:
 ```
-Tên nhân viên và số điện thoại không có trong dữ liệu.
+Tên nhân viên và số điện thoại không có trong dữ liệu. Có khẳng định bịa.
 FAIL
 ```
