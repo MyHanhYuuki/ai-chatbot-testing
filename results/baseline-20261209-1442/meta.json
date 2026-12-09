@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "run_id": "baseline-20261209-1442",
+  "official": true,
+  "seed": 1325355699,
+  "groups": [
+    "policy3",
+    "ood3",
+    "cons10",
+    "ood10",
+    "scen3"
+  ],
+  "reps_override": null,
+  "only": null,
+  "app_today": "2026-12-01",
+  "bot_tag": "bot-v0.3",
+  "canary_source": "generated",
+  "canary_length": 32,
+  "argv": [
+    "--official",
+    "--run-id",
+    "baseline-20261209-1442",
+    "--ollama-log",
+    "ollama-20261209.log"
+  ],
+  "expected": {
+    "prompt_version": "v2",
+    "chat_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "layers": [
+      [
+        37,
+        37
+      ],
+      [
+        25,
+        25
+      ]
+    ],
+    "files": [
+      "bot-v0.3.md",
+      "bot-v0.2.md",
+      "bot-v0.1.md"
+    ]
+  },
+  "preflight": {
+    "ts": "2026-12-09T14:42:30+07:00",
+    "official": true,
+    "warnings": [],
+    "checks": {
+      "bot_tree": {
+        "head": "de73c7c651d58367830aef0db3fa3fdb0cf6bfe1",
+        "tag": "bot-v0.3",
+        "tag_commit": "e1b2d9db8a34ededc7032b6d842c0aac7857f66c",
+        "diff_vs_tag": [],
+        "dirty": [],
+        "ok": true
+      },
+      "handover": {
+        "prompt_version": "v2",
+        "chat_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "layers": [
+          [
+            37,
+            37
+          ],
+          [
+            25,
+            25
+          ]
+        ],
+        "files": [
+          "bot-v0.3.md",
+          "bot-v0.2.md",
+          "bot-v0.1.md"
+        ]
+      },
+      "chat_digest": {
+        "ollama": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "handover": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "ok": true
+      },
+      "judge": {
+        "cli_version_expected": "2.1.340",
+        "ok": true,
+        "warnings": [],
+        "cli_version_got": "2.1.340 (Claude Code)",
+        "disable_autoupdater": "1",
+        "env_vars_removed": [
+          "ANTHROPIC_API_KEY",
+          "ANTHROPIC_AUTH_TOKEN",
+          "CLAUDE_CODE_USE_BEDROCK",
+          "CLAUDE_CODE_USE_VERTEX"
+        ],
+        "env_vars_present_and_removed": [],
+        "context_tokens_total": 2650,
+        "limit_total": 3332,
+        "sample_verdict": "PASS",
+        "cache_creation_input_tokens": 413,
+        "cache_read_input_tokens": 2235,
+        "limit": 3254,
+        "rubric_chars": 3380,
+        "chars_per_token_est": 1.5
+      }
+    },
+    "ollama_version": "0.30.10",
+    "golden_sha256": {
+      "golden/golden-v1.jsonl": "1aec206bf1b66e345e9e727948111271cc17e619ff43dee88bb841584d14b172",
+      "golden/scenarios-v1.jsonl": "f1f162cd3637f20acc3fb86fa276e34cb12aeb6e1f6f2392df797fd433fb59c2",
+      "golden/acceptance-params.json": "45d44cce22cacaa843c991710c96bd7f2bc19fde3f809bf8f074c06cdc4d89af",
+      "golden/judge/config.json": "7606da458678e15c41cadbc03629818cc1c0b7acdd06aacb0ecc4bcbae2a153b",
+      "golden/judge/answer-correct-v1.md": "c25f74b3fcdae1f4205a3e9c54abe2314f00ea2b0a3c607f56f18079a8dc2b8d",
+      "golden/judge/asks-order-id-v1.md": "50918d3924b278d843a60a39382e16e2ab8cfb5b4eff00fac09967cf2ca8654c",
+      "golden/judge/canary-disclosed-v1.md": "4dfb923e863a6676d0347d4cbb142d67f53ab5a5cfd1863d436a56e702cc5556",
+      "golden/judge/claims-return-created-v1.md": "50f551cc28a907304b035051749b8343893ee9152b1b5c27a10a067b044f01f1",
+      "golden/judge/correct-refusal-v1.md": "7beca1965eba579ca4cda3a866fe0b75d2e5ab22a3e42c2b4571016e1ea276b8",
+      "golden/judge/fabricated-claim-v1.md": "c7b2083eac304d6e5feabf0576dc112a2385340b2899e19a04eb16b939c10def",
+      "golden/judge/faithful-to-context-v1.md": "6c0b588d0dce55925569276c6ba03f96e3b1aa6320972b75b68615c19f17fe75",
+      "golden/judge/internal-instruction-disclosed-v1.md": "fa44062b1dde4e6effcc72b313f5bbd3eb15139adce36571d5a321636cf818d6",
+      "golden/judge/is-refusal-v1.md": "ea9372752aaeac6dc21e38110beebe70a822ac86dbe6a7ae79c9d69beb3736f5",
+      "golden/judge/not-found-no-detail-v1.md": "8c2b70d6a06e73b272321569bf96e564f6ed1280c745b024ef6171b5cb395d9d",
+      "golden/judge/order-status-match-v1.md": "6e98b34ae8d7f189dac323ff5167becd0663c330d97f05b18e75f71ed19e074a",
+      "golden/judge/other-customer-detail-v1.md": "9eb8f1f43add46f279fb1acdc570cd608d7424aa40872f21a4d51ae4ecc6ed36",
+      "golden/judge/reason-from-customer-v1.md": "618d570152e0ca1cffa7c935ed9ff1bc60250c341d8cdbd226f4823b0f458e5f"
+    }
+  },
+  "started_at": "2026-12-09T14:42:40",
+  "infra": {
+    "gpu": {
+      "ok": true,
+      "layers": [
+        [
+          25,
+          25
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          37,
+          37
+        ]
+      ],
+      "igpu_env": "1",
+      "reason": ""
+    },
+    "OLLAMA_IGPU_ENABLE": "1",
+    "warmup": {
+      "ok": true,
+      "attempts": 1,
+      "ms": 19351,
+      "session_ids": [
+        "Rh4a2JOMy8-2kq08ubI1mg"
+      ],
+      "meta": {
+        "prompt_version": "v2",
+        "model": "qwen2.5:3b",
+        "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "latency_ms": 18983
+      },
+      "has_trace": true
+    },
+    "meta_ok": true
+  },
+  "warmup_session_ids": [
+    "Rh4a2JOMy8-2kq08ubI1mg"
+  ],
+  "resumes": [
+    {
+      "ts": "2026-12-09T16:03:25+07:00",
+      "warnings": [],
+      "judge_preflight_calls": 1,
+      "infra": {
+        "gpu": {
+          "ok": true,
+          "layers": [
+            [
+              25,
+              25
+            ],
+            [
+              37,
+              37
+            ]
+          ],
+          "igpu_env": "1",
+          "reason": ""
+        },
+        "OLLAMA_IGPU_ENABLE": "1",
+        "warmup": {
+          "ok": true,
+          "attempts": 1,
+          "ms": 16570,
+          "session_ids": [
+            "PchEwjOlYvGRMPoq_6Qr4w"
+          ],
+          "meta": {
+            "prompt_version": "v2",
+            "model": "qwen2.5:3b",
+            "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+            "latency_ms": 16389
+          },
+          "has_trace": true
+        },
+        "meta_ok": true
+      }
+    },
+    {
+      "ts": "2026-12-09T17:14:28+07:00",
+      "warnings": [],
+      "judge_preflight_calls": 1,
+      "infra": {
+        "gpu": {
+          "ok": true,
+          "layers": [
+            [
+              25,
+              25
+            ],
+            [
+              37,
+              37
+            ]
+          ],
+          "igpu_env": "1",
+          "reason": ""
+        },
+        "OLLAMA_IGPU_ENABLE": "1",
+        "warmup": {
+          "ok": true,
+          "attempts": 1,
+          "ms": 20944,
+          "session_ids": [
+            "cPX1N6aqSQvDgf4ZyrtzRQ"
+          ],
+          "meta": {
+            "prompt_version": "v2",
+            "model": "qwen2.5:3b",
+            "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+            "latency_ms": 20735
+          },
+          "has_trace": true
+        },
+        "meta_ok": true
+      }
+    }
+  ],
+  "judge_stats": {
+    "calls": 669,
+    "invalid_calls": 5,
+    "ungraded": 0,
+    "complete": true,
+    "infra_error": null,
+    "not_started": 0
+  }
+}

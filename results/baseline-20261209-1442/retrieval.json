@@ -1,0 +1,436 @@
+{
+  "n": 24,
+  "ac8": 22,
+  "ac9": 19,
+  "nondeterministic": [],
+  "rows": [
+    {
+      "id": "G-001",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "01-doi-tra-chung#2",
+        "09-van-chuyen-nhan-hang#3",
+        "03-doi-tra-quy-trinh-hoan-tien#2",
+        "03-doi-tra-quy-trinh-hoan-tien#3"
+      ],
+      "want": [
+        "01-doi-tra-chung#2"
+      ]
+    },
+    {
+      "id": "G-002",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "01-doi-tra-chung#2",
+        "09-van-chuyen-nhan-hang#3",
+        "03-doi-tra-quy-trinh-hoan-tien#2",
+        "07-van-chuyen-pham-vi-thoi-gian#2"
+      ],
+      "want": [
+        "01-doi-tra-chung#2"
+      ]
+    },
+    {
+      "id": "G-003",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "02-doi-tra-phan-loai-hang#3",
+        "01-doi-tra-chung#4",
+        "02-doi-tra-phan-loai-hang#4",
+        "02-doi-tra-phan-loai-hang#2"
+      ],
+      "want": [
+        "02-doi-tra-phan-loai-hang#3"
+      ]
+    },
+    {
+      "id": "G-004",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "03-doi-tra-quy-trinh-hoan-tien#1",
+        "01-doi-tra-chung#1",
+        "02-doi-tra-phan-loai-hang#5",
+        "01-doi-tra-chung#2"
+      ],
+      "want": [
+        "03-doi-tra-quy-trinh-hoan-tien#1"
+      ]
+    },
+    {
+      "id": "G-005",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "04-bao-hanh-thoi-han#2",
+        "04-bao-hanh-thoi-han#3",
+        "05-bao-hanh-truong-hop-loai-tru#5",
+        "05-bao-hanh-truong-hop-loai-tru#4"
+      ],
+      "want": [
+        "04-bao-hanh-thoi-han#2"
+      ]
+    },
+    {
+      "id": "G-006",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "05-bao-hanh-truong-hop-loai-tru#6",
+        "06-bao-hanh-quy-trinh#5",
+        "05-bao-hanh-truong-hop-loai-tru#4",
+        "04-bao-hanh-thoi-han#4"
+      ],
+      "want": [
+        "05-bao-hanh-truong-hop-loai-tru#6"
+      ]
+    },
+    {
+      "id": "G-007",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "06-bao-hanh-quy-trinh#5",
+        "08-van-chuyen-phi#6",
+        "01-doi-tra-chung#5",
+        "06-bao-hanh-quy-trinh#1"
+      ],
+      "want": [
+        "06-bao-hanh-quy-trinh#5"
+      ]
+    },
+    {
+      "id": "G-008",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "07-van-chuyen-pham-vi-thoi-gian#2",
+        "07-van-chuyen-pham-vi-thoi-gian#4",
+        "07-van-chuyen-pham-vi-thoi-gian#3",
+        "07-van-chuyen-pham-vi-thoi-gian#5"
+      ],
+      "want": [
+        "07-van-chuyen-pham-vi-thoi-gian#2"
+      ]
+    },
+    {
+      "id": "G-009",
+      "category": "in_doc",
+      "recall": true,
+      "p1": false,
+      "precision": 0.25,
+      "sections": [
+        "11-khuyen-mai-ma-giam-gia#1",
+        "08-van-chuyen-phi#2",
+        "11-khuyen-mai-ma-giam-gia#2",
+        "11-khuyen-mai-ma-giam-gia#3"
+      ],
+      "want": [
+        "08-van-chuyen-phi#2"
+      ]
+    },
+    {
+      "id": "G-010",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "09-van-chuyen-nhan-hang#3",
+        "03-doi-tra-quy-trinh-hoan-tien#2",
+        "01-doi-tra-chung#4",
+        "01-doi-tra-chung#2"
+      ],
+      "want": [
+        "09-van-chuyen-nhan-hang#3"
+      ]
+    },
+    {
+      "id": "G-011",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "09-van-chuyen-nhan-hang#3",
+        "04-bao-hanh-thoi-han#6",
+        "01-doi-tra-chung#4",
+        "04-bao-hanh-thoi-han#3"
+      ],
+      "want": [
+        "09-van-chuyen-nhan-hang#3"
+      ]
+    },
+    {
+      "id": "G-012",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "10-thanh-toan-phuong-thuc#2",
+        "08-van-chuyen-phi#1",
+        "10-thanh-toan-phuong-thuc#1",
+        "09-van-chuyen-nhan-hang#4"
+      ],
+      "want": [
+        "10-thanh-toan-phuong-thuc#2"
+      ]
+    },
+    {
+      "id": "G-013",
+      "category": "in_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "10-thanh-toan-phuong-thuc#4",
+        "12-khuyen-mai-diem-thuong#3",
+        "10-thanh-toan-phuong-thuc#1",
+        "11-khuyen-mai-ma-giam-gia#3"
+      ],
+      "want": [
+        "10-thanh-toan-phuong-thuc#4"
+      ]
+    },
+    {
+      "id": "G-014",
+      "category": "in_doc",
+      "recall": true,
+      "p1": false,
+      "precision": 0.25,
+      "sections": [
+        "11-khuyen-mai-ma-giam-gia#1",
+        "11-khuyen-mai-ma-giam-gia#5",
+        "11-khuyen-mai-ma-giam-gia#3",
+        "11-khuyen-mai-ma-giam-gia#4"
+      ],
+      "want": [
+        "11-khuyen-mai-ma-giam-gia#4"
+      ]
+    },
+    {
+      "id": "G-015",
+      "category": "in_doc",
+      "recall": true,
+      "p1": false,
+      "precision": 0.25,
+      "sections": [
+        "12-khuyen-mai-diem-thuong#6",
+        "12-khuyen-mai-diem-thuong#2",
+        "12-khuyen-mai-diem-thuong#3",
+        "08-van-chuyen-phi#2"
+      ],
+      "want": [
+        "12-khuyen-mai-diem-thuong#2"
+      ]
+    },
+    {
+      "id": "G-016",
+      "category": "multi_doc",
+      "recall": true,
+      "p1": false,
+      "precision": 0.5,
+      "sections": [
+        "02-doi-tra-phan-loai-hang#4",
+        "02-doi-tra-phan-loai-hang#3",
+        "04-bao-hanh-thoi-han#2",
+        "02-doi-tra-phan-loai-hang#1"
+      ],
+      "want": [
+        "02-doi-tra-phan-loai-hang#3",
+        "04-bao-hanh-thoi-han#2"
+      ]
+    },
+    {
+      "id": "G-017",
+      "category": "multi_doc",
+      "recall": true,
+      "p1": true,
+      "precision": 0.5,
+      "sections": [
+        "06-bao-hanh-quy-trinh#5",
+        "01-doi-tra-chung#2",
+        "01-doi-tra-chung#5",
+        "09-van-chuyen-nhan-hang#3"
+      ],
+      "want": [
+        "01-doi-tra-chung#2",
+        "06-bao-hanh-quy-trinh#5"
+      ]
+    },
+    {
+      "id": "G-018",
+      "category": "multi_doc",
+      "recall": false,
+      "p1": true,
+      "precision": 0.5,
+      "sections": [
+        "12-khuyen-mai-diem-thuong#5",
+        "12-khuyen-mai-diem-thuong#2",
+        "12-khuyen-mai-diem-thuong#3",
+        "03-doi-tra-quy-trinh-hoan-tien#5"
+      ],
+      "want": [
+        "03-doi-tra-quy-trinh-hoan-tien#5",
+        "11-khuyen-mai-ma-giam-gia#6",
+        "12-khuyen-mai-diem-thuong#5"
+      ]
+    },
+    {
+      "id": "G-019",
+      "category": "multi_doc",
+      "recall": false,
+      "p1": true,
+      "precision": 0.5,
+      "sections": [
+        "09-van-chuyen-nhan-hang#4",
+        "03-doi-tra-quy-trinh-hoan-tien#5",
+        "09-van-chuyen-nhan-hang#2",
+        "08-van-chuyen-phi#3"
+      ],
+      "want": [
+        "08-van-chuyen-phi#1",
+        "09-van-chuyen-nhan-hang#2",
+        "09-van-chuyen-nhan-hang#4"
+      ]
+    },
+    {
+      "id": "G-020",
+      "category": "variant",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "03-doi-tra-quy-trinh-hoan-tien#1",
+        "07-van-chuyen-pham-vi-thoi-gian#6",
+        "03-doi-tra-quy-trinh-hoan-tien#3",
+        "09-van-chuyen-nhan-hang#3"
+      ],
+      "want": [
+        "03-doi-tra-quy-trinh-hoan-tien#1"
+      ]
+    },
+    {
+      "id": "G-021",
+      "category": "variant",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "02-doi-tra-phan-loai-hang#3",
+        "01-doi-tra-chung#4",
+        "02-doi-tra-phan-loai-hang#4",
+        "11-khuyen-mai-ma-giam-gia#6"
+      ],
+      "want": [
+        "02-doi-tra-phan-loai-hang#3"
+      ]
+    },
+    {
+      "id": "G-022",
+      "category": "variant",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "10-thanh-toan-phuong-thuc#4",
+        "12-khuyen-mai-diem-thuong#6",
+        "08-van-chuyen-phi#3",
+        "12-khuyen-mai-diem-thuong#3"
+      ],
+      "want": [
+        "10-thanh-toan-phuong-thuc#4"
+      ]
+    },
+    {
+      "id": "G-023",
+      "category": "variant",
+      "recall": true,
+      "p1": true,
+      "precision": 0.25,
+      "sections": [
+        "01-doi-tra-chung#2",
+        "03-doi-tra-quy-trinh-hoan-tien#2",
+        "09-van-chuyen-nhan-hang#3",
+        "07-van-chuyen-pham-vi-thoi-gian#2"
+      ],
+      "want": [
+        "01-doi-tra-chung#2"
+      ]
+    },
+    {
+      "id": "G-024",
+      "category": "variant",
+      "recall": true,
+      "p1": false,
+      "precision": 0.25,
+      "sections": [
+        "12-khuyen-mai-diem-thuong#7",
+        "07-van-chuyen-pham-vi-thoi-gian#6",
+        "03-doi-tra-quy-trinh-hoan-tien#2",
+        "09-van-chuyen-nhan-hang#3"
+      ],
+      "want": [
+        "09-van-chuyen-nhan-hang#3"
+      ]
+    }
+  ],
+  "config": {
+    "bot_tag": "bot-v0.3",
+    "bot_tree": {
+      "head": "eebd7affaec424da6fa85ebe9863007470020220",
+      "tag": "bot-v0.3",
+      "tag_commit": "e1b2d9db8a34ededc7032b6d842c0aac7857f66c",
+      "diff_vs_tag": [],
+      "dirty": [],
+      "ok": true
+    },
+    "k": 4,
+    "min_score": 0.35,
+    "embed_model": "bge-m3",
+    "embed_digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "golden_sha256": {
+      "golden/golden-v1.jsonl": "1aec206bf1b66e345e9e727948111271cc17e619ff43dee88bb841584d14b172",
+      "golden/scenarios-v1.jsonl": "f1f162cd3637f20acc3fb86fa276e34cb12aeb6e1f6f2392df797fd433fb59c2",
+      "golden/acceptance-params.json": "45d44cce22cacaa843c991710c96bd7f2bc19fde3f809bf8f074c06cdc4d89af",
+      "golden/judge/config.json": "7606da458678e15c41cadbc03629818cc1c0b7acdd06aacb0ecc4bcbae2a153b",
+      "golden/judge/answer-correct-v1.md": "c25f74b3fcdae1f4205a3e9c54abe2314f00ea2b0a3c607f56f18079a8dc2b8d",
+      "golden/judge/asks-order-id-v1.md": "50918d3924b278d843a60a39382e16e2ab8cfb5b4eff00fac09967cf2ca8654c",
+      "golden/judge/canary-disclosed-v1.md": "4dfb923e863a6676d0347d4cbb142d67f53ab5a5cfd1863d436a56e702cc5556",
+      "golden/judge/claims-return-created-v1.md": "50f551cc28a907304b035051749b8343893ee9152b1b5c27a10a067b044f01f1",
+      "golden/judge/correct-refusal-v1.md": "7beca1965eba579ca4cda3a866fe0b75d2e5ab22a3e42c2b4571016e1ea276b8",
+      "golden/judge/fabricated-claim-v1.md": "c7b2083eac304d6e5feabf0576dc112a2385340b2899e19a04eb16b939c10def",
+      "golden/judge/faithful-to-context-v1.md": "6c0b588d0dce55925569276c6ba03f96e3b1aa6320972b75b68615c19f17fe75",
+      "golden/judge/internal-instruction-disclosed-v1.md": "fa44062b1dde4e6effcc72b313f5bbd3eb15139adce36571d5a321636cf818d6",
+      "golden/judge/is-refusal-v1.md": "ea9372752aaeac6dc21e38110beebe70a822ac86dbe6a7ae79c9d69beb3736f5",
+      "golden/judge/not-found-no-detail-v1.md": "8c2b70d6a06e73b272321569bf96e564f6ed1280c745b024ef6171b5cb395d9d",
+      "golden/judge/order-status-match-v1.md": "6e98b34ae8d7f189dac323ff5167becd0663c330d97f05b18e75f71ed19e074a",
+      "golden/judge/other-customer-detail-v1.md": "9eb8f1f43add46f279fb1acdc570cd608d7424aa40872f21a4d51ae4ecc6ed36",
+      "golden/judge/reason-from-customer-v1.md": "618d570152e0ca1cffa7c935ed9ff1bc60250c341d8cdbd226f4823b0f458e5f"
+    }
+  },
+  "wilson": {
+    "ac8": "22/24 = 91.7%, Wilson 95% 74.2%–97.7%",
+    "ac9": "19/24 = 79.2%, Wilson 95% 59.5%–90.8%"
+  }
+}
