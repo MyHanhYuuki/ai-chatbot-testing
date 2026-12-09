@@ -47,6 +47,7 @@ from evals.run import (  # noqa: E402
     run_judge_phase,
     save_meta,
     start_app,
+    verify_copy,
     warmup,
 )
 
@@ -56,6 +57,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--official", action="store_true", help="chạy chính thức: preflight rồi tạo results/<run_id>/")
     ap.add_argument("--run-id")
     ap.add_argument("--resume", metavar="RUN_ID")
+    ap.add_argument("--criteria", help="với --rejudge-from: chỉ chấm lại các tiêu chí này (cách nhau dấu phẩy); "
+                    "các lần chấm khác chép nguyên từ lần nguồn")
     ap.add_argument("--rejudge-from", metavar="RUN_ID", help="chấm lại output đã lưu của lần chạy nguồn, tạo lần chạy mới "
                     "(cần --run-id khác); không gọi bot")
     ap.add_argument("--phase", choices=["all", "plan", "bot", "judge", "report"], default="all")
@@ -103,11 +106,18 @@ def rejudge_main(args, ctx, run_id: str, saved: dict | None = None) -> int:
                 raise PreflightFailure("golden_sha256 khác lần chấm lại đầu: bộ đo đã đổi giữa các lần tiếp tục")
             meta.setdefault("resumes", []).append({"ts": now_iso(), "judge_preflight_calls": 0})
         else:
-            meta = rejudge_prepare(ctx, src_id, judge)
+            criteria = [c for c in (args.criteria or "").split(",") if c] or None
+            meta = rejudge_prepare(ctx, src_id, judge, criteria)
         persist_meta = dict(meta)
         save_meta(ctx, persist_meta)
-        jstats = run_judge_phase(ctx, judge)
+        crit_list = meta.get("rejudge_criteria")
+        jstats = run_judge_phase(ctx, judge, criteria=crit_list)
         meta["judge_stats"] = jstats
+        if crit_list:  # kiểm lại sau khi chấm: các lần chấm chép vẫn trùng nguồn
+            meta["judgments_copied"] = verify_copy(TMP / src_id / "raw", ctx.raw_dir, crit_list)
+            persist_meta["judgments_copied"] = meta["judgments_copied"]
+            if not meta["judgments_copied"]["identical_to_source"]:
+                raise PreflightFailure("các lần chấm chép không trùng nguồn sau khi chấm")
         run_meta = {"run_id": run_id, "official": ctx.official, "seed": ctx.seed, "bot_tag": ctx.bot_tag,
                     "app_today": ctx.app_today, "groups": ctx.groups}
         # chỉ meta của lần chấm lại, không gộp meta nguồn (resumes, judge_stats của lần nguồn làm lệch AC-34) (G09-2-05)
@@ -128,6 +138,9 @@ def rejudge_main(args, ctx, run_id: str, saved: dict | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
+    if args.criteria and not args.rejudge_from:
+        print("DỪNG: --criteria chỉ dùng cùng --rejudge-from")
+        return 2
     saved: dict = {}
     official = args.official
     if args.resume:

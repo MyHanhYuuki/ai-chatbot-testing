@@ -110,7 +110,11 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     add(f"- **Seed trộn thứ tự theo vòng**: {meta['seed']}")
     pre = meta.get("preflight") or {}
     if meta.get("rejudge_from"):  # dòng nhãn trong khối mở đầu (check_docs: 3 đến 6 dòng nhãn) (G09-2-04)
-        add(f"- **Chấm lại**: ĐÂY LÀ LẦN CHẤM LẠI bản ghi bot của lần chạy {meta['rejudge_from']}, không gọi bot; hạ tầng, độ trễ, "
+        crit = meta.get("rejudge_criteria")
+        label = "Chấm lại theo tiêu chí" if crit else "Chấm lại"
+        scope = (f" chỉ tiêu chí {', '.join(crit)}; {(meta.get('judgments_copied') or {}).get('copied')} lần chấm khác chép nguyên từ lần nguồn"
+                 if crit else "")
+        add(f"- **{label}**: ĐÂY LÀ LẦN CHẤM LẠI bản ghi bot của lần chạy {meta['rejudge_from']}, không gọi bot;{scope} hạ tầng, độ trễ, "
             f"phiên bản bot là của lần nguồn; giám khảo theo config hiện tại")
     add(f"- **Bot**: tag {meta['bot_tag']}, `APP_TODAY` {meta['app_today']}, nhóm {', '.join(meta['groups'])}; gói bàn giao: "
         f"prompt {(expect or {}).get('prompt_version')}, digest {(expect or {}).get('chat_digest')}")
@@ -147,7 +151,8 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     if meta.get("rebuild_note"):
         add("")
         add(f"Ghi chú dựng lại báo cáo: {meta['rebuild_note']}")
-    n_calls = sum(j.get("attempts", 1) for j in judgments) + ((1 + sum(r.get("judge_preflight_calls", 1) for r in meta.get("resumes") or [])) if judge_pre else 0)
+    own = [j for j in judgments if not meta.get("rejudge_criteria") or j["criterion"] in meta["rejudge_criteria"]]
+    n_calls = sum(j.get("attempts", 1) for j in own) + ((1 + sum(r.get("judge_preflight_calls", 1) for r in meta.get("resumes") or [])) if judge_pre else 0)
     add("")
     add(f"Số lần gọi giám khảo (AC-34): {n_calls} (gồm lần gọi lại khi lỗi và mỗi lần preflight, kể cả các lần `--resume`); lần gọi lỗi (không PASS hoặc FAIL): "
         f"{sum(j.get('invalid_attempts', 0) for j in judgments)}; số lần gọi của tiến trình này: {(judge_stats or {}).get('calls')}")

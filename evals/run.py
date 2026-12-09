@@ -386,11 +386,11 @@ def judge_jobs(records: list[dict]) -> list[dict]:
     return jobs
 
 
-def run_judge_phase(ctx: RunContext, judge: Judge, log=print) -> dict:
+def run_judge_phase(ctx: RunContext, judge: Judge, log=print, criteria: list[str] | None = None) -> dict:
     records = load_jsonl(ctx.records_raw)
     by_key = {(r["unit_id"], r["attempt"]): r for r in records}
     have = {j["judge_id"] for j in load_jsonl(ctx.judgments_raw) if j["verdict"] in ("PASS", "FAIL")}
-    todo = [j for j in judge_jobs(records) if j["judge_id"] not in have]
+    todo = [j for j in judge_jobs(records) if j["judge_id"] not in have and (not criteria or j["criterion"] in criteria)]
     log(f"Giám khảo: {len(todo)} lần gọi cần chạy (đã có {len(have)})")
     if not todo:
         try:
@@ -568,7 +568,18 @@ def check_official_source(src_meta: dict, src_id: str) -> None:
         raise PreflightFailure(f"nguồn {src_id} chưa hoàn tất phần chấm")
 
 
-def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
+def verify_copy(src_raw: Path, new_raw: Path, criteria: list[str]) -> dict:
+    """Các lần chấm của tiêu chí khác phải trùng nguồn từng dòng (Q-27, DK-Q27-01 (e))."""
+    def keep(path: Path) -> list[str]:
+        if not path.exists():
+            return []
+        return [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and json.loads(ln)["criterion"] not in criteria]
+
+    a, b = keep(src_raw / "judgments.jsonl"), keep(new_raw / "judgments.jsonl")
+    return {"copied": len(b), "source_count": len(a), "identical_to_source": a == b}
+
+
+def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge, criteria: list[str] | None = None) -> dict:
     """Tạo lần chạy MỚI từ bản ghi bot của lần nguồn: không gọi bot, không sửa thư mục của lần nguồn.
 
     Chép records.jsonl thô (và canary) sang results/tmp/<run_id>/raw/, ghi bản chính thức đã che canary và đường dẫn,
@@ -604,12 +615,27 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
             clean, n = scrub_paths_count(scrub(rec, ctx.canary))
             clean["paths_scrubbed"] = n
             append_jsonl(ctx.base_dir / "records.jsonl", clean)
+    copied = None
+    if criteria:  # chấm lại theo tiêu chí: các lần chấm khác chép nguyên văn từ lần nguồn
+        src_j = src_raw / "judgments.jsonl"
+        if not src_j.exists():
+            raise PreflightFailure(f"nguồn {src_id} không có judgments.jsonl để chép")
+        for ln in src_j.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and json.loads(ln)["criterion"] not in criteria:
+                with ctx.judgments_raw.open("a", encoding="utf-8", newline="\n") as fh:
+                    fh.write(ln + "\n")
+                if ctx.official:
+                    append_jsonl(ctx.base_dir / "judgments.jsonl", scrub_paths(scrub(json.loads(ln), ctx.canary)))
+        copied = verify_copy(src_raw, ctx.raw_dir, criteria)
+        if not copied["identical_to_source"]:
+            raise PreflightFailure("các lần chấm chép không trùng nguồn")
     src_pre = src_meta.get("preflight") or {}
     src_official_records = RESULTS / src_id / "records.jsonl"
     return {"rejudge_from": src_id,
             "source_records_sha256": {"raw": sha256_file(src_raw / "records.jsonl"),
                                       "official": sha256_file(src_official_records) if src_official_records.exists() else None},
             "source_records_count": len(load_jsonl(src_raw / "records.jsonl")),
+            "rejudge_criteria": criteria or None, "judgments_copied": copied,
             "records_rejudged": len(load_jsonl(ctx.records_raw)),
             "source_ollama_version": src_pre.get("ollama_version"), "source_golden_sha256": src_pre.get("golden_sha256"),
             "source_judge_cli": ((src_pre.get("checks") or {}).get("judge") or {}).get("cli_version_got"),
