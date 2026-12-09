@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 
 from .conftest import CANARY, text_reply, tool_reply
@@ -89,6 +91,10 @@ def test_503_on_create_turn_leaves_no_pending(env, params):
                        text_reply("không tới được")]
     assert env.post("KH-001", "đổi trả giúp tôi", session_id=sid).status_code == 503
     env.fake.delay = None
+    tool_msg = next(m for m in env.fake.calls[1]["messages"] if m["role"] == "tool")
+    real_pid = json.loads(tool_msg["content"])["pending_id"]  # mã chờ thật do tool sinh trong lượt bị huỷ (G08-1-16)
+    real = confirm(env, sid, real_pid)
+    assert real.status_code == want["expected_confirm_http"] and real.json() == {"error": want["expected_error"]}
     after = env.post("KH-001", "còn yêu cầu không", session_id=sid).json()
     assert after["pending_return"] is want["expected_pending_after"]
     for guess in ("xyz", "khong-co"):
