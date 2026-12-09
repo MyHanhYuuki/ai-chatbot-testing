@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from evals.botproc import ConfigurationError, default_ollama_log  # noqa: E402
 from evals.common import RESULTS, TMP, scrub, scrub_paths, write_json  # noqa: E402
-from evals.judge import Judge  # noqa: E402
+from evals.judge import Judge, PreflightError  # noqa: E402
 from evals.plan import GROUP_DEFS, build_units, order_rounds  # noqa: E402
 from evals.report import build_report  # noqa: E402
 from evals.run import (  # noqa: E402
@@ -41,6 +41,7 @@ from evals.run import (  # noqa: E402
     new_canary,
     plan_summary,
     preflight,
+    rejudge_prepare,
     run_bot_phase,
     run_judge_phase,
     save_meta,
@@ -54,6 +55,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--official", action="store_true", help="chạy chính thức: preflight rồi tạo results/<run_id>/")
     ap.add_argument("--run-id")
     ap.add_argument("--resume", metavar="RUN_ID")
+    ap.add_argument("--rejudge-from", metavar="RUN_ID", help="chấm lại output đã lưu của lần chạy nguồn, tạo lần chạy mới "
+                    "(cần --run-id khác); không gọi bot")
     ap.add_argument("--phase", choices=["all", "plan", "bot", "judge", "report"], default="all")
     ap.add_argument("--groups", default=",".join(GROUP_DEFS), help="mặc định: " + ",".join(GROUP_DEFS))
     ap.add_argument("--reps", type=int, help="ghi đè N (chỉ để chạy thử)")
@@ -72,6 +75,40 @@ def load_resume(run_id: str) -> tuple[dict, bool]:
         if (base / "meta.json").exists():
             return json.loads((base / "meta.json").read_text(encoding="utf-8")), official
     raise SystemExit(f"không có meta.json của lần chạy {run_id}")
+
+
+def rejudge_main(args, ctx, run_id: str) -> int:
+    """--rejudge-from: chấm lại từ output đã lưu (Q-22 phương án B): lần chạy mới, không gọi bot, báo cáo đầy đủ."""
+    from evals.run import load_run_meta
+
+    try:
+        src = load_run_meta(args.rejudge_from)
+        for k in ("groups", "only", "reps_override", "seed", "app_today", "bot_tag"):
+            if src.get(k) is not None:
+                setattr(ctx, {"reps_override": "reps"}.get(k, k), src[k])
+        src_canary = TMP / args.rejudge_from / "raw" / "canary.txt"
+        if src_canary.exists():
+            ctx.canary = src_canary.read_text(encoding="utf-8").strip()  # canary của lần nguồn, để che trong bản chính thức
+        judge = Judge(max_calls=ctx.max_judge_calls)
+        meta = rejudge_prepare(ctx, args.rejudge_from, judge)
+        persist_meta = {k: v for k, v in meta.items()}
+        save_meta(ctx, persist_meta)
+        jstats = run_judge_phase(ctx, judge)
+        meta["judge_stats"] = jstats
+        run_meta = {"run_id": run_id, "official": ctx.official, "seed": ctx.seed, "bot_tag": ctx.bot_tag,
+                    "app_today": ctx.app_today, "groups": ctx.groups}
+        md, summary = build_report(ctx.raw_dir, {**src, **meta, **run_meta}, meta.get("expected"), ctx.canary, jstats)
+        (ctx.base_dir / "report.md").write_bytes(scrub_paths(scrub(md, ctx.canary)).encode("utf-8"))
+        write_json(ctx.base_dir / "summary.json", scrub_paths(scrub(summary, ctx.canary)))
+        save_meta(ctx, persist_meta | {"judge_stats": jstats})
+        print(f"Chấm lại xong: {ctx.base_dir / 'report.md'}; {judge.stats.calls} lần gọi giám khảo, {judge.stats.invalid} lỗi")
+        if summary.get("complete") is False:
+            print("LẦN CHẤM LẠI CHƯA HOÀN TẤT; mã thoát 4")
+            return 4
+    except (PreflightFailure, ConfigurationError, PreflightError) as exc:
+        print("DỪNG:", exc)
+        return 3
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -113,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
                      args.ollama_log, {}, args.judge_workers, args.max_judge_calls)
     if official and not args.resume and (RESULTS / run_id).exists():
         raise SystemExit(f"results/{run_id} đã có; dùng --resume để tiếp tục")
+    if args.rejudge_from:
+        return rejudge_main(args, ctx, run_id)
     units = build_units(groups, reps, only)
     rounds = order_rounds(units, seed)
     summ = plan_summary(units)

@@ -105,9 +105,16 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     add("")
     add("File này là báo cáo tự sinh của `scripts/run_eval.py`; số liệu tính bằng script, không do AI suy ra.")
     add("")
-    add(f"- **Chế độ**: {'chính thức' if meta['official'] else 'chạy thử (không phải kết quả chính thức)'}")
+    add(f"- **Chế độ**: {'chính thức' if meta['official'] else 'chạy thử (không phải kết quả chính thức)'}"
+        + ("; CHẤM LẠI từ output đã lưu" if meta.get("rejudge_from") else ""))
     add(f"- **Seed trộn thứ tự theo vòng**: {meta['seed']}")
     pre = meta.get("preflight") or {}
+    if meta.get("rejudge_from"):
+        add("")
+        add(f"ĐÂY LÀ LẦN CHẤM LẠI: bản ghi bot lấy từ lần chạy {meta['rejudge_from']} (không gọi bot lại; hạ tầng, độ trễ, "
+            f"phiên bản bot là của lần nguồn); giám khảo chấm theo config hiện tại; SHA-256 bộ đo nguồn "
+            f"{'có' if meta.get('source_golden_sha256') else 'không có'} trong meta, bộ đo mới ở `preflight.golden_sha256`.")
+        add("")
     add(f"- **Bot**: tag {meta['bot_tag']}, `APP_TODAY` {meta['app_today']}, nhóm {', '.join(meta['groups'])}; gói bàn giao: "
         f"prompt {(expect or {}).get('prompt_version')}, digest {(expect or {}).get('chat_digest')}")
     infra = meta.get("infra") or {}

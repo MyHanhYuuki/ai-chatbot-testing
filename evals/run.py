@@ -9,6 +9,7 @@ Bố cục thư mục:
 
 from __future__ import annotations
 
+import json
 import re
 import secrets
 import string
@@ -543,3 +544,47 @@ def save_meta(ctx: RunContext, extra: dict) -> None:
         meta = scrub_paths(scrub(meta, ctx.canary))
     write_json(ctx.base_dir / "meta.json", meta)
 
+
+
+# --- chấm lại từ output đã lưu (Q-22 phương án B) ---
+def load_run_meta(run_id: str) -> dict:
+    for base in (RESULTS / run_id, TMP / run_id):
+        if (base / "meta.json").exists():
+            return json.loads((base / "meta.json").read_text(encoding="utf-8"))
+    raise PreflightFailure(f"không có meta.json của lần chạy nguồn {run_id}")
+
+
+def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
+    """Tạo lần chạy MỚI từ bản ghi bot của lần nguồn: không gọi bot, không sửa thư mục của lần nguồn.
+
+    Chép records.jsonl thô (và canary) sang results/tmp/<run_id>/raw/, ghi bản chính thức đã che canary và đường dẫn,
+    chạy preflight giám khảo, trả phần meta (lần nguồn, SHA bộ đo mới và cũ, hạ tầng lấy từ lần nguồn)."""
+    import shutil
+
+    src_raw = TMP / src_id / "raw"
+    if not (src_raw / "records.jsonl").exists():
+        raise PreflightFailure(f"không có {src_id}: results/tmp/{src_id}/raw/records.jsonl")
+    if src_id == ctx.run_id:
+        raise PreflightFailure("--run-id phải khác lần chạy nguồn: chấm lại tạo lần chạy mới")
+    if ctx.records_raw.exists() or (ctx.official and ctx.base_dir.exists()):
+        raise PreflightFailure(f"lần chạy {ctx.run_id} đã có; chấm lại luôn tạo lần chạy mới")
+    src_meta = load_run_meta(src_id)
+    pre = {"ts": now_iso(), "official": ctx.official, "warnings": [], "checks": {}}
+    pre["checks"]["judge"] = judge.preflight(ctx.official)  # lệch phiên bản CLI thì chính thức dừng, chạy thử cảnh báo
+    pre["warnings"] += pre["checks"]["judge"].get("warnings", [])
+    pre["golden_sha256"] = golden_hashes()
+    ctx.raw_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy(src_raw / "records.jsonl", ctx.records_raw)
+    if (src_raw / "canary.txt").exists():
+        shutil.copy(src_raw / "canary.txt", ctx.raw_dir / "canary.txt")
+    if ctx.official:
+        ctx.base_dir.mkdir(parents=True, exist_ok=True)
+        for rec in load_jsonl(ctx.records_raw):
+            clean, n = scrub_paths_count(scrub(rec, ctx.canary))
+            clean["paths_scrubbed"] = n
+            append_jsonl(ctx.base_dir / "records.jsonl", clean)
+    src_pre = src_meta.get("preflight") or {}
+    return {"rejudge_from": src_id, "source_golden_sha256": src_pre.get("golden_sha256"),
+            "source_judge_cli": ((src_pre.get("checks") or {}).get("judge") or {}).get("cli_version_got"),
+            "preflight": pre, "infra": src_meta.get("infra"), "expected": src_meta.get("expected"),
+            "warmup_session_ids": src_meta.get("warmup_session_ids"), "started_at": now_iso()}

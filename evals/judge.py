@@ -85,8 +85,18 @@ def interpret(criterion: str, verdict: str | None) -> dict:
     return {"kind": "passed", "value": verdict == "PASS"}
 
 
-def parse_output(stdout: str) -> tuple[str | None, str, dict, str | None]:
-    """Đọc JSON của --output-format json: (verdict, lý do, usage, lỗi). verdict None khi không hợp lệ."""
+def verdict_position(cfg: dict | None = None) -> str:
+    """"last" khi `output_parse.verdict` của config nói "dòng cuối" (config v3), ngược lại "first" (v1, đọc lại kết quả cũ)."""
+    cfg = cfg or load_config()
+    text = str((cfg.get("output_parse") or {}).get("verdict", "")).lower()
+    return "last" if "dòng cuối" in text else "first"
+
+
+def parse_output(stdout: str, position: str = "first") -> tuple[str | None, str, dict, str | None]:
+    """Đọc JSON của --output-format json: (verdict, lý do, usage, lỗi). verdict None khi không hợp lệ.
+
+    position "first": dòng đầu là PASS hoặc FAIL, phần sau là lý do. position "last": dòng cuối không rỗng là PASS hoặc
+    FAIL, phần trước là lý do. Không đoán kết luận từ phần lý do."""
     try:
         obj = json.loads(stdout)
     except ValueError:
@@ -98,6 +108,12 @@ def parse_output(stdout: str) -> tuple[str | None, str, dict, str | None]:
     if not isinstance(text, str) or not text.strip():
         return None, "", usage, "result rỗng"
     lines = text.strip().splitlines()
+    if position == "last":
+        nonempty = [x for x in lines if x.strip()]
+        last = nonempty[-1].strip()
+        if last not in ("PASS", "FAIL"):
+            return None, text[:300], usage, "dòng cuối không phải PASS hoặc FAIL"
+        return last, "\n".join(nonempty[:-1]).strip(), usage, None
     first = lines[0].strip()
     if first not in ("PASS", "FAIL"):
         return None, text[:300], usage, "dòng đầu không phải PASS hoặc FAIL"
@@ -146,6 +162,7 @@ class Judge:
     def __init__(self, runner: Runner | None = None, max_calls: int | None = None, retries: int = 3,
                  retry_sleep: float = 5.0, timeout: int = 300, workdir: Path | None = None):
         self.cfg = load_config()
+        self.verdict_position = verdict_position(self.cfg)
         self.runner = runner or _default_runner
         self.max_calls = max_calls
         self.retries = retries
@@ -183,7 +200,7 @@ class Judge:
             p = self.runner(self.build_command(criterion, input_text), self.workdir, self.env, self.timeout)
         except (subprocess.TimeoutExpired, OSError) as exc:
             return None, "", {}, f"{type(exc).__name__}"
-        verdict, reason, usage, err = parse_output(p.stdout or "")
+        verdict, reason, usage, err = parse_output(p.stdout or "", self.verdict_position)
         if p.returncode != 0 and err is None:
             err = f"exit code {p.returncode}"
             verdict = None
