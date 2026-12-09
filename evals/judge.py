@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -68,10 +69,10 @@ def rubric_text(criterion: str) -> str:
     if criterion not in ALL_CRITERIA:
         raise JudgeError(f"tiêu chí lạ: {criterion}")
     cfg = load_config()
-    name = f"{criterion}-v1.md"
-    if name not in cfg["rubrics"]:
-        raise JudgeError(f"{name} không có trong config.json")
-    return (GOLDEN / "judge" / name).read_text(encoding="utf-8")
+    names = [n for n in cfg["rubrics"] if re.fullmatch(re.escape(criterion) + r"-v\d+\.md", n)]
+    if len(names) != 1:  # tên file lấy từ config.rubrics, không ghép cứng phiên bản
+        raise JudgeError(f"config.json không có đúng 1 file rubric cho {criterion}: {names}")
+    return (GOLDEN / "judge" / names[0]).read_text(encoding="utf-8")
 
 
 def interpret(criterion: str, verdict: str | None) -> dict:

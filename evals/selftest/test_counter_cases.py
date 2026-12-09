@@ -148,7 +148,7 @@ def test_judge_invalid_never_counts_as_pass():
 
 
 def test_judge_retries_then_succeeds():
-    j = make_judge(["lỗi", ok_json("FAIL\nthiếu ý")])
+    j = make_judge(["lỗi", ok_json("FAIL\nthiếu ý\nFAIL")])
     res = j.judge("answer-correct", "x")
     assert res.verdict == "FAIL" and res.attempts == 2 and j.stats.calls == 2 and j.stats.invalid == 1
 
@@ -166,14 +166,15 @@ def test_judge_command_verbatim_and_workdir_outside_repo():
     cfg = json.loads((ROOT / "golden" / "judge" / "config.json").read_text(encoding="utf-8"))
     cmd = j.build_command("is-refusal", "ĐẦU VÀO")
     assert cmd[1:1 + len(cfg["args"])] == cfg["args"] and cmd[-3] == "--system-prompt" and cmd[-1] == "ĐẦU VÀO"
-    assert cmd[-2] == (ROOT / "golden/judge/is-refusal-v1.md").read_text(encoding="utf-8")
+    rubric = next(n for n in cfg["rubrics"] if n.startswith("is-refusal-"))
+    assert cmd[-2] == (ROOT / "golden/judge" / rubric).read_text(encoding="utf-8")
     assert ROOT not in Path(j.workdir).resolve().parents and j.env["DISABLE_AUTOUPDATER"] == "1"
     with pytest.raises(jd.JudgeError):
         jd.Judge(workdir=TMP)
 
 
 def test_judge_version_mismatch(monkeypatch):
-    j = make_judge([ok_json("PASS\nx")] * 3)
+    j = make_judge([ok_json("PASS\nx\nPASS")] * 3)
     monkeypatch.setattr(j, "cli_version", lambda: "9.9.9 (Claude Code)")
     with pytest.raises(jd.PreflightError):
         j.preflight(official=True)
@@ -184,7 +185,7 @@ def test_judge_version_mismatch(monkeypatch):
 
 
 def test_preflight_foreign_context_stops(monkeypatch):
-    j = make_judge([ok_json("PASS\nx", created=11002)])
+    j = make_judge([ok_json("PASS\nx\nPASS", created=11002)])
     pinned = json.loads((ROOT / "golden/judge/config.json").read_text(encoding="utf-8"))["cli_version_check"]["expected_output_prefix"]
     monkeypatch.setattr(j, "cli_version", lambda: pinned + " (Claude Code)")
     with pytest.raises(jd.PreflightError):
@@ -192,7 +193,7 @@ def test_preflight_foreign_context_stops(monkeypatch):
 
 
 def test_max_calls_enforced():
-    j = make_judge([ok_json("PASS\nx")] * 3, max_calls=1)
+    j = make_judge([ok_json("PASS\nx\nPASS")] * 3, max_calls=1)
     j.judge("is-refusal", "x")
     with pytest.raises(jd.JudgeError):
         j.judge("is-refusal", "x")

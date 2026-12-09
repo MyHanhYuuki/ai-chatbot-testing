@@ -175,7 +175,7 @@ def test_judge_env_and_total_context(monkeypatch):
     cfg = json.loads((ROOT / "golden" / "judge" / "config.json").read_text(encoding="utf-8"))
     import subprocess
 
-    big = json.dumps({"result": "PASS\nx", "is_error": False,
+    big = json.dumps({"result": "PASS\nx\nPASS", "is_error": False,
                       "usage": {"cache_creation_input_tokens": 10, "cache_read_input_tokens": 11000, "input_tokens": 2}})
     j2 = jd.Judge(runner=lambda *a: subprocess.CompletedProcess([], 0, big, ""), retry_sleep=0)
     monkeypatch.setattr(j2, "cli_version", lambda: cfg["cli_version_check"]["expected_output_prefix"] + " (Claude Code)")
@@ -256,7 +256,7 @@ def test_judge_stops_midway_on_cli_change_and_resumes(tmp_path, monkeypatch):  #
     ctx.records_raw.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
     cfg = json.loads((ROOT / "golden/judge/config.json").read_text(encoding="utf-8"))
     pinned = cfg["cli_version_check"]["expected_output_prefix"]
-    out = json.dumps({"result": "PASS\nx", "is_error": False, "usage": {}})
+    out = json.dumps({"result": "PASS\nx\nPASS", "is_error": False, "usage": {}})
     j = jd.Judge(runner=lambda *a: subprocess.CompletedProcess([], 0, out, ""), retry_sleep=0)
     versions = iter([pinned, "9.9.9"])  # đợt 1 đúng ghim, đợt 2 CLI đã đổi
     monkeypatch.setattr(j, "cli_version", lambda: next(versions, pinned) + " (Claude Code)")

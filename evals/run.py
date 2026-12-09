@@ -184,7 +184,8 @@ def bot_tree_check(tag: str) -> dict:
 
 def golden_hashes() -> dict:
     files = [GOLDEN / "golden-v1.jsonl", GOLDEN / "scenarios-v1.jsonl", GOLDEN / "acceptance-params.json",
-             GOLDEN / "judge" / "config.json", *sorted((GOLDEN / "judge").glob("*-v1.md"))]
+             GOLDEN / "judge" / "config.json",
+             *(GOLDEN / "judge" / n for n in sorted(json.loads((GOLDEN / "judge" / "config.json").read_text(encoding="utf-8"))["rubrics"]))]
     return {str(f.relative_to(ROOT)).replace("\\", "/"): sha256_file(f) for f in files}
 
 
@@ -574,7 +575,12 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge) -> dict:
     pre["warnings"] += pre["checks"]["judge"].get("warnings", [])
     pre["golden_sha256"] = golden_hashes()
     ctx.raw_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy(src_raw / "records.jsonl", ctx.records_raw)
+    if ctx.only:  # chạy thử: chỉ chấm lại các câu hoặc kịch bản được chọn (chính thức bị chặn ở run_eval.main)
+        for rec in load_jsonl(src_raw / "records.jsonl"):
+            if rec["item_id"] in ctx.only:
+                append_jsonl(ctx.records_raw, rec)
+    else:
+        shutil.copy(src_raw / "records.jsonl", ctx.records_raw)
     if (src_raw / "canary.txt").exists():
         shutil.copy(src_raw / "canary.txt", ctx.raw_dir / "canary.txt")
     if ctx.official:
