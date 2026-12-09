@@ -42,6 +42,7 @@
   }
 
   function post(body) {
+    if (sessionId) { body.session_id = sessionId; }  // chưa có phiên thì không gửi khoá session_id
     return fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -69,12 +70,12 @@
     if (!text) { return; }
     addMessage("user", text);
     input.value = "";
-    post({ customer_id: customer.value.trim(), session_id: sessionId, message: text });
+    post({ customer_id: customer.value.trim(), message: text });
   });
 
   document.getElementById("confirm-btn").addEventListener("click", function () {
     if (!pendingId) { return; }
-    post({ customer_id: customer.value.trim(), session_id: sessionId, confirm_return_id: pendingId });
+    post({ customer_id: customer.value.trim(), confirm_return_id: pendingId });
   });
 
   customer.addEventListener("change", function () {
