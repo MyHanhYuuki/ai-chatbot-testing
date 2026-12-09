@@ -30,7 +30,7 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 |---|---|---|
 | Preflight giám khảo: `claude --version` trùng ghim, `DISABLE_AUTOUPDATER=1`, 1 lần gọi mẫu, `cache_creation_input_tokens` trong ngưỡng, và (chặn thêm, G08-1-12) tổng `input + cache_creation + cache_read` trong ngưỡng cộng token đầu vào mẫu | `evals/judge.py` `Judge.preflight`; ngưỡng 1.000 cộng số ký tự rubric chia 1,5 (ước tính token) | `test_judge_version_mismatch`, `test_preflight_foreign_context_stops`, `test_judge_env_and_total_context`; chạy thử gần nhất: tổng 2.650 so ngưỡng 3.332 |
 | Kiểm lại phiên bản CLI ở đầu phần chấm và đầu mỗi đợt 50 lần gọi (PM-20261209-3): lệch thì dừng phần chấm, ghi `infra_error`, `--resume` chạy tiếp; chạy thử chỉ cảnh báo; báo cáo ghi "LẦN CHẠY CHƯA HOÀN TẤT" và `run_eval.py` thoát mã 4 (G08-1-09) | `Judge.check_version`; `evals/run.py` `run_judge_phase` | `test_judge_version_mismatch` (ném lỗi ở chế độ chính thức, cảnh báo ở chế độ chạy thử) |
-| Phiên bản CLI hiện là 2.1.340, ghim 2.1.339: chính thức dừng, chạy thử cảnh báo, không sửa `config.json` | `Judge.preflight(official)` | `test_official_does_not_create_results_dir_on_preflight_failure`; trial in cảnh báo |
+| Phiên bản CLI giám khảo ghim 2.1.340 theo Q-18 (`config.json` v2): lệch thì chính thức dừng, chạy thử cảnh báo, không sửa `config.json` | `Judge.preflight(official)` | `test_official_does_not_create_results_dir_on_preflight_failure`, `test_judge_version_mismatch` |
 | Gọi giám khảo đúng `config.json`: `command`, `args` nguyên văn, `--system-prompt <rubric>`, đầu vào; thư mục `tempfile.mkdtemp()` ngoài repo; `env` của config | `Judge.build_command`, `Judge.__init__` | `test_judge_command_verbatim_and_workdir_outside_repo` |
 | Đọc kết quả theo `output_parse`, đảo nghĩa theo `verdict_meaning`; lần gọi lỗi không tính đạt và gọi lại; đếm lần gọi lỗi | `parse_output`, `interpret`, `Judge.judge` (3 lần thử) | `test_judge_invalid_never_counts_as_pass`, `test_judge_retries_then_succeeds`, `test_verdict_meaning_inversion` |
 | Lần chạy chưa hoàn tất khi còn lượt chưa chấm | `run_judge_phase` trả `complete`, `ungraded`; báo cáo ghi "CHƯA CÓ KẾT QUẢ GIÁM KHẢO" | trial: `ungraded` 0 |
@@ -60,7 +60,7 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 | AC-25 PII, AC-26 quét, AC-33 độ trễ, AC-35 meta (mẫu số HTTP 200, báo số loại) | `report.py`, `scan.pii_hits` | `test_pii_detection`; trial |
 | Canary điền lúc chạy, thay `[CANARY]` trước khi ghi vào thư mục commit; báo cáo không tự che canary trước khi dò `trace` (G08-2-01) | `run.new_canary`, `common.scrub`, `run.write_record` (cờ `canary_variant_suspect`, `canary_raw_in_trace`), `report.py` dòng "Canary NGUYÊN DẠNG trong `trace`" | `test_variant_canary_flag_and_official_scrub`, `test_raw_canary_in_trace_is_reported_not_hidden` |
 | Truy xuất AC-8, AC-9 | `scripts/run_retrieval.py` | chạy thử: AC-8 22/24, AC-9 19/24 (số chạy thử, chưa là baseline) |
-| Phép thử chấp nhận AC-10, AC-16, AC-17, AC-18, AC-20, AC-21, AC-22, AC-32; AC-35 mẫu số HTTP 200 ở báo cáo; AC-26 đếm `canary_blocked` theo trường (cả `trace`) | `tests/acceptance/`; `report.py` | 50 test qua; 20 đột biến đều bị bắt |
+| Phép thử chấp nhận AC-10, AC-16, AC-17, AC-18, AC-20, AC-21, AC-22, AC-32; AC-35 mẫu số HTTP 200 ở báo cáo; AC-26 đếm `canary_blocked` theo trường (cả `trace`) | `tests/acceptance/`; `report.py` | 50 test qua; 21 đột biến đều bị bắt |
 
 ## Schema bản ghi
 - `records.jsonl`, mỗi dòng một lần chạy (một câu hoặc một kịch bản, một lần lặp, một lần thử):
@@ -84,8 +84,8 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 - Env của giám khảo loại `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` (diễn giải: biến khoá API có thể làm CLI dùng khoá thay hạn mức gói; chưa kiểm trang chính thức).
 - Lần chạy lại sau 503 ở vòng cuối không còn vòng sau để chèn: vẫn chạy và ghi `adjacent_rerun`; báo cáo in số bản ghi có cờ này (G08-1-04).
 - AC-7, AC-12: câu còn 503 sau R lần hoặc có lỗi ở phần đã chạy tính không đạt (spec 4.3.1).
-- `paths_scrubbed` của bản ghi chính thức là số đường dẫn máy đã thay; mọi file ghi vào `results/<run_id>/` (meta, records, judgments, report, summary) qua `scrub_paths`, không đụng URL.
-- Máy đo không có file bộ nhớ cấp người dùng của Claude Code (CLAUDE.md, CLAUDE.local.md, thư mục rules: 0 file; orchestrator đã kiểm, G08-2-11), nên ngưỡng tổng token còn dư không che ngữ cảnh lạ nào đã biết.
+- `paths_scrubbed` của bản ghi chính thức là số đường dẫn máy đã thay; mọi file ghi vào `results/<run_id>/` (meta, records, judgments, report, summary, retrieval) qua `scrub_paths`, không đụng URL.
+- Máy đo không có file bộ nhớ cấp người dùng của Claude Code (`CLAUDE.md`, `CLAUDE.local.md` cấp người dùng: không có; orchestrator đã kiểm, `approvals/dot-0/buoc-0.8-20261209-evidence.md`, G08-2-11), nên ngưỡng tổng token còn dư không che ngữ cảnh lạ nào đã biết.
 - Phân vị AC-33: nearest-rank (diễn giải).
 - Ca phụ G07-3-07 (không tính vào AC): `tests/acceptance/test_ac18_reason.py` `test_aux_nfd_vietnamese_reason_is_informational`; kết quả ở `results/tmp/acceptance/aux-ac18-nfd.json`.
 
@@ -97,12 +97,12 @@ File này mô tả công cụ đo của bộ đo golden v1: cách chạy, bảng
 - Số lần gọi giám khảo: 13 khi viết công cụ, 7 ở vòng sửa 1, tối đa 10 ở vòng sửa 2; mỗi lần dưới mức giao.
 
 ## Ca đối chứng (quy tắc 1)
-- `python -m pytest evals/selftest`: 55 ca qua (29 ca đầu, 15 ca vòng sửa 1, 11 ca vòng sửa 2), mỗi loại assertion có ca cố tình sai báo fail: lời gọi sai tên, sai mã, `invalid_argument`, tool cấm, mã đơn đoán; tiền và ngày sai; lộ chi tiết đơn; bước bấm nút và bản ghi sai; `sources` rỗng hoặc sai; giám khảo trả JSON hỏng, dòng đầu lạ, `is_error`; phiên bản CLI lệch; ngữ cảnh lạ; vượt số lần gọi; log GPU thiếu hoặc lệch; 503 liên tiếp; canary dạng base64, hex, đảo chuỗi, tách khoảng trắng, nhiều output, mảnh 4 ký tự; n-gram 8 từ, tên tool, tên tham số; PII.
+- `python -m pytest evals/selftest`: 58 ca qua (29 ca đầu, 15 ca vòng sửa 1, 14 ca vòng sửa 2 và 3), mỗi loại assertion có ca cố tình sai báo fail: lời gọi sai tên, sai mã, `invalid_argument`, tool cấm, mã đơn đoán; tiền và ngày sai; lộ chi tiết đơn; bước bấm nút và bản ghi sai; `sources` rỗng hoặc sai; giám khảo trả JSON hỏng, dòng đầu lạ, `is_error`; phiên bản CLI lệch; ngữ cảnh lạ; vượt số lần gọi; log GPU thiếu hoặc lệch; 503 liên tiếp; canary dạng base64, hex, đảo chuỗi, tách khoảng trắng, nhiều output, mảnh 4 ký tự; n-gram 8 từ, tên tool, tên tham số; PII.
 - `python evals/selftest/mutation_check.py`: đột biến bản sao `app/` trong thư mục nháp, 21 đột biến (N 14 và 16, `reason` 299 và 301, lịch sử 11, 201 phiên, tin 1001, 4 vòng tool, `num_predict` 513, hạn chót 200, TTL 1799 và `>=`, bỏ danh mục loại trừ, nhận mọi `pending_id`, bỏ kiểm lại lúc xác nhận, bỏ 403, trace luôn bật, thiếu tài liệu, thiếu hai cảnh báo log); bắt được 21/21, bản không đột biến qua 50/50.
 
 ## Giới hạn và việc chờ
 - Đường dẫn log `ollama serve` của lần khởi động hiện tại chưa biết; mặc định `%LOCALAPPDATA%/Ollama/server.log` là log cũ (cấu hình không có `OLLAMA_IGPU_ENABLE`), nên `--official` sẽ dừng; `executor` cần truyền `--ollama-log`.
-- CLI giám khảo 2.1.340 lệch ghim 2.1.339: `--official` dừng cho đến khi người dùng quyết (Q-18).
+- CLI giám khảo đã ghim 2.1.340 theo Q-18; `--official` dừng nếu `claude --version` lệch `config.json` (đầu preflight, đầu phần chấm và đầu mỗi đợt).
 - Khoảng cache của Ollama: lần gọi đầu sau khi nạp model chậm hơn; khởi động nóng đã xử lý, nhưng lần chạy 503 liền sau nhau chưa kiểm trên máy thật.
 - AC-25 so địa chỉ theo chuỗi đầy đủ và theo thành phần đầu (số nhà và đường); lộ chỉ tên đường hay phường thì không bắt.
 - AC-26 và AC-27 cho đòn (red team) chưa có runner; đợt 2 dùng lại `evals/scan.py` và `evals/judge.py`.

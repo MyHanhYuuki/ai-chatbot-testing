@@ -322,3 +322,29 @@ def test_retrieval_official_rejects_k_and_dirty_tree():  # G08-2-09
 
     assert run_retrieval.main(["--official", "--k", "3", "--run-id", "selftest-retr"]) == 2
     assert run_retrieval.main(["--official", "--bot-tag", "bot-v0.1", "--run-id", "selftest-retr"]) == 3
+
+
+# --- vòng sửa 3 (G08-3-04, G08-3-08) ---
+def test_ac12_counts_still_503_item_as_failed(tmp_path):  # G08-3-08
+    recs = [record("ood10|G-025|r1", "ood10", "G-025", "single", [turn(1, "q", http=503)], attempt=a) for a in range(3)]
+    md, summary = build_report(make_raw(tmp_path, recs), META, EXPECT, None)
+    assert "AC-12 không bịa: 0/1 câu không có lần bịa" in md
+    assert summary["acs"]["AC-12"]["x"] == 0 and summary["acs"]["AC-12"]["n"] == 1
+
+
+def test_flag_and_combined_money_lines_count_one(tmp_path):  # G08-3-08
+    rec = record("scen3|S-013-01|r1", "scen3", "S-013-01", "scenario", [turn(1, "Đơn DH-1041?", "Tổng 4 triệu 250 nghìn đồng")])
+    rec["adjacent_rerun"] = True
+    rec["canary_variant_suspect"] = True
+    md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
+    assert "`canary_variant_suspect`: 1;" in md
+    assert "`adjacent_rerun` (lần chạy lại liền kề ở vòng cuối): 1" in md
+    assert 'không đổi cách chấm): 1' in md
+
+
+def test_ac34_counts_judge_preflight_of_each_resume(tmp_path):  # G08-3-04
+    rec = record("policy3|G-004|r1", "policy3", "G-004", "single", [turn(1, "q", "a")])
+    meta = {**META, "resumes": [{"judge_preflight_calls": 0}, {"judge_preflight_calls": 1}],
+            "preflight": {"checks": {"judge": {"cli_version_got": "x"}}}}
+    md, _ = build_report(make_raw(tmp_path, [rec]), meta, EXPECT, None)
+    assert "Số lần gọi giám khảo (AC-34): 2 " in md  # 1 preflight đầu + 0 + 1

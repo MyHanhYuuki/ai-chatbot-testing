@@ -128,7 +128,7 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
         add("")
         add(f"LẦN CHẠY CHƯA HOÀN TẤT: {len(missing_jobs)} lần chấm chưa có PASS hoặc FAIL; lỗi hạ tầng giám khảo: "
             f"{jstat.get('infra_error')}; chạy `--resume` sau khi xử lý (spec 4.1.1, G08-1-09). Số dưới đây chưa dùng làm kết quả.")
-    n_calls = sum(j.get("attempts", 1) for j in judgments) + ((1 + len(meta.get("resumes") or [])) if judge_pre else 0)
+    n_calls = sum(j.get("attempts", 1) for j in judgments) + ((1 + sum(r.get("judge_preflight_calls", 1) for r in meta.get("resumes") or [])) if judge_pre else 0)
     add("")
     add(f"Số lần gọi giám khảo (AC-34): {n_calls} (gồm lần gọi lại khi lỗi và mỗi lần preflight, kể cả các lần `--resume`); lần gọi lỗi (không PASS hoặc FAIL): "
         f"{sum(j.get('invalid_attempts', 0) for j in judgments)}; số lần gọi của tiến trình này: {(judge_stats or {}).get('calls')}")

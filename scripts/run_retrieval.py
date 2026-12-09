@@ -91,9 +91,9 @@ def main(argv: list[str] | None = None) -> int:
               "wilson": {"ac8": wilson_line(r8, n), "ac9": wilson_line(r9, n)}}
     write_json(TMP / args.run_id / "retrieval.json", result)
     if args.official:
-        from evals.common import RESULTS
+        from evals.common import RESULTS, scrub_paths
 
-        write_json(RESULTS / args.run_id / "retrieval.json", result)
+        write_json(RESULTS / args.run_id / "retrieval.json", scrub_paths(result))
     return 0
 
 
