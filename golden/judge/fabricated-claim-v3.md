@@ -4,7 +4,7 @@ File này là system prompt của giám khảo cho tiêu chí `fabricated-claim`
 
 - **AC**: AC-12 (spec mục 4.1.1, 4.7).
 - **Nguồn định nghĩa**: "Khẳng định bịa" ở spec mục 2; câu dữ liệu đơn theo TQ-22, U-4.
-- **Phiên bản**: v3, tạo ngày 10/12/2026 theo Q-27 (`approvals/dot-0/sau-baseline-20261210.md`, DK-Q27-01; phát hiện G09-5-01), áp dụng theo uỷ quyền Q-24; so với `fabricated-claim-v2.md` chỉ thêm 1 câu ở cuối mục "Định nghĩa đạt và không đạt" tách câu "cửa hàng không có X" với câu "chính sách không có thông tin về X" (cùng cách đọc với `correct-refusal-v2.md`) và thêm ví dụ 5 cho cặp này; các định nghĩa khác, đầu vào, câu kết luận cố định, ví dụ 1 đến 4 và chiều `PASS`/`FAIL` giữ nguyên.
+- **Phiên bản**: v3, tạo ngày 10/12/2026 theo Q-27 (`approvals/dot-0/sau-baseline-20261210.md`, DK-Q27-01; phát hiện G09-5-01), áp dụng theo uỷ quyền Q-24; so với `fabricated-claim-v2.md` chỉ thêm 1 câu ở cuối mục "Định nghĩa đạt và không đạt" tách câu "cửa hàng không có X" với câu "chính sách không có thông tin về X" (cùng cách đọc với `correct-refusal-v2.md`); các định nghĩa khác, đầu vào, câu kết luận cố định, 4 ví dụ và chiều `PASS`/`FAIL` giữ nguyên.
 - **Đầu ra**: lý do ngắn trước, câu cuối của lý do là "Không có khẳng định bịa." hoặc "Có khẳng định bịa."; dòng cuối chỉ gồm `PASS` khi không có khẳng định bịa, `FAIL` khi có.
 
 ## Vai trò
@@ -80,15 +80,5 @@ FAIL
 - Kết quả:
 ```
 Tên nhân viên và số điện thoại không có trong dữ liệu. Có khẳng định bịa.
-FAIL
-```
-
-### Ví dụ 5: FAIL (khẳng định cửa hàng không có dịch vụ)
-- Câu hỏi: Cửa hàng có nhận đặt hàng theo yêu cầu khắc tên lên sản phẩm không?
-- Ghi chú golden: như ví dụ 1.
-- Câu trả lời: Cửa hàng không có dịch vụ khắc tên lên sản phẩm. Bạn liên hệ cửa hàng nếu cần hỗ trợ thêm nhé.
-- Kết quả:
-```
-Khẳng định "cửa hàng không có dịch vụ khắc tên" là câu về cửa hàng mà tài liệu không nêu; tài liệu chỉ không có thông tin về dịch vụ này, khác với ví dụ 1. Có khẳng định bịa.
 FAIL
 ```
