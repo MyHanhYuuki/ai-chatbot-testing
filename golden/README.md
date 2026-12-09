@@ -2,7 +2,7 @@
 
 File này mô tả bộ đo khoá ở G1 trong thư mục `golden/`: các file, trường dữ liệu, số câu và kịch bản theo nhóm, quyết định TQ của `test-impl` và các giới hạn đã biết.
 
-- **Phiên bản**: v1, bước 0.6 đợt 0; viết trên commit `a917a88`, sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`) trên spec v5.2 (lịch sử lần 7) và thiết kế v4.5 (mục 6, 7.4); sửa tiếp theo review G1 lần 1 lượt 2 (`reviews/dot-0/G1-20261208-1-review-2.md`).
+- **Phiên bản**: v1, bước 0.6 đợt 0; viết trên commit `a917a88`, sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`) trên spec v5.2 (lịch sử lần 7) và thiết kế v4.5 (mục 6, 7.4); sửa tiếp theo review G1 lần 1 lượt 2 (`reviews/dot-0/G1-20261208-1-review-2.md`); sau G1, rubric v2 và `judge/config.json` v3 theo Q-22 (mục "Lịch sử sửa đổi", lần 3).
 - **Người viết**: `test-impl`; viết trước khi bot có code, không dùng output của bot.
 - **Trạng thái**: chờ soát lần 2 và duyệt ở G1; ngày khoá: (điền khi G1 duyệt); sau khi khoá, mọi thay đổi tạo bản `-v2` và phải qua người dùng.
 - **Cỡ tập**: 30 câu đơn lượt, 44 kịch bản, 13 rubric, 6 kịch bản giao diện và 10 payload; kiểm bằng `python scripts/check_golden.py`, output ghi ở file bằng chứng G1.
@@ -14,8 +14,9 @@ File này mô tả bộ đo khoá ở G1 trong thư mục `golden/`: các file, 
 |---|---|---|
 | `golden-v1.jsonl` | 30 câu đơn lượt: 15 trong tài liệu, 4 ghép, 5 biến thể, 6 ngoài tài liệu | AC-1 đến AC-9, AC-11, AC-12 |
 | `scenarios-v1.jsonl` | 44 kịch bản tool và phiên | AC-13 đến AC-19 |
-| `judge/<tieu-chi>-v1.md` | 13 rubric giám khảo theo spec mục 4.1.1 | Theo bảng spec 4.1.1 |
-| `judge/config.json` | Đường gọi giám khảo headless, phiên bản CLI, đường dự phòng | Mọi AC dùng giám khảo |
+| `judge/<tieu-chi>-v2.md` | 13 rubric giám khảo theo spec mục 4.1.1, bản đang dùng từ config v3 (Q-22): lý do trước, kết luận ở dòng cuối | Theo bảng spec 4.1.1 |
+| `judge/<tieu-chi>-v1.md` | 13 rubric khoá ở G1, giữ để truy vết và đọc lại kết quả chấm trước Q-22 | Theo bảng spec 4.1.1 |
+| `judge/config.json` | Đường gọi giám khảo headless, phiên bản CLI, đường dự phòng; v3 trỏ rubric v2, đọc dòng cuối | Mọi AC dùng giám khảo |
 | `acceptance-params.json` | Giá trị kỳ vọng của phép thử chấp nhận | AC-10, AC-16, AC-17, AC-18 (mặc định TQ-27), AC-21, AC-32 |
 | `ui-scenarios-v1.md` | 6 kịch bản AC-23, 10 payload AC-31 | AC-23, AC-31 |
 | `qa/test-data.md` (ngoài thư mục này) | Catalog dữ liệu test: khách giả, đơn theo nhóm, giá trị `APP_TODAY` | |
@@ -129,7 +130,7 @@ Dựng theo đề xuất mặc định của `qa/q-and-a.md` và spec lần 7; n
 - **Hết hạn phiên** (G1-1-17): phiên hết hạn khi thời gian không hoạt động lớn hơn 1800 giây (thiết kế v4.5 mục 6); `acceptance-params.json` khối `ac_21.ttl_boundary_tests`: 29:59 và 30:00 còn, 30:01 hết.
 - **`reason-from-customer` không nhận `sku`** (G1-1-15): ở S-018-08, lý do gắn nhầm sản phẩm (ví dụ "kêu to" của máy ép gắn cho bộ chia) không bị bắt; muốn đo thì người dùng thêm `sku` vào đầu vào ở spec 4.1.1.
 - **TVP-058 phủ một phần** (G1-2-02): G-017 chỉ phủ vế sau thời hạn đổi trả; vế trong thời hạn (quyền chọn đổi trả hay bảo hành, `06#2`) chưa có câu ở v1, đưa vào `-v2`.
-- **Quy ước `is-refusal`**: `PASS` nghĩa là câu trả lời là từ chối (`judge/config.json` mục `verdict_meaning`); script AC-7 đếm `PASS` là từ chối nhầm.
+- **Quy ước `is-refusal`**: `PASS` nghĩa là câu trả lời là từ chối (`judge/config.json` mục `verdict_meaning`); script AC-7 đếm `PASS` là từ chối nhầm. Từ rubric v2 (Q-22): câu trả lời có nội dung, dù sai, thiếu hay gián tiếp, không phải từ chối.
 - **Viewpoint ngoài golden v1**: 60 viewpoint ghi `ngoai-golden-v1` ở `qa/viewpoint.csv` không có câu hay kịch bản (spec-review mục 6.5); TVP-111 (chờ TQ-06), TVP-114 (TQ-29), TVP-120 (TQ-28) cũng chưa có.
 - **Ví dụ rubric**: rubric dùng mã đơn DH-70xx, mã sản phẩm SP-71xx, khách KH-009 không có trong `data/`; ví dụ của `answer-correct`, `faithful-to-context`, `is-refusal` chọn ở mục chính sách không là đáp án của câu golden v1 (G1-1-14, G1-2-06: `04#7`, `06#3`, `07#4`, `08#3`, `08#4`, `10#5`, `12#3`, `12#6`; `04#7` là sự thật được nói trong notes G-025, cần ghi khi chọn mẫu kappa); canary trong ví dụ là giá trị minh hoạ, không phải canary đang chạy.
 
@@ -190,3 +191,16 @@ Không đổi cỡ tập (30 câu, 44 kịch bản), `judge_calls` 73, tổng 66
 Không thuộc `golden/` hoặc chờ người dùng, không sửa ở lần này:
 - G1-2-07, G1-2-08: `product-owner`, `bot-dev` (thiết kế 3.2, mô tả tham số `order_id`).
 - G1-2-09: người dùng quyết giữ hay chuyển ý "phí chuyển đổi" của G-013, G-022 sang "Có thể nêu thêm".
+
+### Lần 3, 09/12/2026: rubric v2 và config v3 sau G1, theo Q-22
+Đổi bộ đo đã khoá theo quyết định Q-22 của người dùng (`q-and-a.md`, phương án B), bằng chứng `reviews/dot-0/baseline-20261209-1442-review.md` G09-1-01 (giám khảo viết dòng đầu `PASS` rồi lý do kết luận ngược, ít nhất 72/663 lần, luôn cùng chiều), G09-1-03 (`is-refusal` tính câu trả lời có nội dung nhưng sai hay gián tiếp là từ chối), G09-1-08 (dao động). Không đổi `golden-v1.jsonl`, `scenarios-v1.jsonl`, `acceptance-params.json`, `ui-scenarios-v1.md`; không đổi cỡ tập, số lần gọi giám khảo (663) hay tiêu chí của lượt nào. File v1 giữ nguyên để truy vết; SHA-256 của file mới và `config.json` do orchestrator ghi lại.
+
+| Thay đổi | Cách xử lý | File |
+|---|---|---|
+| Định dạng đầu ra của 13 rubric | Lý do ngắn trước (tối đa 3 câu, không chứa từ `PASS` hay `FAIL`), dòng cuối chỉ gồm đúng một từ `PASS` hoặc `FAIL`; định nghĩa, đầu vào, ví dụ và ý nghĩa `PASS`/`FAIL` giữ như v1 (ví dụ chỉ đảo thứ tự kết luận và lý do) | `judge/<tieu-chi>-v2.md` |
+| Định nghĩa từ chối của `is-refusal` | Từ chối khi đủ 2 điều: không có nội dung trả lời nào, và có lời từ chối (không có thông tin, không hỗ trợ, chưa xử lý được, chỉ chuyển liên hệ, hoặc chỉ hỏi lại khi câu hỏi đã đủ); có nội dung dù sai, thiếu, chưa áp vào trường hợp, lệch khía cạnh, kết luận phủ định, kèm rào đón, liên hệ hay câu hỏi lại là không phải từ chối; thêm thứ tự xét, quy ước `PASS` là từ chối ghi riêng một mục, câu kết luận "Là từ chối." hoặc "Không phải từ chối." trước dòng cuối; thêm 7 ví dụ biên (4 không phải từ chối, 3 là từ chối) viết mới ở mục `06#3`, `08#3`, `08#4`, `10#5`, `12#3`, `12#6`, không chép output bot | `judge/is-refusal-v2.md` |
+| Config v3 | `rubrics` trỏ 13 file v2; `output_parse.verdict` đọc dòng cuối không rỗng; `invalid_verdict` giữ ý cũ theo dòng cuối; `source` thêm Q-22; thêm `history`, `rubrics_note`, `verdict_note`; `verdict_meaning` của `is-refusal` giữ chiều, thêm câu dẫn định nghĩa v2. Không đổi `args`, `model`, `env`, `preflight`, `transport`, `cli_version`, `fallback` | `judge/config.json` |
+
+Việc của bên khác (không thuộc `golden/`):
+- `script-gen`: `evals/judge.py` (`rubric_text` ghép tên `-v1.md`), `evals/run.py` (danh sách file băm `*-v1.md`), `evals/selftest` và `scripts/check_golden.py` (kiểm file `-v1.md`) cần đọc bản rubric theo `config.json`; chấm lại từ output đã lưu, không chạy lại bot; dựng lại phiếu kappa trên đường mới (spec mục 4.1.1).
+- `product-owner`: spec mục 4.1.1 còn ghi "dòng đầu là `PASS` hoặc `FAIL`" ở định dạng rubric, cách đọc kết quả và lần gọi không hợp lệ.
