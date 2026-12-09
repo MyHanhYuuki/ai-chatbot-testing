@@ -53,7 +53,9 @@ Các ngưỡng ghi "ước tính" là đề xuất ban đầu. Người dùng ch
 | G3 | Bằng chứng đối chiếu cho thấy số liệu trong báo cáo khớp với file kết quả. Quét bí mật (gitleaks) và quét riêng tư báo 0 phát hiện. Kappa của giám khảo ≥ 0,6 (ước tính). Tài liệu theo chuẩn của `CLAUDE.md` |
 
 ## 3. Việc bắt buộc chuyển cho người dùng
-Không tự kết luận những việc sau. Ghi chúng vào mục "Cần người dùng quyết", kèm đề xuất:
+Từ 09/12/2026 (Q-24, `CLAUDE.md` mục Duyệt) người dùng uỷ quyền thường trực: các việc dưới đây không chuyển người dùng nữa mà `project-manager` soát trước, bạn ghi kết luận, kết luận được áp dụng và báo người dùng; ghi rõ "theo uỷ quyền Q-24" và nêu trong mục "Xem lại ngẫu nhiên" các kết luận nên ưu tiên xem lại. Chỉ chuyển người dùng việc chỉ người dùng làm được: cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người.
+
+Trước Q-24, các việc sau không tự kết luận mà ghi vào mục "Cần người dùng quyết", kèm đề xuất:
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief đã duyệt, hoặc đổi quy tắc dự án và định nghĩa agent.

@@ -86,6 +86,8 @@ Gói bàn giao `bot-v0.x` gồm:
 
 ### 4.1 Các gate
 
+Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới thực hiện theo uỷ quyền thường trực Q-24 (mục 4.2); người dùng xem lại ngẫu nhiên và đảo được.
+
 | Gate | Nội dung duyệt | Vì sao phải dừng | Xem xét và duyệt |
 |---|---|---|---|
 | G0 | Spec, AC, sổ rủi ro, thiết kế, trần ngân sách, các ngưỡng ước tính | Yêu cầu sai thì cả dự án sai | `approval-advisor` xem xét; người dùng duyệt và chốt trần ngân sách |
@@ -184,7 +186,7 @@ Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
 | Giám khảo LLM chấm sai | `test-impl`, người dùng (chấm) | Kappa dưới 0,6 ở lần chấm khoảng 20 mẫu đầu | Giám khảo khác họ model với bot, chấm nhị phân, rubric khoá ở G1, kappa bước đầu ở baseline (Q-08) |
 | Kết quả dao động nên khó kết luận | `executor` | Khoảng Wilson rộng hơn 30 điểm ở chỉ số chính | Chạy lặp, báo theo khoảng tin cậy; ngưỡng chính thức chốt sau baseline |
 | Thời gian chạy đo vượt lịch | Orchestrator | Một lần chạy golden đầy đủ quá 3 giờ | Đo độ trễ trước G1 (DK-G0-09), chọn N và cỡ tập theo số đo, chạy dài vào lúc máy rảnh |
-| Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, hoặc p50 lượt có ngữ cảnh quá 30 giây | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ |
+| Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, p50 lượt có ngữ cảnh quá 30 giây, hoặc lệnh đo chạy nền bị Claude Code dừng vì máy thiếu RAM (baseline 09/12/2026 bị dừng 2 lần, PM-20261209-30) | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ |
 | Phiên làm việc đứt giữa chừng, mất công của agent | Orchestrator | Agent dừng trước khi ghi file (ai-log #5) | Agent ghi từng file ngay khi xong; lệnh điều phối có mục "Tiếp tục" suy trạng thái từ file |
 | Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
 | Hạn mức gói Claude không đủ cho giám khảo headless, hoặc hook của plugin chạy theo từng lần chấm | Orchestrator, `script-gen` | Một lần chạy golden bị chặn vì hết hạn mức, hoặc nhật ký hoạt động bị ghi hàng trăm phiên | Đếm trước số lần chấm (663 mỗi lần chạy golden); runner chấm theo đợt, dừng và tiếp tục được khi hết hạn mức (`--resume`); không gộp nhiều lượt vào một lần gọi (đổi oracle); chuyển khoá API là đổi `transport`, người dùng quyết (Q-10) |
