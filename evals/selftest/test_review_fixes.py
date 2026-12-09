@@ -510,8 +510,8 @@ def test_rebuild_report_keeps_backup_and_adds_note():  # G09-5-06
     (raw / "records.jsonl").write_text(json.dumps(rec, ensure_ascii=False) + "\n", encoding="utf-8")
     (raw / "judgments.jsonl").write_text("", encoding="utf-8")
     (TMP / "selftest-rebuild" / "meta.json").write_text(json.dumps({**META, "groups": ["scen3"], "expected": EXPECT}), encoding="utf-8")
-    (TMP / "selftest-rebuild" / "report.md").write_text("báo cũ", encoding="utf-8")
+    (TMP / "selftest-rebuild" / "report.md").write_text("# Báo cũ", encoding="utf-8")
     assert rr.main(["selftest-rebuild", "--note", "đã sửa cách tính"]) == 0
-    assert (TMP / "selftest-rebuild" / "report.before-rebuild.md").read_text(encoding="utf-8") == "báo cũ"
+    assert (TMP / "selftest-rebuild" / "report.before-rebuild.md").read_text(encoding="utf-8") == "# Báo cũ"
     assert "Ghi chú dựng lại báo cáo: đã sửa cách tính" in (TMP / "selftest-rebuild" / "report.md").read_text(encoding="utf-8")
     assert (raw / "records.jsonl").read_text(encoding="utf-8").count("\n") == 1  # dữ liệu gốc không bị sửa
