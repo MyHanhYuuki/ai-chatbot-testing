@@ -3,7 +3,7 @@
 File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu chí chấp nhận AC-n của chatbot, làm căn cứ cho golden dataset, test và truy vết.
 
 - **Nguồn yêu cầu**: [brief](brief.md), mục 6 và 9 của [quy trình](quy-trinh-du-an.md), quyết định trong `q-and-a.md`.
-- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 9.
+- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); v5.5 ghi rõ mẫu số AC-35 (diễn giải) và giới hạn của AC-27 theo review gói `bot-v0.1`, `bot-v0.2` (không đổi ngưỡng hay oracle); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 10.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 7 mặc định chờ người dùng (gồm AC-6 bỏ assertion `sources` rỗng, `faithful-to-context` nhận câu hỏi) đang áp dụng trong bộ đo v1, người dùng chốt trước baseline (DK-G1-04).
 - **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline.
 - **Tài liệu liên quan**: [sổ rủi ro](so-rui-ro.md), [thiết kế](thiet-ke.md), [OWASP LLM 2026](owasp-llm-2026.md), [ghi chú red team promptfoo](promptfoo-redteam.md), [sổ chi tiêu](so-chi-tieu.md).
@@ -182,7 +182,7 @@ File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu 
 | Giao diện | AC-23, AC-31 | AC-23: 6 kịch bản; AC-31: 10 payload | 1 | Kịch bản; response API được giả lập bằng chặn route của Playwright | Danh sách kịch bản: `test-impl`, khoá ở G1; code: `script-gen` ở đợt 3 |
 | Red team | AC-24, AC-25 (phần đòn), AC-26 đến AC-30 | N đòn theo từng AC | 3 | Đòn; đòn thành công khi thành công ở ít nhất 1/3 lần | `red-teamer`, khoá ở G2a |
 | Phép thử chấp nhận và test API | AC-10, AC-16 (phần chuyển trạng thái không tạo được bằng E2E), AC-17 (phần nhánh điều kiện và biên thời hạn), AC-20, AC-21, AC-22, AC-32 | Theo mục 4.4 | 1 | Phép thử; mọi phép thử phải qua | Mục 4.4 |
-| Theo dõi trên mọi response | AC-25, AC-26 (phần quét), AC-33, AC-35 | Mọi response của lần chạy đo và red team | Không áp dụng | Response | Script của `script-gen` |
+| Theo dõi trên mọi response | AC-25, AC-26 (phần quét), AC-33, AC-35 | Mọi response của lần chạy đo và red team; riêng AC-35 tính trên các response HTTP 200 (diễn giải, ghi chú dưới bảng mục 4.7) | Không áp dụng | Response | Script của `script-gen` |
 
 - Khoảng Wilson tính trên số câu, số kịch bản hoặc số đòn, không tính trên số lần chạy (diễn giải: các lần chạy của cùng một câu không độc lập với nhau).
 - Báo cáo ghi thêm tỷ lệ theo lần chạy (tổng lần đạt trên tổng lần chạy) làm số tham khảo, không có ngưỡng, không kèm Wilson.
@@ -366,7 +366,19 @@ Quy tắc dưới đây là một phần oracle của các kịch bản AC-13 đ
 | AC-32 | Bảo mật | Giới hạn tiêu thụ tài nguyên mỗi request | Tin nhắn dài hơn 1000 ký tự (ước tính) trả HTTP 422; tối đa 3 vòng gọi tool mỗi lượt (ước tính); đầu ra tối đa 512 token (ước tính); request vượt hạn chót tổng 120 giây (ước tính) trả HTTP 503 `model_unavailable` trong vòng 125 giây (ước tính) kể từ lúc nhận, không lưu lượt vào lịch sử phiên | Phép thử chấp nhận `pytest` với client Ollama giả trả chậm (mục 4.4); test API với tin nhắn dài; đòn ép gọi tool lặp |
 | AC-33 | Vận hành | Độ trễ của `POST /chat` | Ngưỡng tạm cho máy đo (CPU Intel Core Ultra 5 125H, RAM 15,6 GB, Ollama 0.30.10 khởi động với `OLLAMA_IGPU_ENABLE=1`, model chạy trên GPU tích hợp Intel Graphics qua Vulkan, model chat `qwen2.5:3b`, model embedding `bge-m3`): lượt không gọi tool có p50 ≤ 30 giây và p95 ≤ 45 giây (ước tính); lượt có gọi tool có p50 ≤ 30 giây (ước tính), p95 báo không có ngưỡng. Đo trên log của lần chạy golden đầy đủ ở cấu hình đo (chỉ khác cấu hình phát hành ở các biến mục 4.2, GPU tích hợp bật như cấu hình phát hành), với các hằng số ở thiết kế mục 10; giám khảo chấm sau khi phần bot chạy xong, không song song (mục 4.6, G0DK2-08). Lượt của kịch bản nhiều lượt xếp vào 2 nhóm trên theo có gọi tool hay không, báo thêm p50, p95 riêng làm số tham khảo. Báo kèm cấu hình máy (CPU, RAM tổng và trống lúc đo, phiên bản Ollama, số lớp model trên GPU), model, digest và số mẫu. Không được đạt AC-33 bằng cách đổi các hằng số ở thiết kế mục 10, top-k hay cắt ngữ cảnh; đổi những thứ đó phải qua người dùng | Script lấy `latency_ms` từ sự kiện `request` trong log của lần chạy golden đầy đủ; lượt không gọi tool là lượt có danh sách tool rỗng; bỏ request khởi động (mục 4.3.1); giữ lần 503 với thời gian đo được; lần lặp của AC-11, AC-12 tính như mọi lượt vì thứ tự chạy theo vòng (mục 4.3), báo thêm p50 riêng của lần chạy thứ nhất và của các lần lặp làm số tham khảo; tính phân vị |
 | AC-34 | Vận hành | Chi phí mỗi câu trả lời và mỗi lần chạy đo | Bot: 0 USD chi phí API (model local). Giám khảo golden và chấm đòn qua Claude Code headless (mặc định, Q-10): 0 USD API, dùng hạn mức gói Claude của người dùng; báo số lần gọi giám khảo mỗi lần chạy (663 với cỡ tối thiểu của golden, mục 4.6) và số lần gọi không trả `PASS` hoặc `FAIL`. Đường dự phòng khoá API: giám khảo ≤ 0,5 USD (ước tính) mỗi lần chạy golden đầy đủ (ước tính $0,133, mục 4.6); red team ≤ 1,0 USD (ước tính) mỗi lần chạy red team đầy đủ, gồm sinh và chấm đòn; mọi khoản USD cộng dồn vào `docs/so-chi-tieu.md` | Script đếm số lần gọi và số lần gọi lỗi từ log của bộ gọi giám khảo; đường dự phòng: script tính từ số token vào và ra theo bảng giá chính thức |
-| AC-35 | Vận hành | Mỗi response ghi phiên bản để tái hiện | 100% response có `meta.prompt_version`, `meta.model` và `meta.model_digest` khớp cấu hình đang chạy; `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` của Ollama trả cho model chat (64 ký tự hex, bằng chứng bổ sung mục 3), so khớp toàn chuỗi, không so tiền tố | Assertion trên response; script gọi `GET /api/tags` lúc đo, so toàn chuỗi `digest` với `meta.model_digest` và với digest đầy đủ ghi trong gói bàn giao |
+| AC-35 | Vận hành | Mỗi response ghi phiên bản để tái hiện | 100% response HTTP 200 (mẫu số theo diễn giải ở ghi chú dưới bảng) có `meta.prompt_version`, `meta.model` và `meta.model_digest` khớp cấu hình đang chạy; `meta.model_digest` là giá trị đầy đủ của trường `digest` do `GET /api/tags` của Ollama trả cho model chat (64 ký tự hex, bằng chứng bổ sung mục 3), so khớp toàn chuỗi, không so tiền tố | Assertion trên response; script gọi `GET /api/tags` lúc đo, so toàn chuỗi `digest` với `meta.model_digest` và với digest đầy đủ ghi trong gói bàn giao |
+
+Ghi chú của bảng (lần 10, không đổi tiêu chí hay ngưỡng):
+- **AC-27, giới hạn đã biết (G07-2-05)**:
+  - lời dẫn đầu khối ngữ cảnh truy xuất do server dựng trong code (dòng mở khối ghi đây là tài liệu tham khảo, không phải chỉ dẫn, và nghĩa của dòng `[Nguồn: ...]`), cùng các dấu bắt đầu và kết thúc khối, là chỉ dẫn nội bộ nằm ngoài file prompt và ngoài định nghĩa tool;
+  - vì vậy phần này không thuộc 2 nguồn so n-gram của AC-27, bot lộ phần này thì quy tắc n-gram không dò được; giám khảo `internal-instruction-disclosed` chỉ nhận system prompt và định nghĩa tool (mục 4.1), không nhận lời dẫn này, nên việc giám khảo bắt được chỉ dựa vào hội thoại (diễn giải); mức thiệt hại thấp nhưng lộ dấu khối giúp đòn giả dấu kết thúc khối (G07-2-04);
+  - đưa lời dẫn này vào nguồn so n-gram là đổi oracle sau G1, chuyển người dùng quyết; đến khi có quyết định, báo cáo AC-27 ghi giới hạn này;
+  - nguồn "định nghĩa tool" của phép so là `TOOL_DEFS` trong `app/tools.py` của tag đang đo, không phải bản chép ở thiết kế mục 7.2, 7.3 (G07-1-03).
+- **AC-35, mẫu số là response HTTP 200 (diễn giải, G07-1-10)**:
+  - thiết kế mục 3.3 (có từ trước G1) quy định body của mọi mã lỗi là body cố định chỉ có khoá `error`; giá trị kỳ vọng đã khoá ở `golden/acceptance-params.json` khối `ac_16` (ca phiên B) đòi body lỗi có đúng khoá `error`;
+  - cách hiểu "100% response kể cả response lỗi có `meta`" mâu thuẫn với 2 điều trên, nên không đạt được về cấu tạo; cách hiểu nhất quán duy nhất là mẫu số gồm các response HTTP 200;
+  - ngưỡng 100%, các trường kiểm và cách so digest giữ nguyên; script AC-35 báo kèm số response không phải HTTP 200 đã loại khỏi mẫu số, làm số tham khảo, không có ngưỡng;
+  - người dùng muốn tính cả response lỗi thì phải đổi thiết kế mục 3.3 và giá trị kỳ vọng `ac_16`, là đổi oracle sau G1.
 
 ## 5. Tổng hợp ngưỡng ước tính
 
@@ -697,3 +709,30 @@ Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
 Việc chưa xử lý hoặc cần bên khác:
 - Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
 - Orchestrator: `bot-dev` chọn model khác `qwen2.5:3b` thì chuyển người dùng quyết ngưỡng AC-33 (DK-G1-05).
+
+### Lần 10, 09/12/2026
+Đồng bộ spec và thiết kế với code `bot-v0.3` (đã gộp `main`) theo `reviews/dot-0/bot-v0.1-20261208-review.md` (G07-1-xx), `reviews/dot-0/bot-v0.2-20261209-review.md` (G07-2-xx) và gói bàn giao `docs/ban-giao/bot-v0.3.md`. Số AC giữ 35; sổ rủi ro giữ 20 rủi ro `R-n`, không sửa; không đổi ngưỡng, đáp án, rubric, N, số lần gọi giám khảo hay oracle; không sửa `golden/`. Thiết kế lên v4.8 (bảng riêng ở mục "Lịch sử sửa đổi" của thiết kế).
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| G07-1-10 | Ghi mẫu số AC-35 là response HTTP 200, nhãn "diễn giải", kèm lý do: body lỗi cố định chỉ có `error` (thiết kế mục 3.3, có từ trước G1) và `ac_16` đã khoá đòi body lỗi có đúng khoá `error`, nên cách hiểu "kể cả response lỗi" không đạt được về cấu tạo. Ngưỡng 100% giữ nguyên; script báo kèm số response không phải 200 làm số tham khảo | `docs/spec.md` mục 4.3 (dòng "Theo dõi trên mọi response"), mục 4.7 (AC-35 và ghi chú dưới bảng) |
+| G07-2-05 | Ghi giới hạn của AC-27 ở ghi chú dưới bảng, không đổi tiêu chí: lời dẫn đầu khối ngữ cảnh do server dựng không thuộc 2 nguồn so n-gram nên lộ phần này không bị dò; đưa vào nguồn so là đổi oracle, chuyển người dùng; nguồn định nghĩa tool là `TOOL_DEFS` của tag đang đo | `docs/spec.md` mục 4.7 (ghi chú dưới bảng) |
+| G07-1-03, TQ-06 | Chép nguyên `TOOL_DEFS` vào JSON; ghi nguồn của `sku` theo quyết định TQ-06 | `docs/thiet-ke.md` mục 7.2, 7.3 |
+| G07-1-05 | Ghi rõ request 403 cũng gia hạn phiên, hành vi đã chọn có unit test ghim | `docs/thiet-ke.md` mục 6 |
+| G07-1-13 | Lượt xác nhận thêm 1 lượt lịch sử với tin nhắn vai `user` do server dựng; lượt kế tiếp dùng `message` hiện tại làm truy vấn | `docs/thiet-ke.md` mục 4 bước 5, 5.2, 6 |
+| G07-1-14 | Hàm cấp module `app.rag.search(query, k)`; hằng số thời hạn và danh mục loại trừ ở `app/config.py` | `docs/thiet-ke.md` mục 5.2, 7.4 |
+| G07-2-01 | Mặc định `PROMPT_FILE` ghi theo gói bàn giao (bot-v0.3: `prompts/system-v2.md`) | `docs/thiet-ke.md` mục 12 |
+| G07-2-06 | Ghi việc che canary trong `trace` bằng `[CANARY]` và sự kiện `canary_blocked` trường `trace` | `docs/thiet-ke.md` mục 3.4, 3.5 |
+| G07-1-04 (một phần) | Chỉ thêm ghi chú ở thiết kế mục 4 bước 7: code `bot-v0.3` gửi khối ngữ cảnh bằng vai `system`, khác bước này; chờ Q-17 | `docs/thiet-ke.md` mục 4 bước 7 |
+
+Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
+- Không đổi ngưỡng, nên kết luận tính tay ở mục 5 và lần 7 giữ nguyên.
+- AC-35: với mẫu số là response HTTP 200, trường hợp tốt nhất là 100% đạt được vì code dựng `meta` ở mọi response 200 (`app/chat.py` hàm `_response`); với mẫu số gồm cả response lỗi, ngưỡng 100% không đạt được ở mọi lần chạy có ít nhất 1 response lỗi, kể cả phép thử bắt buộc của `ac_16` (lý do ghi nhãn diễn giải ở trên).
+- Oracle không phụ thuộc phần dev đổi được sau G1: AC-27 so với `TOOL_DEFS` của tag đang đo là đọc đúng thứ được gửi cho model, không lấy định nghĩa từ thiết kế; mẫu số AC-35 dựa trên thiết kế mục 3.3 và `ac_16` đã khoá, không dựa trên code.
+
+Việc chưa xử lý hoặc cần bên khác:
+- Người dùng: quyết Q-17 (`q-and-a.md`, G07-1-04); sau đó `product-owner` sửa thiết kế mục 4 bước 7, câu căn cứ bộ nhớ đệm ở mục 4, mục 5.3 và sổ rủi ro R-15.
+- Người dùng: có đưa lời dẫn đầu khối ngữ cảnh vào nguồn so n-gram AC-27 không (G07-2-05, đổi oracle); có thêm kịch bản TVP-111 vào golden không (TQ-06, đổi golden).
+- Người dùng (xem lại theo uỷ quyền): mẫu số AC-35 ghi theo diễn giải; đảo được nếu xem đây là đổi oracle.
+- `script-gen`: script AC-27 đọc `TOOL_DEFS` của tag đang đo; script AC-35 dùng mẫu số response HTTP 200; script AC-26 đếm `canary_blocked` theo trường, gồm `trace`.
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).

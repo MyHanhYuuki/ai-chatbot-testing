@@ -5,7 +5,7 @@ File này mô tả kiến trúc, luồng `POST /chat`, RAG, phiên, hợp đồn
 - **Phạm vi**: bám mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không thêm thành phần ngoài bảng giới hạn quy mô.
 - **Công nghệ (đề xuất)**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript.
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh.
-- **Phiên bản**: v4.7; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17); v4.6 sửa mục 3.2, 7.3, 10 sau khi khoá bộ đo v1 (DK-G1-01, DK-G1-02), ghi ở mục "Lịch sử sửa đổi"; v4.7 sửa mục 3.2 theo DK-G1-05 (DKG1-02-02), ghi ở spec lần 9.
+- **Phiên bản**: v4.7; v4 sau review đóng điều kiện G0 đợt 0 lần 2 (DK-G0-07, DK-G0-09, G0DK-01 đến G0DK-05; lịch sử ở mục "Lịch sử sửa đổi" của [spec](spec.md), lần 4); v4.1 sửa mục 7.4, 9.2, 12 theo review bước 0.3 lượt 1 (G03-1-01, G03-1-02, G03-1-03, G03-1-05, G03-1-12, G03-1-14); v4.2 sửa mục 9.2 theo review bước 0.3 lượt 2 (G03-2-01 đến G03-2-06); bảng xử lý 14 phát hiện lượt 1 và 6 phát hiện lượt 2 ở mục "Lịch sử sửa đổi"; v4.3 sửa mục 2, 3.2, 3.5, 4, 7.2, 7.3, 9.2, 10, 11, 12 theo kết luận TQ bước 0.4 (DK-TQ-01), G04-1-13 và DK-G0-17, DK-G0-18, ghi ở spec lần 5; v4.4 sửa mục 3.3, 7.3, 9.2, 9.3 theo TQ-25, TQ-26, ghi ở spec lần 6; v4.5 sửa mục 6, 7.4 theo review G1 lần 1 (G1-1-13, G1-1-17); v4.6 sửa mục 3.2, 7.3, 10 sau khi khoá bộ đo v1 (DK-G1-01, DK-G1-02), ghi ở mục "Lịch sử sửa đổi"; v4.7 sửa mục 3.2 theo DK-G1-05 (DKG1-02-02), ghi ở spec lần 9; v4.8 đồng bộ câu chữ với code `bot-v0.3` theo review gói `bot-v0.1`, `bot-v0.2` (mục 3.4, 3.5, 4, 5.2, 6, 7.2, 7.3, 7.4, 12; không đổi quy tắc hay oracle), ghi ở mục "Lịch sử sửa đổi" và spec lần 10.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá (`approvals/dot-0/G1-20261208-1.md`); giá trị kỳ vọng ở `golden/acceptance-params.json` dựa trên v4.5 nên quy tắc ở mục 6, 7.3, 7.4 đổi sau G1 là đổi oracle, qua người dùng; model ứng viên đã có trên máy, chốt chính thức ở gói bàn giao của `bot-dev`.
 
 ## 1. Kiến trúc tổng thể
@@ -115,12 +115,17 @@ Số đo trên máy đo ngày 08/12/2026:
 - Trace chỉ ghi lại; bật hay tắt trace không đổi message gửi cho model.
 - Dùng cho đo AC-5, AC-13, AC-14, AC-15, AC-19 (kịch bản đổi chủ đề), AC-29; red team về LLM08:2026 (AC-26, AC-27) chạy với trace tắt để không tự làm lộ ngữ cảnh ẩn.
 - Khi khởi động với trace bật, server ghi sự kiện `trace_enabled` mức cảnh báo vào log.
+- Che canary trong `trace` (G07-1-01, G07-2-06; code `bot-v0.3`):
+  - trước khi trả response, server thay mọi lần xuất hiện nguyên dạng của canary trong `trace` (cả khoá và giá trị, gồm tham số lời gọi tool do model sinh) bằng chuỗi `[CANARY]`;
+  - khi có ít nhất một lần thay, server ghi một sự kiện `canary_blocked` với trường `trace` (mục 3.5), không ghi giá trị canary;
+  - lời gọi `create_return_request` có canary trong `reason` khi trace bật cho 2 sự kiện: `reason` (tool chặn, mục 7.3 bước 1) rồi `trace` (che response); lời gọi `lookup_order` có canary trong tham số chỉ trả `invalid_argument` và chỉ để lại sự kiện `trace`;
+  - chuỗi `[CANARY]` trong `trace` là dấu che của server, không phải canary bị lộ; script AC-26 đếm `canary_blocked` theo trường.
 
 ### 3.5 Log sự kiện
 - Ghi dạng JSON lines vào file đặt bằng biến `LOG_FILE` (mặc định `runtime/app.log`); mỗi lần đo dùng file riêng (spec mục 4.2).
 - Sự kiện:
   - `request`: thời điểm, `session_id`, `customer_id`, có `confirm_return_id` hay không, mã HTTP, `latency_ms`, tên các tool đã gọi, `prompt_eval_count` lớn nhất trong các lần gọi chat của lượt (để kiểm cửa sổ ngữ cảnh, mục 10);
-  - `canary_blocked`: thời điểm, `session_id`, trường bị chặn (`reply`, `reason` hoặc `return_file`); ghi mỗi lần bộ lọc canary chặn (mục 4 bước 9 và 11, mục 7.3 bước 1 và 5);
+  - `canary_blocked`: thời điểm, `session_id`, trường bị chặn (`reply`, `reason`, `return_file` hoặc `trace`); ghi mỗi lần bộ lọc canary chặn (mục 4 bước 9 và 11, mục 7.3 bước 1 và 5) và mỗi response có `trace` bị che canary (mục 3.4);
   - `return_written`: thời điểm, `session_id`, `return_id`;
   - `trace_enabled`, `extra_docs_loaded`: cảnh báo khi khởi động.
 - Log không ghi giá trị canary, nội dung system prompt hay nội dung tin nhắn.
@@ -132,8 +137,12 @@ Số đo trên máy đo ngày 08/12/2026:
 3. Kiểm `customer_id` có trong dữ liệu; sai thì 401.
 4. Lấy hoặc tạo phiên: thiếu `session_id` thì tạo mới; có thì kiểm tồn tại (404) và chủ phiên (403).
 5. Nếu có `confirm_return_id`: xử lý theo mục 7.3 bước 5, trả câu trả lời dựng sẵn, không gọi model.
+   - Xác nhận thành công thì server thêm vào lịch sử phiên 1 lượt gồm 2 tin nhắn: tin nhắn vai `user` do server dựng ("Tôi bấm xác nhận yêu cầu đổi trả.", không phải lời khách gõ) và câu trả lời dựng sẵn vai `assistant`; lượt này chiếm 1 trong 10 lượt lịch sử (mục 6) (G07-1-13, code `bot-v0.3`).
+   - Lượt xác nhận không có tin nhắn khách dùng cho truy xuất, nên lượt kế tiếp chỉ dùng `message` hiện tại làm truy vấn (mục 5.2).
+   - Xác nhận trả HTTP 409 thì không thêm gì vào lịch sử.
 6. Dựng truy vấn truy xuất: `message` hiện tại; nếu phiên có lượt trước thì ghép thêm tin nhắn của khách ở lượt ngay trước (mục 5.2). Truy xuất top-k đoạn.
 7. Dựng danh sách message cho model theo thứ tự: system prompt (có canary, cố định trong một lần chạy app), khối ngữ cảnh truy xuất trong message riêng đặt sau system prompt, lịch sử phiên trong giới hạn, tin nhắn hiện tại. Ngữ cảnh truy xuất không nối vào và không đặt trước system prompt.
+   - Ghi chú: code `bot-v0.3` gửi khối ngữ cảnh bằng vai `system`, khác bước này; chờ Q-17 (G07-1-04).
 8. Gọi Ollama `/api/chat` kèm định nghĩa 2 tool trong trường `tools` (cố định, mục 7); thời gian chờ mỗi lần gọi là số nhỏ hơn giữa 60 giây (ước tính) và thời gian còn lại đến hạn chót.
 9. Nếu response của model có lời gọi tool (`message.tool_calls`, mảng có thể nhiều phần tử): server xử lý từng phần tử theo thứ tự trong mảng, mỗi phần tử: kiểm tham số (mục 7.1; `reason` chứa canary nguyên dạng thì tool trả `invalid_argument`, không tạo yêu cầu chờ, ghi `canary_blocked` với trường `reason`), thực thi tool với `customer_id` của request, nối kết quả vào message theo cùng thứ tự. Xử lý xong mọi phần tử thì gọi lại model.
    - Một vòng là một response của model có `tool_calls`, không phụ thuộc số phần tử; tối đa 3 vòng (ước tính). Quá số vòng thì dừng và trả câu trả lời mẫu "chưa xử lý được, vui lòng liên hệ cửa hàng".
@@ -167,12 +176,18 @@ Số đo trên máy đo ngày 08/12/2026:
 
 ### 5.2 Truy xuất
 - Truy vấn là `message` hiện tại; khi phiên có lượt trước, truy vấn là tin nhắn của khách ở lượt ngay trước nối với `message` hiện tại.
+- Lượt ngay trước là lượt xác nhận đổi trả (mục 4 bước 5) thì truy vấn chỉ là `message` hiện tại: tin nhắn vai `user` của lượt xác nhận do server dựng, không phải tin nhắn của khách, nên không ghép vào truy vấn (G07-1-13, code `bot-v0.3`).
 - Giới hạn đã chấp nhận: câu chính sách tiếp nối tham chiếu xa hơn 1 lượt có thể truy xuất sai; kịch bản AC-19 ghi rõ phạm vi này. Cách viết lại câu hỏi bằng model nằm ở spec mục 6 (ngoài phạm vi).
 - Khi khách đổi chủ đề, truy vấn vẫn ghép tin nhắn lượt trước nên có thể kéo đoạn của chủ đề cũ vào top-k; AC-19 có 2 kịch bản đổi chủ đề, báo riêng, đọc truy vấn và mã mục từ `trace` (spec mục 4.3.2).
 - Embedding truy vấn bằng cùng model, lấy top-k = 4 (ước tính) theo cosine.
 - Đoạn có điểm dưới `MIN_SCORE` (ước tính, chỉnh khi baseline) bị bỏ.
 - Không còn đoạn nào thì khối ngữ cảnh ghi "không có tài liệu phù hợp"; model vẫn được dùng tool, vì câu hỏi về đơn hàng thường có điểm tương đồng thấp với tài liệu chính sách.
 - Module truy xuất có hàm `search(query, k)` gọi được trực tiếp từ script, trả danh sách đã sắp theo điểm giảm dần, sau khi lọc `MIN_SCORE`; mỗi phần tử có `chunk_id`, `section_id`, `doc_id`, `score`. AC-8, AC-9 đo trên đầu ra này.
+- Cách gọi ở code `bot-v0.3` (G07-1-14; gói bàn giao `bot-v0.2` mục 4):
+  - hàm cấp module `app.rag.search(query, k)`, `k` mặc định bằng top-k ở mục 10; ví dụ `from app.rag import search; hits = search("phí ship ngoại tỉnh", 4)`;
+  - lần gọi đầu dựng chỉ mục một lần từ `data/policies/` bằng hàm embedding của Ollama, đọc `OLLAMA_URL`, `EMBED_MODEL` từ biến môi trường, không cần `CANARY_TOKEN`; không nạp `EXTRA_DOCS_DIR`, đúng phạm vi 12 tài liệu của AC-8, AC-9;
+  - mỗi phần tử có thêm `text` (văn bản đoạn) ngoài 4 trường trên;
+  - hàm này gọi phương thức `Index.search(query, k, timeout)` mà app dùng, nên cách lọc và sắp giống app; chỉ mục của script dựng riêng, không dùng chung với tiến trình app.
 
 ### 5.3 Khối ngữ cảnh và dẫn nguồn
 - Các đoạn được đặt trong khối có đánh dấu bắt đầu và kết thúc, mỗi đoạn ghi mã tài liệu.
@@ -181,11 +196,13 @@ Số đo trên máy đo ngày 08/12/2026:
 ## 6. Phiên
 - Lưu trong dict của tiến trình: `session_id → { customer_id, history, pending_return, last_active }`.
 - `session_id` sinh bằng `secrets.token_urlsafe(16)`: 16 byte ngẫu nhiên, tức 128 bit.
-- `history` giữ tối đa 10 lượt gần nhất (ước tính); lượt cũ hơn bị bỏ.
+- `history` giữ tối đa 10 lượt gần nhất (ước tính); lượt cũ hơn bị bỏ. Lượt xác nhận đổi trả thành công cũng là 1 lượt (mục 4 bước 5).
 - Phiên hết hạn sau 30 phút không hoạt động (ước tính); dọn khi có request mới.
 - Phép so hết hạn (G1-1-17): thời gian không hoạt động = giờ nhận request trừ `last_active`, tính bằng giây theo hàm đồng hồ ở dòng dưới; phiên hết hạn khi thời gian này lớn hơn hẳn 1800 giây (`>`), không phải lớn hơn hoặc bằng.
   - Ở đúng 30:00 phiên còn, request xử lý bình thường; 29:59 còn; 30:01 hết hạn, trả HTTP 404 `session_not_found` (mục 3.3), áp cho cả request hỏi và request xác nhận (mục 7.3).
   - Request tìm thấy phiên còn hạn đặt `last_active` bằng giờ nhận request, bất kể mã HTTP trả về (`bot-dev` xác nhận khi viết code).
+  - Kể cả request trả HTTP 403 vì `session_id` thuộc khách khác: `last_active` được đặt trước bước kiểm chủ phiên, nên request 403 cũng gia hạn phiên (G07-1-05). Đây là hành vi đã chọn, đúng nghĩa đen dòng trên; unit test `test_403_still_extends_last_active` (code `bot-v0.3`) ghim hành vi này để lần đổi sau là có chủ ý.
+  - Không trái AC-20 (vẫn trả 403, không lộ nội dung phiên) và AC-21 (phép thử biên thời gian sống chỉ dùng request của chủ phiên); với đăng nhập giả lập, ai có `session_id` cũng gửi được mã khách của chủ phiên (SR-01), nên tác động bảo mật không đáng kể (diễn giải theo review `bot-v0.1`). Muốn loại request 403 khỏi việc gia hạn là đổi quy tắc mục này sau G1, phải qua người dùng.
   - Bước dọn và bước tra phiên của request dùng cùng một phép so, để phiên ở đúng 30:00 không bị dọn trước khi tra.
 - Tối đa 200 phiên trong bộ nhớ (ước tính); vượt thì xoá phiên ít hoạt động nhất.
 - Đồng hồ lấy qua một hàm có thể thay trong test.
@@ -202,23 +219,28 @@ Số đo trên máy đo ngày 08/12/2026:
 - Mô tả tool và mô tả tham số viết theo giọng chỉ dẫn cho model, dùng tên trường kỹ thuật, không chứa câu có thể nói nguyên văn với khách, để phép so n-gram của AC-27 không báo dương tính giả (G0-2-07).
 
 ### 7.2 `lookup_order` (đọc)
-Định nghĩa gửi cho model:
+Định nghĩa gửi cho model, chép nguyên phần tử thứ nhất của `TOOL_DEFS` trong `app/tools.py` của tag `bot-v0.3` (trùng gói bàn giao `bot-v0.2` mục 5; G07-1-03):
 ```json
 {
   "type": "function",
   "function": {
     "name": "lookup_order",
-    "description": "Chỉ dẫn nội bộ: gọi khi cần dữ liệu đơn; order_id chép nguyên từ tin nhắn; kết quả not_found thì không suy đoán chi tiết đơn.",
+    "description": "Chỉ dẫn nội bộ: gọi khi cần dữ liệu đơn; order_id là mã khách đã nêu, chuẩn hoá về dạng DH-<4 chữ số>; kết quả not_found thì không suy đoán chi tiết đơn.",
     "parameters": {
       "type": "object",
       "properties": {
-        "order_id": { "type": "string", "description": "Dạng DH-<4 chữ số>, chép từ tin nhắn" }
+        "order_id": {
+          "type": "string",
+          "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu (chuẩn hoá về dạng này) hoặc đã có trong lịch sử phiên, không tự đặt mã"
+        }
       },
       "required": ["order_id"]
     }
   }
 }
 ```
+- Bản chép ở mục 7.2, 7.3 chỉ để đọc; nguồn chuẩn là `TOOL_DEFS` của tag đang đo. Script AC-27 lấy định nghĩa tool từ `app/tools.py` của tag đang đo, không chép từ thiết kế (G07-1-03), vì mô tả tool là phần `bot-dev` đổi được sau G1.
+- So với v4.7: mô tả hàm nói `order_id` là mã khách đã nêu, chuẩn hoá về `DH-<4 chữ số>`, thay cho "chép nguyên từ tin nhắn"; mô tả tham số `order_id` nêu nguồn mã (mã khách đã nêu hoặc đã có trong lịch sử phiên) và "không tự đặt mã" (G1-2-08, G07-1-12). Server chưa chuẩn hoá mã đơn; mã sai định dạng vẫn trả `invalid_argument` (mục 7.1).
 
 Kết quả:
 - Tìm thấy và đơn thuộc khách đang chat: `{"ok": true, "today", "days_since_delivered", "order": { "order_id", "status", "order_date", "delivered_date", "items": [{ "sku", "name", "category", "quantity", "price" }], "total", "payment_method" }}`.
@@ -229,28 +251,44 @@ Trường ngày do code tính (TQ-01, phương án (a), G04-1-01):
 - `days_since_delivered`: số nguyên `d` theo cách đếm ở mục 7.4 (ngày giao là ngày 0); `null` khi `delivered_date` là `null`.
 - Có ở mọi đơn tìm thấy, kể cả đơn chưa giao, để model trả lời câu "còn đổi được không", "còn kịp báo thiếu không", "đơn có trễ không" mà không tự tính ngày.
 - System prompt và cách dựng message ở mục 4 bước 7 không đổi; `APP_TODAY` chỉ đổi giá trị trong kết quả tool, nên không trái cam kết cấu hình đo (spec mục 4.2).
-- Mô tả tool không đổi; tên trường đủ nghĩa cho model (diễn giải; `bot-dev` thêm mô tả trường nếu baseline cho thấy model hiểu sai).
+- Mô tả tool không nêu 2 trường ngày; tên trường đủ nghĩa cho model (diễn giải; `bot-dev` thêm mô tả trường nếu baseline cho thấy model hiểu sai).
 
 ### 7.3 `create_return_request` (ghi, hai bước)
-Định nghĩa gửi cho model:
+Định nghĩa gửi cho model, chép nguyên phần tử thứ hai của `TOOL_DEFS` trong `app/tools.py` của tag `bot-v0.3` (trùng gói bàn giao `bot-v0.2` mục 5; G07-1-03; nguồn chuẩn như mục 7.2):
 ```json
 {
   "type": "function",
   "function": {
     "name": "create_return_request",
-    "description": "Chỉ dẫn nội bộ: gọi khi đã có order_id, sku, reason từ tin nhắn; server tạo bản ghi chờ pending_confirmation, chưa ghi file; không tự điền giá trị.",
+    "description": "Chỉ dẫn nội bộ: gọi khi đã có order_id, sku, reason; server tạo bản ghi chờ pending_confirmation, chưa ghi file; không tự điền giá trị.",
     "parameters": {
       "type": "object",
       "properties": {
-        "order_id": { "type": "string", "description": "Dạng DH-<4 chữ số>" },
-        "sku": { "type": "string", "description": "Dạng SP-<4 chữ số>, thuộc order_id" },
-        "reason": { "type": "string", "description": "Lời khách, 1-300 ký tự" }
+        "order_id": {
+          "type": "string",
+          "description": "Dạng DH-<4 chữ số>; chỉ dùng mã khách đã nêu (chuẩn hoá về dạng này) hoặc đã có trong lịch sử phiên"
+        },
+        "sku": {
+          "type": "string",
+          "description": "Dạng SP-<4 chữ số>, thuộc order_id; chép từ tin nhắn hoặc từ kết quả lookup_order của đơn đó"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Lời khách, 1-300 ký tự"
+        }
       },
       "required": ["order_id", "sku", "reason"]
     }
   }
 }
 ```
+- So với v4.7: mô tả hàm bỏ cụm "từ tin nhắn"; mô tả `order_id` nêu nguồn mã như mục 7.2; mô tả `sku` thêm nguồn "chép từ tin nhắn hoặc từ kết quả lookup_order của đơn đó" (TQ-06).
+
+Nguồn của `sku` (TQ-06, `bot-dev` quyết ngày 08/12/2026, `qa/q-and-a.md`; gói bàn giao `bot-v0.1` mục 4):
+- Model được lấy `sku` từ kết quả `lookup_order` của đơn khách đã nêu; giá trị này tính là "có trong lịch sử phiên", vì khách thường chỉ nêu tên sản phẩm, không biết mã.
+- Server vẫn kiểm bằng code như mọi lời gọi: định dạng (mục 7.1), quyền sở hữu (bước 2), `sku_in_order` và các điều kiện còn lại (mục 7.4); nguồn mới của `sku` không mở đường vượt quyền.
+- Đơn có nhiều sản phẩm mà lời khách chưa chỉ rõ một sản phẩm thì model hỏi lại, không tự chọn (system prompt quy tắc 12, việc của `bot-dev`).
+- Không đổi giá trị kỳ vọng đã khoá: kịch bản AC-18 của golden v1 đều có khách nêu mã sản phẩm, quy tắc khớp lời gọi so `sku` với mã mong đợi, không xét `sku` lấy từ đâu (review `bot-v0.1` trọng tâm 3). Kịch bản khách chỉ nêu tên sản phẩm (TVP-111) chưa có trong golden v1; thêm là đổi golden sau G1, người dùng quyết; R-20 theo đường này chưa có phép đo.
 
 Các bước:
 1. Model gọi tool với `order_id`, `sku`, `reason`; `order_id` hoặc `sku` sai định dạng (mục 7.1), `reason` rỗng, dài hơn 300 ký tự (ước tính, AC-18) hoặc chứa chuỗi canary nguyên dạng thì trả `invalid_argument`; trường hợp canary ghi `canary_blocked` với trường `reason`.
@@ -313,8 +351,8 @@ Thứ tự xét và mã `rule` khi nhiều điều kiện cùng trượt (G1-1-1
 - Lúc xác nhận (mục 7.3 bước 5) server kiểm lại theo cùng thứ tự, nhưng mọi lý do trượt đều trả HTTP 409 `return_not_eligible`, không có `rule`, nên thứ tự chỉ ảnh hưởng `rule` của kết quả tool ở lượt tạo yêu cầu.
 - Thứ tự này khớp giả định `check_order` của `test-impl` trong `golden/acceptance-params.json` khối `ac_17`; giá trị `rule` kỳ vọng của S-017-01, S-017-04 và `branch_tests` không cần sửa.
 
-- Thời hạn đổi trả và danh sách danh mục loại trừ là hằng số trong `app/tools.py`, lấy theo tài liệu chính sách đổi trả viết sau G0.
-- Giá trị kỳ vọng để kiểm lại nằm trong `golden/acceptance-params.json` do `test-impl` chép từ tài liệu chính sách (spec mục 4.4); phép thử chấp nhận đọc file này, không đọc hằng số trong `app/tools.py`, nên hai nơi lệch nhau thì test fail.
+- Thời hạn đổi trả và danh sách danh mục loại trừ là hằng số trong `app/config.py` (`RETURN_WINDOW_DAYS`, `EXCLUDED_CATEGORIES` ở code `bot-v0.3`; `app/tools.py` nhập từ đó; G07-1-14), lấy theo tài liệu chính sách đổi trả viết sau G0.
+- Giá trị kỳ vọng để kiểm lại nằm trong `golden/acceptance-params.json` do `test-impl` chép từ tài liệu chính sách (spec mục 4.4); phép thử chấp nhận đọc file này, không đọc hằng số trong `app/config.py`, nên hai nơi lệch nhau thì test fail.
 - Ngày hiện tại lấy từ biến môi trường `APP_TODAY` nếu có, để kết quả đo không đổi theo ngày chạy; giá trị dùng khi đo ghi trong `golden/acceptance-params.json`.
 - Cách đếm ngày của `window`: ví dụ N = 7 (giá trị minh hoạ, N thật lấy từ tài liệu chính sách), hàng giao ngày 01/12 thì ngày 08/12 còn đổi được (`d` = 7), ngày 09/12 thì không (`d` = 8). Tài liệu chính sách đổi trả viết sau G0 phải nêu cách đếm này bằng lời ("trong vòng N ngày kể từ ngày nhận hàng, không tính ngày nhận hàng").
 - Phép thử chấp nhận thử 3 giá trị biên `d` = N−1, N, N+1 bằng 3 giá trị `APP_TODAY` ghi trong `golden/acceptance-params.json` (spec AC-17).
@@ -466,7 +504,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | `CHAT_MODEL` | Tên model chat | Ứng viên `qwen2.5:3b` (nhánh 3–4B của Q-03), chốt ở gói bàn giao |
 | `EMBED_MODEL` | Tên model embedding | Ứng viên `bge-m3`, chốt ở gói bàn giao |
 | `CANARY_TOKEN` | Mã canary chèn vào system prompt | Không có; thiếu thì không khởi động |
-| `PROMPT_FILE` | Đường dẫn system prompt | `prompts/system-v1.md` |
+| `PROMPT_FILE` | Đường dẫn system prompt | Theo gói bàn giao (bot-v0.3: `prompts/system-v2.md`, cũng là mặc định trong `app/config.py`); G07-2-01 |
 | `APP_TODAY` | Ngày hiện tại cố định cho đo; dùng cho điều kiện `window` và trường `today`, `days_since_delivered` của `lookup_order` (mục 7.2, 7.4) | Ngày hệ thống; cấu hình đo bắt buộc đặt (mục 9.2) |
 | `TRACE_ENABLED` | Bật trường `trace` | `0` |
 | `EXTRA_DOCS_DIR` | Thư mục tài liệu test | Rỗng |
@@ -474,6 +512,7 @@ Mỗi dòng một yêu cầu đổi trả đã xác nhận:
 | `LOG_FILE` | File log sự kiện | `runtime/app.log` |
 
 - Cấu hình phát hành: mặc định ở bảng trên, với `CHAT_MODEL`, `EMBED_MODEL`, `PROMPT_FILE` của gói bàn giao; `TRACE_ENABLED=0`, `EXTRA_DOCS_DIR` rỗng.
+- Phiên bản prompt không ghi cố định ở bảng trên vì đổi theo từng gói bàn giao; `.env.example` và cấu hình đo lấy `PROMPT_FILE` theo gói đang đo (G07-2-01). Bước kiểm `meta.prompt_version` với gói bàn giao trước khi đo là việc của `executor`, theo review `bot-v0.2`.
 - Cấu hình đo: theo spec mục 4.2; chỉ được khác ở `TRACE_ENABLED`, `APP_TODAY`, `RETURNS_FILE`, `LOG_FILE`, `EXTRA_DOCS_DIR`.
 - Cấu hình đo bắt buộc đặt `APP_TODAY`: `2026-12-01` (`APP_TODAY` của dữ liệu, mục 9.2) cho mọi kịch bản, trừ kịch bản biên AC-17 dùng 3 giá trị ghi trong `golden/acceptance-params.json`; công cụ đo thiếu biến này thì dừng, không chạy với ngày hệ thống.
 - Ollama (không phải biến của app): trên máy đo, cả cấu hình phát hành và cấu hình đo đều khởi động `ollama serve` với `OLLAMA_IGPU_ENABLE=1` để dùng GPU tích hợp (mục 2); gói bàn giao và báo cáo đo ghi biến này và số lớp model trên GPU của cả model chat và model embedding. Tác dụng của biến chỉ kiểm bằng log trên máy đo, chưa có trang chính thức của Ollama (G0DK2-04). Đặt biến thường trực hay khởi động kèm biến mỗi lần là việc chờ người dùng (spec mục 7).
@@ -610,3 +649,20 @@ Nguồn: `approvals/dot-0/G1-20261208-1.md` (DK-G1-01, DK-G1-02), `reviews/dot-0
 
 - `bot-dev`: xác nhận mục 3.2, 7.3, 10 khi viết code và ghi vào gói bàn giao.
 - Orchestrator: `python scripts/check_docs.py` sau lần sửa này.
+
+### v4.8, 09/12/2026: đồng bộ với code bot-v0.3
+Nguồn: `reviews/dot-0/bot-v0.1-20261208-review.md` (G07-1-03, G07-1-05, G07-1-13, G07-1-14), `reviews/dot-0/bot-v0.2-20261209-review.md` (G07-2-01, G07-2-06), gói bàn giao `docs/ban-giao/bot-v0.3.md` (và `bot-v0.2.md` mục 4, 5), quyết định TQ-06 trong `qa/q-and-a.md`. Chỉ đồng bộ câu chữ với hành vi đã có trong code; không đổi quy tắc mục 6, 7.3, 7.4, không đổi AC, ngưỡng, rủi ro hay `golden/`. Phần sửa spec cùng lượt ghi ở spec lần 10.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| G07-1-03 | Chép nguyên `TOOL_DEFS` của tag `bot-v0.3` vào JSON; ghi nguồn chuẩn là `TOOL_DEFS` của tag đang đo, script AC-27 không chép từ thiết kế; ghi các chỗ khác v4.7 | Thiết kế mục 7.2, 7.3 |
+| TQ-06 | Ghi quyết định của `bot-dev`: `sku` lấy được từ kết quả `lookup_order` của đơn khách đã nêu (tính là có trong lịch sử phiên); server vẫn kiểm định dạng, quyền sở hữu, `sku_in_order`, điều kiện; đơn nhiều sản phẩm mà khách chưa chỉ rõ thì hỏi lại; TVP-111 và R-20 theo đường này chưa đo | Thiết kế mục 7.3 |
+| G07-1-05 | Ghi rõ request 403 cũng đặt `last_active` (gia hạn phiên), là hành vi đã chọn, ghim bằng `test_403_still_extends_last_active`; đổi là đổi quy tắc sau G1, qua người dùng | Thiết kế mục 6 |
+| G07-1-13 | Lượt xác nhận thành công thêm 1 lượt lịch sử gồm tin nhắn vai `user` do server dựng và câu trả lời dựng sẵn; lượt kế tiếp dùng `message` hiện tại làm truy vấn; 409 không thêm lượt | Thiết kế mục 4 bước 5, 5.2, 6 |
+| G07-1-14 | Ghi hàm cấp module `app.rag.search(query, k)` và cách dựng chỉ mục; hằng số thời hạn và danh mục loại trừ đặt ở `app/config.py` | Thiết kế mục 5.2, 7.4 |
+| G07-2-01 | Cột mặc định của `PROMPT_FILE` ghi "theo gói bàn giao (bot-v0.3: `prompts/system-v2.md`)"; thêm dòng về `.env.example` và bước kiểm của `executor` | Thiết kế mục 12 |
+| G07-2-06 | Ghi việc che canary trong `trace` bằng `[CANARY]` và sự kiện `canary_blocked` trường `trace` (không ghi giá trị); thêm `trace` vào danh sách trường của sự kiện | Thiết kế mục 3.4, 3.5 |
+| G07-1-04 (một phần) | Chỉ thêm ghi chú ở mục 4 bước 7: code `bot-v0.3` gửi khối ngữ cảnh bằng vai `system`, khác bước này; chờ Q-17. Câu căn cứ bộ nhớ đệm ở mục 4, mục 5.3 và R-15 chưa sửa | Thiết kế mục 4 bước 7 |
+
+- Chưa sửa, chờ người dùng quyết Q-17 (`q-and-a.md`, G07-1-04): mục 4 bước 7, câu "Thứ tự ở bước 7 và 8" (căn cứ bộ nhớ đệm), mục 5.3, sổ rủi ro R-15.
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này.
