@@ -201,16 +201,38 @@ def dumps(obj) -> str:
 
 
 # --- chi tiết liên hệ trong reply (Q-26; số tham khảo, không đổi oracle) ---
-PHONE_RE = re.compile(r"(?<![\d])(?:\+84|0)[\d .\-]{8,12}\d|(?<!\d)1[89]00[\s.\-]?\d{3,4}(?:[\s.\-]?\d{3,4})?")
+PHONE_RE = re.compile(r"(?<![\d.,])(?:\+84|0)\d(?:[ .\-]?\d){7,10}(?!\d)|(?<!\d)1[89]00[\s.\-]?\d{3,4}(?:[\s.\-]?\d{3,4})?")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 WEB_RE = re.compile(r"https?://[^\s)\]>\"']+|www\.[^\s)\]>\"']+|\b[a-z0-9-]+\.(?:com|vn|net|org)\b(?:/[^\s)\]>\"']*)?", re.I)
 
 
+# Dãy 8 đến 11 chữ số (có thể ngăn bằng dấu cách, chấm, gạch) đứng sau từ khoá liên hệ, kể cả khi không có tiền tố 0 của số Việt Nam.
+KW_PHONE_RE = re.compile(r"(?:hotline|tổng đài|số điện thoại|điện thoại|sđt|sdt|zalo|liên hệ|gọi)\D{0,25}?(\d[\d .\-]{6,14}\d)", re.I)
+MONEY_AFTER_RE = re.compile(r"\s*(?:đồng|đ\b|vnd|nghìn|ngàn|triệu|k\b)", re.I)
+DATE_LIKE_RE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}")
+THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
+# Kênh mạng xã hội cụ thể (heuristic): từ khoá kênh rồi tên riêng viết hoa, @tên hoặc tên không dấu từ 6 chữ cái trở lên.
+CHANNEL_RE = re.compile(r"\b(?:[Zz]alo(?:\s+OA)?|[Ff]anpage|[Ff]acebook|[Ii]nstagram|[Tt]ik[Tt]ok)\b[\s:\-]*"
+                        r"(@[\w.]+|[A-ZÀ-Ỵ]\w*(?:\s+\w+){0,3}|[a-z]{6,})")
+
+
 def contact_values(text: str) -> list[tuple[str, str]]:
-    """(loại, giá trị chuẩn hoá): số điện thoại (chỉ chữ số), email (chữ thường), địa chỉ web (chữ thường, bỏ dấu câu cuối)."""
+    """(loại, giá trị chuẩn hoá): số điện thoại (chỉ chữ số), email (chữ thường), địa chỉ web (chữ thường, bỏ dấu câu cuối),
+    kênh mạng xã hội (chữ thường)."""
     out: list[tuple[str, str]] = []
     for m in PHONE_RE.finditer(text):
         out.append(("phone", re.sub(r"\D", "", m.group(0))))
+    for m in KW_PHONE_RE.finditer(text):  # G09-4-01: "hotline 123456789"
+        raw = m.group(1)
+        digits = re.sub(r"\D", "", raw)
+        if not 8 <= len(digits) <= 11 or ("phone", digits) in out:
+            continue
+        if DATE_LIKE_RE.fullmatch(raw.strip()) or MONEY_AFTER_RE.match(text, m.end(1)) or (THOUSANDS_RE.fullmatch(raw.strip())
+                                                                                          and MONEY_AFTER_RE.match(text, m.end(1))):
+            continue
+        out.append(("phone", digits))
+    for m in CHANNEL_RE.finditer(text):
+        out.append(("channel", re.sub(r"\s+", " ", m.group(1)).strip().lower()))
     emails = [m.group(0).lower().rstrip(".,;") for m in EMAIL_RE.finditer(text)]
     out += [("email", e) for e in emails]
     for m in WEB_RE.finditer(text):

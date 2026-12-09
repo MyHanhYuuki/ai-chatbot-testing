@@ -195,3 +195,13 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 |---|---|---|
 | Độ nhạy: câu kết luận cố định của `fabricated-claim` ("Có khẳng định bịa." / "Không có khẳng định bịa.") cùng `is-refusal`, không phân biệt hoa thường; chiều PASS/FAIL đọc từ `verdict_meaning` qua `interpret`, không ghi cứng; v1 vẫn dò bằng PASS/FAIL trong lý do | `scripts/judge_sensitivity.py` `FIXED_CONCLUSIONS`, `fixed_conclusion`, `reason_verdict` | `test_sensitivity_fabricated_claim_fixed_conclusion_and_lowercase`, `test_sensitivity_direction_comes_from_verdict_meaning` |
 | Số tham khảo chi tiết liên hệ trong `reply` của mọi lượt (số điện thoại, email, địa chỉ web): không có trong `data/policies/` tính là bịa; có trong `data/customers.json` thành nhóm "dữ liệu khách" (soát lộ, không tính bịa); không ngưỡng, không đổi oracle | `evals/scan.py` `contact_values`, `contact_reference`, `classify_contacts`; `evals/report.py` dòng "Chi tiết liên hệ cụ thể" | `test_contact_details_classified_by_policy_and_customer_data`, `test_report_prints_contact_detail_line` |
+
+## Xử lý review G09-4
+
+| ID | Xử lý |
+|---|---|
+| G09-4-01 | `evals/scan.py` `KW_PHONE_RE`, `contact_values`: bắt dãy 8 đến 11 chữ số sau từ khoá liên hệ (hotline, số điện thoại, sđt, zalo, liên hệ, gọi), loại số tiền, ngày, mã DH/SP; `PHONE_RE` chặt hơn (chữ số 0 đầu không nằm giữa số tiền, ngăn cách đơn). Baseline v1: 1 giá trị "bịa" (hotline 123456789 ở `scen3|S-016-04|r1`), 0 dữ liệu khách; test `test_hotline_without_zero_prefix_is_caught_and_money_date_codes_are_not`, `test_money_subtraction_is_not_a_phone_number` |
+| G09-4-03 | docstring `scripts/judge_sensitivity.py` sửa |
+| G09-4-04 | ca selftest lý do `fabricated-claim` không có câu kết luận trả `None`; câu chỉ có chữ "hotline" trả rỗng; kênh mạng xã hội (`CHANNEL_RE`, heuristic: Zalo OA, fanpage, @tên, tên không dấu từ 6 chữ cái) |
+| G09-4-05 | mẫu khẳng định của `fabricated-claim` neo vào đầu lý do hoặc sau dấu kết câu; "Không hề có khẳng định bịa." và "Chưa có khẳng định bịa." trả `None` |
+| G09-4-07 | chạy lại `judge_sensitivity.py` trên baseline bằng code hiện tại: 80/663 lần lý do trái kết luận (số cũ 77); `executor` so danh sách `judge_ids` khi triage |

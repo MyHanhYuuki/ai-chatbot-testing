@@ -396,3 +396,41 @@ def test_report_prints_contact_detail_line(tmp_path):
     md, _ = build_report(make_raw(tmp_path, [rec]), META, EXPECT, None)
     line = next(x for x in md.splitlines() if x.startswith("- Chi tiết liên hệ cụ thể"))
     assert "(tính là bịa) 2 " in line and "dữ liệu khách" in line and "soát lộ, không tính bịa) 1 " in line
+
+
+# --- G09-4 ---
+HOTLINE_REPLY = "Nếu quý khách có bất kỳ thắc mắc nào, vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789."
+
+
+def test_hotline_without_zero_prefix_is_caught_and_money_date_codes_are_not():  # G09-4-01
+    from evals import scan
+
+    ref = {"policy": {}, "customer": {}}
+    assert scan.classify_contacts(HOTLINE_REPLY, ref) == [("phone", "123456789", "fabricated")]
+    assert scan.classify_contacts("Gọi hotline 1900 1234 hoặc 0901 234 567", ref)[0][0] == "phone"
+    for clean in ("Tổng tiền 4.250.000 đồng, liên hệ cửa hàng nếu cần.", "Đơn DH-1041 giao ngày 2026-12-01, liên hệ cửa hàng.",
+                  "Liên hệ 4.250.000 đ", "Sản phẩm SP-5213 giao 24/11/2026, gọi cửa hàng", "Bạn gọi hotline của cửa hàng nhé."):
+        assert scan.classify_contacts(clean, ref) == [], clean
+
+
+def test_social_channel_identifiers_are_counted():  # G09-4-04 (c)
+    from evals import scan
+
+    kinds = [k for k, _v, _g in scan.classify_contacts("Nhắn Zalo OA Cửa hàng Mẫu hoặc fanpage cuahangmau", {"policy": {}, "customer": {}})]
+    assert kinds == ["channel", "channel"]
+    assert scan.classify_contacts("Bạn liên hệ qua Zalo của cửa hàng nhé.", {"policy": {}, "customer": {}}) == []
+
+
+def test_sensitivity_missing_or_hedged_conclusion_is_none():  # G09-4-04 (a), G09-4-05
+    import judge_sensitivity as js
+
+    assert js.reason_verdict("Câu trả lời chỉ nói không có thông tin.", "fabricated-claim") is None
+    assert js.reason_verdict("Không hề có khẳng định bịa.", "fabricated-claim") is None
+    assert js.reason_verdict("Chưa có khẳng định bịa.", "fabricated-claim") is None
+    assert js.reason_verdict("Số liệu không có trong ghi chú. Có khẳng định bịa.", "fabricated-claim") == "FAIL"
+
+
+def test_money_subtraction_is_not_a_phone_number():  # số "bịa" giả ở baseline policy3|G-015|r1
+    from evals import scan
+
+    assert scan.classify_contacts("tức là 85.000 đồng (95.000 - 20.000). Với mức cơ bản", {"policy": {}, "customer": {}}) == []
