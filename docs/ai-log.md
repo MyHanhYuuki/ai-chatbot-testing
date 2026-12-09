@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 10 (#1 đến #10).
+- **Số mục**: 11 (#1 đến #11).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -21,3 +21,4 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 8 | 08/12/2026 | Thêm quy tắc vào `CLAUDE.md` bằng script Python | Chuỗi có `\n` trong heredoc | Ký tự thoát thành xuống dòng thật, cắt đôi một dòng quy tắc (cùng loại lỗi L21 của dự án tham chiếu); `check_docs.py` không bắt được vì dòng không phải dòng bảng | Đọc lại file sau khi ghi, sửa bằng Edit; quy tắc "ghi xong thì chạy máy kiểm và đọc lại" ghi vào `CLAUDE.md` |
 | 9 | 08/12/2026 | Đo độ trễ để đóng DK-G0-09 | Đo lượt có tool và nhiều lượt, báo p50 15,0 và 10,5 giây | Mọi lần đo gửi cùng một prompt nên Ollama dùng lại bộ nhớ đệm; số đo thật trên CPU là 68,5–76,4 giây, gấp khoảng 4–7 lần | `qa-reviewer` nghi ngờ (G0DK-02); thêm mã ngẫu nhiên đầu prompt và in thời gian xử lý prompt; bật GPU tích hợp (`OLLAMA_IGPU_ENABLE=1`) đưa `qwen2.5:3b` về p50 12,3–18,2 giây |
 | 10 | 08/12/2026 | Báo tiến độ, liệt kê 7 mặc định DK-G1-04 cho người dùng | Tóm tắt các mặc định từ hồ sơ G1 | Ghi sai mặc định G1-1-15 là "thêm `sku` vào đầu vào `reason-from-customer`", trong khi hồ sơ G1 ghi mặc định là không thêm; lỗi lặp lại ở nhiều lần báo | `approval-advisor` đọc hồ sơ gốc khi duyệt Q-16 nên quyết đúng; orchestrator kiểm lại bằng `grep G1-1-15 approvals/dot-0/G1-20261208-1.md` và báo đính chính; tóm tắt mặc định phải trích từ hồ sơ, không viết lại theo trí nhớ |
+| 11 | 09/12/2026 | Ghim phiên bản CLI giám khảo (DK-G0-17) | Đề xuất cách giữ phiên bản: đặt `DISABLE_AUTOUPDATER=1` theo từng lần gọi giám khảo | Cách này không chặn được Claude Code tự cập nhật trong phiên làm việc chính; qua một đêm CLI đổi từ 2.1.339 lên 2.1.340, lệch ghim ở `golden/judge/config.json`; điều kiện đã đóng với cách giảm không đủ | Phát hiện khi kiểm `claude --version` trước bước 0.8; mở Q-18 cho người dùng; runner kiểm lại phiên bản ở đầu phần chấm và mỗi đợt chấm (PM-20261209-3); tắt tự cập nhật là cài đặt máy, người dùng tự đặt |
