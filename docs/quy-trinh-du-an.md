@@ -24,7 +24,7 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 
 | Nhóm | Vai trò | Trách nhiệm | Model |
 |---|---|---|---|
-| Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng | Opus |
+| Điều phối | Orchestrator (phiên Claude Code chính) | Gọi agent theo thứ tự, chạy script kiểm và lưu file bằng chứng, chuẩn bị phiếu câu hỏi `q-and-a.md`, báo tiến độ cho người dùng; cập nhật dòng trạng thái và gắn tag mốc sau mỗi gate | Opus |
 | Quản lý dự án | `project-manager` | PM có chứng chỉ PMP, nền kỹ thuật. Soát cấp dự án theo PMBOK bản 8: phạm vi, tiến độ, ngân sách, rủi ro dự án, quản trị gate, tính nhất quán giữa tài liệu và agent; chạy khi bắt đầu, khi đổi quy trình và cuối mỗi đợt | Opus |
 | Sản phẩm | `product-owner` | Đóng vai PO, gộp thêm BA, người viết spec, architect. Đưa ra yêu cầu cho chatbot cơ bản trong giới hạn quy mô (mục 9.1), tiêu chí chấp nhận (AC-n), thiết kế, hợp đồng tool, sổ rủi ro; sau G0 viết 12 tài liệu chính sách và dữ liệu giả (chủ duy nhất của dữ liệu sản phẩm); trả lời câu hỏi về yêu cầu của QA; cuối dự án viết system card | Opus |
 | Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, duyệt theo uỷ quyền Q-16) | Sonnet |
