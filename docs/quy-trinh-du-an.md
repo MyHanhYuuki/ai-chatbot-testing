@@ -95,6 +95,8 @@ Gói bàn giao `bot-v0.x` gồm:
 | G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
 
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
+
+Từ 09/12/2026 (Q-24), các việc dưới đây được người dùng uỷ quyền thường trực: `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được. Ngoại lệ: việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người).
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief, hoặc đổi quy tắc dự án và định nghĩa agent.
