@@ -138,10 +138,10 @@ class ChatService:
                    + "\n[KẾT THÚC NGỮ CẢNH TRA CỨU]")
         user_msg = {"role": "user", "content": req.message}
         turn: list[dict] = [user_msg]
-        # Ngữ cảnh là message vai user ngay trước tin nhắn hiện tại: Ollama gộp mọi message system vào
-        # phần system của template, nên vai system sẽ nối ngữ cảnh vào system prompt (thiết kế mục 4 bước 7).
-        messages = [{"role": "system", "content": self.system_prompt}, *session.history_messages(),
-                    {"role": "user", "content": context}, user_msg]
+        # G07-1-04 chưa sửa được: Ollama có thể gộp message system thứ hai vào phần system của template,
+        # nhưng ngữ cảnh vai user (4 cách đặt đã thử, gói bot-v0.2 mục 3) làm qwen2.5:3b không gọi lookup_order (0/6).
+        messages = [{"role": "system", "content": self.system_prompt}, {"role": "system", "content": context},
+                    *session.history_messages(), user_msg]
 
         touched_pending = False
         rounds = 0

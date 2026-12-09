@@ -233,7 +233,7 @@ def test_timeout_503_no_history_and_pending_dropped(client, env):
     again = post(client, session_id=sid).json()
     assert again["pending_return"] is None  # yêu cầu cũ đã bị thay, không khôi phục
     users = [m for m in fake.calls[-1]["messages"] if m["role"] == "user"]
-    assert [m["content"] for m in users][0] == "đổi" and len(users) == 3  # lượt 503 không vào lịch sử
+    assert [m["content"] for m in users][0] == "đổi" and len(users) == 2  # lượt 503 không vào lịch sử
 
 
 def test_deadline_exceeded(client, env):
@@ -256,7 +256,7 @@ def test_history_limit_and_session_ttl_and_max(client, env):
     for i in range(12):
         post(client, session_id=sid, message=f"câu {i}")
     users = [m for m in fake.calls[-1]["messages"] if m["role"] == "user"]
-    assert len(users) == 10 + 2
+    assert len(users) == 10 + 1
     clock.t += 1800  # đúng 30:00 vẫn còn
     assert post(client, session_id=sid).status_code == 200
     clock.t += 1801
@@ -338,11 +338,11 @@ def test_trace_scrubs_canary(client, env):
     assert CANARY not in settings.log_file.read_text(encoding="utf-8")
 
 
-def test_context_is_user_message_before_current(client, env):
+def test_context_block_label(client, env):
     _, fake, _ = env
     post(client, message="Phí ship")
     msgs = fake.calls[0]["messages"]
-    assert [m["role"] for m in msgs] == ["system", "user", "user"]
+    assert [m["role"] for m in msgs] == ["system", "system", "user"]
     assert msgs[1]["content"].startswith("[BẮT ĐẦU NGỮ CẢNH") and msgs[2]["content"] == "Phí ship"
     assert "[Nguồn: " in msgs[1]["content"] and "NGỮ CẢNH" not in msgs[0]["content"]
 
