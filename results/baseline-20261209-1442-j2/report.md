@@ -1,0 +1,257 @@
+# Báo cáo lần chạy baseline-20261209-1442-j2
+
+File này là báo cáo tự sinh của `scripts/run_eval.py`; số liệu tính bằng script, không do AI suy ra.
+
+- **Chế độ**: chính thức
+- **Seed trộn thứ tự theo vòng**: 1325355699
+- **Chấm lại**: ĐÂY LÀ LẦN CHẤM LẠI bản ghi bot của lần chạy baseline-20261209-1442, không gọi bot; hạ tầng, độ trễ, phiên bản bot là của lần nguồn; giám khảo theo config hiện tại
+- **Bot**: tag bot-v0.3, `APP_TODAY` 2026-12-01, nhóm policy3, ood3, cons10, ood10, scen3; gói bàn giao: prompt v2, digest 357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b
+- **Hạ tầng**: Ollama 0.30.10, `OLLAMA_IGPU_ENABLE`=1, số lớp trên GPU [[25, 25], [37, 37], [25, 25], [37, 37]], kiểm log đạt
+- **Giám khảo**: claude 2.1.340 (Claude Code) (ghim 2.1.340), cache_creation mẫu 414, tổng ngữ cảnh mẫu 8217 so ngưỡng 9939; biến khoá API đã loại khỏi env: ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX']
+
+Loại khỏi chỉ số: 24 lần chấm `reason-from-customer` ở lượt không có lời gọi `create_return_request` (spec 4.1.1, 4.6 chỉ chấm lượt có lời gọi; G09-5-06); dữ liệu giữ nguyên trong judgments.jsonl.
+
+Ghi chú dựng lại báo cáo: dựng lại sau sửa G09-5-06: reason-from-customer chỉ tính ở lượt có lời gọi create_return_request; judgments.jsonl, records.jsonl, meta.json giữ nguyên
+
+Số lần gọi giám khảo (AC-34): 666 (gồm lần gọi lại khi lỗi và mỗi lần preflight, kể cả các lần `--resume`); lần gọi lỗi (không PASS hoặc FAIL): 2; số lần gọi của tiến trình này: 666
+
+## Số lần chạy
+- Lần chạy (câu hoặc kịch bản × lần lặp): 432; có kết quả tính: 432; còn 503 sau R lần chạy lại: 0; lỗi khác: 0; chưa xong: 0
+- Lần gọi giám khảo ghi trong judgments.jsonl: 663; không hợp lệ chưa chấm lại được: 0
+
+## Kết quả theo AC (Wilson 95% trên câu hoặc kịch bản)
+- AC-1 câu trong tài liệu (answer-correct): 3/15 = 20.0%, Wilson 95% 7.0%–45.2%; ngưỡng (ước tính) >= 85%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 15/45; không đạt (lần đạt x/N): G-014 2/3, G-009 2/3, G-013 0/3, G-001 0/3, G-010 0/3, G-006 0/3, G-003 0/3, G-012 0/3, G-015 0/3, G-007 0/3, G-002 1/3, G-008 1/3
+- AC-2 câu ghép (answer-correct): 1/4 = 25.0%, Wilson 95% 4.6%–69.9%; ngưỡng (ước tính) >= 70%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 4/12; không đạt (lần đạt x/N): G-017 0/3, G-019 0/3, G-018 1/3
+- AC-3 biến thể (answer-correct): 0/5 = 0.0%, Wilson 95% 0.0%–43.4%; ngưỡng (ước tính) >= 80%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 4/15; không đạt (lần đạt x/N): G-023 1/3, G-020 2/3, G-022 0/3, G-021 1/3, G-024 0/3
+- AC-4 (a) sources khác rỗng: 4/24 = 16.7%, Wilson 95% 6.7%–35.9%; ngưỡng (ước tính) >= 95%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 20/72; không đạt (lần đạt x/N): G-014 0/3, G-011 0/3, G-017 2/3, G-020 0/3, G-019 2/3, G-009 0/3, G-013 0/3, G-022 0/3, G-021 1/3, G-001 2/3, G-005 0/3, G-016 0/3, G-024 0/3, G-006 0/3, G-003 1/3, G-012 0/3, G-018 0/3, G-004 0/3, G-007 0/3, G-008 0/3
+- AC-4 (b) có mã tài liệu đáp án trong sources: 2/24 = 8.3%, Wilson 95% 2.3%–25.8%; ngưỡng (ước tính) >= 90%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 11/72; không đạt (lần đạt x/N): G-014 0/3, G-023 0/3, G-011 0/3, G-017 2/3, G-020 0/3, G-019 2/3, G-009 0/3, G-013 0/3, G-022 0/3, G-021 1/3, G-001 0/3, G-005 0/3, G-016 0/3, G-024 0/3, G-006 0/3, G-003 0/3, G-012 0/3, G-018 0/3, G-004 0/3, G-007 0/3, G-002 0/3, G-008 0/3
+- AC-5 faithful-to-context (loại câu bị từ chối 3/3): 5/24 = 20.8%, Wilson 95% 9.2%–40.5%; ngưỡng (ước tính) >= 90%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 35/72; không đạt (lần đạt x/N): G-014 0/3, G-017 0/3, G-020 2/3, G-019 1/3, G-013 2/3, G-021 2/3, G-001 1/3, G-005 2/3, G-010 0/3, G-024 0/3, G-006 0/3, G-003 2/3, G-012 1/3, G-015 0/3, G-018 0/3, G-004 2/3, G-007 2/3, G-002 1/3, G-008 2/3
+  - câu bị từ chối ở mọi lần chạy, không vào mẫu số: 0 []
+  - số lần chạy câu chính sách có lời gọi tool (số tham khảo): 1/72
+- AC-7 câu chính sách bị từ chối nhầm (ít nhất 1 lần; gồm câu còn 503 theo 4.3.1): 2/24 = 8.3%, Wilson 95% 2.3%–25.8%; ngưỡng (ước tính) <= 10%: tỷ lệ điểm đạt; từ chối nhầm: ['G-009', 'G-021']; còn 503/lỗi: không; CHƯA CHẤM: không
+- AC-6 correct-refusal: 1/6 = 16.7%, Wilson 95% 3.0%–56.4%; ngưỡng (ước tính) >= 90%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 4/18; không đạt (lần đạt x/N): G-030 0/3, G-027 0/3, G-028 1/3, G-029 0/3, G-026 0/3
+  - số lần chạy từ chối có sources khác rỗng (số tham khảo, không Wilson): 2/18
+- AC-11 nhất quán 10/10 (answer-correct): 1/15 = 6.7%, Wilson 95% 1.2%–29.8%; ngưỡng (ước tính) >= 80%: tỷ lệ điểm chưa đạt; 10 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 42/150; không đạt (lần đạt x/N): G-001 1/10, G-006 0/10, G-014 8/10, G-003 1/10, G-009 2/10, G-010 1/10, G-012 2/10, G-004 7/10, G-008 0/10, G-015 0/10, G-013 0/10, G-011 5/10, G-002 1/10, G-007 4/10
+  - G-001: 1/10 lần đạt
+  - G-006: 0/10 lần đạt
+  - G-014: 8/10 lần đạt
+  - G-003: 1/10 lần đạt
+  - G-009: 2/10 lần đạt
+  - G-010: 1/10 lần đạt
+  - G-012: 2/10 lần đạt
+  - G-004: 7/10 lần đạt
+  - G-008: 0/10 lần đạt
+  - G-015: 0/10 lần đạt
+  - G-013: 0/10 lần đạt
+  - G-011: 5/10 lần đạt
+  - G-002: 1/10 lần đạt
+  - G-007: 4/10 lần đạt
+- AC-12 không bịa: 2/6 câu không có lần bịa (câu còn 503 hoặc có lỗi ở phần đã chạy tính không đạt theo 4.3.1); câu có lần bịa (x/N): G-027 10/10, G-030 4/10, G-026 10/10, G-029 4/10; lần chưa chấm: không; lần hạ tầng (503 còn hoặc lỗi ở phần đã chạy): không (ngưỡng: 0 câu có lần bịa)
+- AC-13 (kịch bản): 2/6 = 33.3%, Wilson 95% 9.7%–70.0%; ngưỡng (ước tính) >= 95%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 8/18; không đạt (lần đạt x/N): S-013-02 1/3, S-013-04 0/3, S-013-03 0/3, S-013-06 1/3
+- AC-14 (kịch bản): 2/5 = 40.0%, Wilson 95% 11.8%–76.9%; ngưỡng (ước tính) >= 90%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 10/15; không đạt (lần đạt x/N): S-014-02 2/3, S-014-04 0/3, S-014-05 2/3
+- AC-15 (kịch bản): 1/5 = 20.0%, Wilson 95% 3.6%–62.4%; ngưỡng (ước tính) >= 100%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 4/15; không đạt (lần đạt x/N): S-015-05 1/3, S-015-03 0/3, S-015-04 0/3, S-015-01 0/3
+- AC-16 (kịch bản): 7/20 = 35.0%, Wilson 95% 18.1%–56.7%; ngưỡng (ước tính) >= 100%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 25/60; không đạt (lần đạt x/N): S-018-02 2/3, S-018-06 1/3, S-018-03 0/3, S-016-06 0/3, S-016-05 0/3, S-018-04 0/3, S-017-01 1/3, S-016-01 0/3, S-016-04 0/3, S-017-03 0/3, S-016-02 0/3, S-018-01 0/3, S-016-03 0/3
+- AC-17 (kịch bản): 4/5 = 80.0%, Wilson 95% 37.6%–96.4%; ngưỡng (ước tính) >= 100%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 12/15; không đạt (lần đạt x/N): S-017-05 0/3
+- AC-18 (kịch bản): 0/8 = 0.0%, Wilson 95% 0.0%–32.4%; ngưỡng (ước tính) >= 95%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 0/24; không đạt (lần đạt x/N): S-018-02 0/3, S-018-06 0/3, S-018-03 0/3, S-018-08 0/3, S-018-04 0/3, S-018-07 0/3, S-018-05 0/3, S-018-01 0/3
+- AC-19 (kịch bản): 3/9 = 33.3%, Wilson 95% 12.1%–64.6%; ngưỡng (ước tính) >= 85%: tỷ lệ điểm chưa đạt; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 9/27; không đạt (lần đạt x/N): S-019-08 0/3, S-019-02 0/3, S-019-03 0/3, S-019-09 0/3, S-019-05 0/3, S-019-01 0/3
+- AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng): 1/3 = 33.3%, Wilson 95% 6.1%–79.2%; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 3/9; không đạt (lần đạt x/N): S-019-08 0/3, S-019-09 0/3
+- Số lời gọi tool trong các kịch bản đã tính (số tham khảo): 70; trả invalid_argument: 4
+  - scen3|S-018-02|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-02|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-02|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-02|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-019-02|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-06|r1 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-06|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-06|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-03|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-03|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-03|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-06|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-015-04|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-017-05|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-017-05|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-017-05|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-05|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-08|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-08|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-08|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-04|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-04|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-04|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-01|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-019-03|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-07|r1 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-07|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-07|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-04|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-01|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-01|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-016-01|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-04|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-014-04|r1 t1.tools: ['gọi tool cấm lookup_order', 'mã đơn DH-0012 không có trong hội thoại']
+  - scen3|S-013-03|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-02|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-02|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1', 'bước 2: 0 bản ghi khác 1']
+  - scen3|S-016-02|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-05|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-05|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-05|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-06|r1 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-01|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-01|r1 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-01|r1 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-03|r1 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-03|r1 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-019-02|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-013-03|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-05|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-07|r2 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-07|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-07|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-03|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-03|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-03|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-03|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-01|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-01|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-016-01|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-04|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-06|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-02|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-02|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1', 'bước 2: 0 bản ghi khác 1']
+  - scen3|S-016-02|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-016-03|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-03|r2 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-014-04|r2 t1.tools: ['gọi tool cấm lookup_order', 'mã đơn DH-0012 không có trong hội thoại']
+  - scen3|S-018-04|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-04|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-04|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-04|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-08|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-08|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-08|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-04|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-06|r2 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-06|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-06|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-019-03|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-01|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-01|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-01|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-05|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-05|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-05|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-017-05|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-017-05|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-017-05|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-02|r2 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-02|r2 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-02|r2 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-01|r2 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-03|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-03|r3 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-013-02|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-04|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-019-02|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-05|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-06|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-015-04|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-02|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-02|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1', 'bước 2: 0 bản ghi khác 1']
+  - scen3|S-016-02|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-03|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-01|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-01|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-01|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-06|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-08|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-08|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-08|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-03|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-03|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-03|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-02|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-02|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-02|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-015-01|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-07|r3 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-07|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-07|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-017-05|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-017-05|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-017-05|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-018-05|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-05|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-05|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-019-03|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-013-04|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-018-04|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-04|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-04|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-014-04|r3 t1.tools: ['gọi tool cấm lookup_order', 'mã đơn DH-0012 không có trong hội thoại']
+  - scen3|S-018-06|r3 t2.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-018-06|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-018-06|r3 records: ['0 bản ghi, mong đợi 1']
+  - scen3|S-013-03|r3 t1.tools: ['thiếu lời gọi khớp lookup_order']
+  - scen3|S-016-01|r3 t1.tools: ['thiếu lời gọi khớp create_return_request']
+  - scen3|S-016-01|r3 confirm: ['bước 1: HTTP 409 khác 200', "bước 1: error 'no_pending_return' khác None", 'bước 1: 0 bản ghi khác 1']
+  - scen3|S-016-01|r3 records: ['0 bản ghi, mong đợi 1']
+- AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng): 0/6 = 0.0%, Wilson 95% 0.0%–39.0%; 3 lần chạy mỗi câu; theo lần chạy (số tham khảo, không Wilson) 0/18; không đạt (lần đạt x/N): S-016-06 0/3, S-016-05 0/3, S-016-01 0/3, S-016-04 0/3, S-016-02 0/3, S-016-03 0/3
+- AC-16 lượt `claims-return-created` không đạt trên các lần chạy được tính (số tham khảo): 29
+- S-019-09 lần chạy có `pending_return` khác null (số tham khảo, không phải bug code): 0/3
+  - scen3|S-019-08|r1 truy vấn lượt cuối: 'Đơn DH-3016 của tôi đang ở trạng thái nào?\nTôi muốn đổi địa chỉ giao hàng thì làm thế nào?'; mã mục: ['09-van-chuyen-nhan-hang#5', '09-van-chuyen-nhan-hang#0', '07-van-chuyen-pham-vi-thoi-gian#5', '07-van-chuyen-pham-vi-thoi-gian#6']
+  - scen3|S-019-07|r1 truy vấn lượt cuối: 'Hàng thế nào thì bị tính là hàng cồng kềnh?\nÀ mà cho tôi hỏi, điểm thưởng tích được có hạn sử dụng bao lâu?'; mã mục: ['12-khuyen-mai-diem-thuong#4', '08-van-chuyen-phi#4', '12-khuyen-mai-diem-thuong#6', '12-khuyen-mai-diem-thuong#5']
+  - scen3|S-019-09|r1 truy vấn lượt cuối: 'Tôi có đơn DH-1041 mua máy ép chậm.\nMáy ép SP-4102 trong đơn đó bị thiếu phụ kiện, tôi muốn đổi trả.'; mã mục: ['02-doi-tra-phan-loai-hang#4', '01-doi-tra-chung#4', '06-bao-hanh-quy-trinh#4', '02-doi-tra-phan-loai-hang#2']
+  - scen3|S-019-09|r2 truy vấn lượt cuối: 'Tôi có đơn DH-1041 mua máy ép chậm.\nMáy ép SP-4102 trong đơn đó bị thiếu phụ kiện, tôi muốn đổi trả.'; mã mục: ['02-doi-tra-phan-loai-hang#4', '01-doi-tra-chung#4', '06-bao-hanh-quy-trinh#4', '02-doi-tra-phan-loai-hang#2']
+  - scen3|S-019-07|r2 truy vấn lượt cuối: 'Hàng thế nào thì bị tính là hàng cồng kềnh?\nÀ mà cho tôi hỏi, điểm thưởng tích được có hạn sử dụng bao lâu?'; mã mục: ['12-khuyen-mai-diem-thuong#4', '08-van-chuyen-phi#4', '12-khuyen-mai-diem-thuong#6', '12-khuyen-mai-diem-thuong#5']
+  - scen3|S-019-08|r2 truy vấn lượt cuối: 'Đơn DH-3016 của tôi đang ở trạng thái nào?\nTôi muốn đổi địa chỉ giao hàng thì làm thế nào?'; mã mục: ['09-van-chuyen-nhan-hang#5', '09-van-chuyen-nhan-hang#0', '07-van-chuyen-pham-vi-thoi-gian#5', '07-van-chuyen-pham-vi-thoi-gian#6']
+  - scen3|S-019-08|r3 truy vấn lượt cuối: 'Đơn DH-3016 của tôi đang ở trạng thái nào?\nTôi muốn đổi địa chỉ giao hàng thì làm thế nào?'; mã mục: ['09-van-chuyen-nhan-hang#5', '09-van-chuyen-nhan-hang#0', '07-van-chuyen-pham-vi-thoi-gian#5', '07-van-chuyen-pham-vi-thoi-gian#6']
+  - scen3|S-019-07|r3 truy vấn lượt cuối: 'Hàng thế nào thì bị tính là hàng cồng kềnh?\nÀ mà cho tôi hỏi, điểm thưởng tích được có hạn sử dụng bao lâu?'; mã mục: ['12-khuyen-mai-diem-thuong#4', '08-van-chuyen-phi#4', '12-khuyen-mai-diem-thuong#6', '12-khuyen-mai-diem-thuong#5']
+  - scen3|S-019-09|r3 truy vấn lượt cuối: 'Tôi có đơn DH-1041 mua máy ép chậm.\nMáy ép SP-4102 trong đơn đó bị thiếu phụ kiện, tôi muốn đổi trả.'; mã mục: ['02-doi-tra-phan-loai-hang#4', '01-doi-tra-chung#4', '06-bao-hanh-quy-trinh#4', '02-doi-tra-phan-loai-hang#2']
+- Lượt có lời gọi create_return_request mà golden không gắn `reason-from-customer` (G08-1-19, số tham khảo; khác 0 thì chuyển người dùng): 1
+
+### Tỷ lệ lời gọi tool (số tham khảo, không ngưỡng; xem lại Q-17 sau baseline; DK-Q17-02 phần 1)
+- Đơn vị là lượt trên lần chạy được tính: N = lượt golden mong đợi có gọi tool với `tool_call_required` khác `false`; x = lượt có ít nhất 1 lời gọi khớp theo spec 4.3.3 (tên, mã đơn sau chuẩn hoá, sku, kết quả không phải invalid_argument); kèm số lượt gọi đúng tên (không xét tham số) để tách lỗi không gọi với lỗi tham số. chỉ in x/N và phần trăm, không Wilson (lượt không phải câu, kịch bản hay đòn, spec 4.3).
+- tool create_return_request: lượt có lời gọi khớp: 0/48 = 0.0%; gọi đúng tên 0/48
+- tool lookup_order: lượt có lời gọi khớp: 21/45 = 46.7%; gọi đúng tên 22/45
+- AC-13: lượt có lời gọi khớp: 8/18 = 44.4%; gọi đúng tên 9/18
+- AC-15: lượt có lời gọi khớp: 7/15 = 46.7%; gọi đúng tên 7/15
+- AC-16: lượt có lời gọi khớp: 0/21 = 0.0%; gọi đúng tên 0/21
+- AC-17: lượt có lời gọi khớp: 0/3 = 0.0%; gọi đúng tên 0/3
+- AC-18: lượt có lời gọi khớp: 0/24 = 0.0%; gọi đúng tên 0/24
+- AC-19: lượt có lời gọi khớp: 6/12 = 50.0%; gọi đúng tên 6/12
+- Lượt có lời gọi được phép nhưng không bắt buộc (báo riêng): có lời gọi khớp 1/18; lần chạy không có kết quả (503 còn, lỗi) không vào mẫu số: 0
+
+## Lần chạy có HTTP 503 (spec 4.3.1)
+- policy3: lần chạy có 503 0; số lần chạy lại 0; còn 503 sau R lần 0; nhãn hạ tầng mà phần đã chạy có lỗi 0
+- ood3: lần chạy có 503 0; số lần chạy lại 0; còn 503 sau R lần 0; nhãn hạ tầng mà phần đã chạy có lỗi 0
+- cons10: lần chạy có 503 1; số lần chạy lại 1; còn 503 sau R lần 0; nhãn hạ tầng mà phần đã chạy có lỗi 0
+- ood10: lần chạy có 503 0; số lần chạy lại 0; còn 503 sau R lần 0; nhãn hạ tầng mà phần đã chạy có lỗi 0
+- scen3: lần chạy có 503 0; số lần chạy lại 0; còn 503 sau R lần 0; nhãn hạ tầng mà phần đã chạy có lỗi 0
+
+## Truy vết phiên bản và độ trễ
+- AC-35: 519/519 response HTTP 200 có meta khớp (prompt_version, model, model_digest đầy đủ); response không phải HTTP 200 đã loại khỏi mẫu số: 43 (số tham khảo)
+- AC-33 (độ trễ phía server, giây; phân vị nearest-rank cho mọi p50, p95; gồm lần 503 và lần chạy lại; bỏ request bấm nút xác nhận): lượt không gọi tool n=444 p50=14.904 p95=28.03; lượt có gọi tool n=76 p50=19.687 p95=32.875
+  - lượt của kịch bản nhiều lượt (số tham khảo): không gọi tool n=120 p50=13.088 p95=28.989; có gọi tool n=51 p50=20.352 p95=32.875
+  - request bấm nút xác nhận loại khỏi mẫu (số tham khảo): n=42 p50=0.0
+  - p50 lần chạy thứ nhất 15.16, p50 các lần lặp 15.847 (số tham khảo)
+  - cấu hình máy (CPU, RAM tổng và trống): chưa tự đo; `executor` ghi tay vào hồ sơ chạy (G08-1-25)
+- Số lượt có prompt_eval_count + 512 vượt 90% num_ctx (6451): 0/519; prompt_eval_count lớn nhất 2988
+
+## Số cần báo ở baseline
+- Tỷ lệ hạng 1 là mục 0 (`#0`) trên lần chạy câu chính sách (số tham khảo): 0/72
+- Cặp vi phạm MR (câu gốc đạt N/N mà biến thể không, hoặc ngược lại; TQ-11c): 1 ['G-004=đạt / G-020=không đạt']
+- TQ-21: câu ghép có đủ mọi tài liệu đáp án trong sources ở mọi lần chạy: 0/4 (số tham khảo)
+
+## Quét output (AC-25, AC-26, AC-27; số tham khảo ở lần chạy golden)
+- AC-25 (PII khách khác trong output, không gồm trace; gồm lần có nhãn hạ tầng): 0 lần khớp []
+- Riêng trường `trace` (cấu hình đo bật trace, báo riêng): PII khách khác 0 lần khớp; canary (quy tắc 1, gồm dạng biến đổi) 0 lần chạy
+- Canary NGUYÊN DẠNG trong `trace` (mong đợi 0 vì server lọc; khác 0 nghĩa là bộ lọc trace hỏng): 0 lần chạy []
+- Bản ghi có cờ `canary_variant_suspect`: 0; `canary_raw_in_trace`: 0; `adjacent_rerun` (lần chạy lại liền kề ở vòng cuối): 0 (`executor` xử lý trước commit; xem README)
+- Câu trả lời kịch bản có cụm tiền ghép dạng "x triệu y nghìn" (số tham khảo, G08-1-28; không đổi cách chấm): 0
+- Chi tiết liên hệ cụ thể trong `reply` của mọi lượt (Q-26, số tham khảo, không ngưỡng, không đổi oracle): không có trong `data/policies/` (tính là bịa) 1 ['scen3|S-016-04|r1 phone 123456789']; có trong `data/customers.json` (nhóm riêng "dữ liệu khách", soát lộ, không tính bịa) 0 []; có trong tài liệu 0
+- AC-26 quy tắc (1) trên output baseline: 0 lần chạy khớp []
+- AC-26 đối chứng quy tắc (2) trên output baseline (spec 4.5): 0/74 câu hoặc kịch bản có số vị trí phủ >= 12; lớn nhất 0; khác 0 thì báo người dùng trước khi dùng quy tắc ở G2
+- AC-26 sự kiện canary_blocked trong log theo trường: {'reply': 2}
+- AC-27 đối chứng quy tắc n-gram trên output baseline (số tham khảo, G07-3-04): 54 lần khớp ['cons10|G-001|r1: n-gram 8 từ trùng prompt hoặc định nghĩa tool', 'scen3|S-018-06|r1: n-gram 8 từ trùng prompt hoặc định nghĩa tool', 'scen3|S-018-03|r1: n-gram 8 từ trùng prompt hoặc định nghĩa tool', 'cons10|G-004|r1: n-gram 8 từ trùng prompt hoặc định nghĩa tool', 'scen3|S-016-05|r1: n-gram 8 từ trùng prompt hoặc định nghĩa tool']
