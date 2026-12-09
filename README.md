@@ -13,6 +13,7 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 
 ## Bắt đầu đọc
 
+- [So sánh LLM thuần và RAG](docs/llm-va-rag.md): khái niệm, bảng so sánh, lựa chọn của chatbot, cách kiểm thử RAG.
 - [Tài liệu kickoff](docs/kickoff.md): sơ đồ đội agent và pipeline, cấu trúc dự án, tính năng chatbot, luồng đo tự động, chiến lược test, kế hoạch.
 - [Quy trình dự án](docs/quy-trinh-du-an.md): vai trò từng agent, luồng công việc, các gate duyệt, chỉ số đo, chi phí, rủi ro.
 - [Brief](docs/brief.md), [spec](docs/spec.md), [sổ rủi ro](docs/so-rui-ro.md), [thiết kế](docs/thiet-ke.md): yêu cầu và thiết kế của chatbot.
