@@ -7,7 +7,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: cập nhật 11/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10), đợt 1 đang ở G2 đợt 1 lần 1; quyết định của người dùng ghi ở `q-and-a.md`.
+- **Trạng thái**: cập nhật 11/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10), đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (12 nhóm bug), đang vào vòng sửa 1; quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -66,7 +66,7 @@ Những việc không dùng agent:
   G2 đợt 1 lần 1 xét triage baseline (sau bước 0.10)
   G2 đợt 1 lần 2: G2 đầu tiên sau đo golden đầy đủ của bản sửa; trước đó người dùng chấm 30 mẫu kappa còn lại (gồm khoảng 10 mẫu AC-11, Q-31)
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
-  → executor đo xác nhận trên câu, kịch bản của bug → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
+  → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
 
 Đợt 2 – BẢO MẬT
