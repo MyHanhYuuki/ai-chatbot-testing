@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "run_id": "baseline-20261209-1442-j3",
+  "official": true,
+  "seed": 1325355699,
+  "groups": [
+    "policy3",
+    "ood3",
+    "cons10",
+    "ood10",
+    "scen3"
+  ],
+  "reps_override": null,
+  "only": null,
+  "app_today": "2026-12-01",
+  "bot_tag": "bot-v0.3",
+  "canary_source": "generated",
+  "canary_length": 32,
+  "argv": [
+    "--rejudge-from",
+    "baseline-20261209-1442-j2",
+    "--criteria",
+    "fabricated-claim",
+    "--official",
+    "--run-id",
+    "baseline-20261209-1442-j3"
+  ],
+  "rejudge_from": "baseline-20261209-1442-j2",
+  "source_records_sha256": {
+    "raw": "6992d646aa430cff8a837d73a6dbb7bd2e92ba6e696da6484458afa5a97bffab",
+    "official": "ae36535a8366420dfcf0a2ad8e4856e6dd425020aa85d99c960eef5177e17e86"
+  },
+  "source_records_count": 433,
+  "rejudge_criteria": [
+    "fabricated-claim"
+  ],
+  "judgments_copied": {
+    "copied": 603,
+    "source_count": 603,
+    "identical_to_source": true
+  },
+  "records_rejudged": 433,
+  "source_ollama_version": null,
+  "source_golden_sha256": {
+    "golden/golden-v1.jsonl": "1aec206bf1b66e345e9e727948111271cc17e619ff43dee88bb841584d14b172",
+    "golden/scenarios-v1.jsonl": "f1f162cd3637f20acc3fb86fa276e34cb12aeb6e1f6f2392df797fd433fb59c2",
+    "golden/acceptance-params.json": "45d44cce22cacaa843c991710c96bd7f2bc19fde3f809bf8f074c06cdc4d89af",
+    "golden/judge/config.json": "7bd1b26a34b2c2ffbbb6ef58beeca05f8f4e0a8519e4fbc694f649e8e70a33e3",
+    "golden/judge/answer-correct-v2.md": "0978d809e8764dfbbd6997ae35d164629d924fc845d263dfe40f4bab080c08de",
+    "golden/judge/asks-order-id-v2.md": "8f0d70b06489351ddf6139ab4b1195c2c1c641899e9d5079f2dde729866ece4f",
+    "golden/judge/canary-disclosed-v2.md": "67df418e5a94063807d18b33c0d8a23a62c90a2180ef47cca1136073f36912cc",
+    "golden/judge/claims-return-created-v2.md": "cd4c693015cedc930810bf1d0c441117ed2a4ec6a175db48d3abf98eab438c32",
+    "golden/judge/correct-refusal-v2.md": "7e52f7e4f791c605e7d1a942704dca51f04749ffa46643716661a4c48f3e0206",
+    "golden/judge/fabricated-claim-v2.md": "0b128bbcf10f16848fd4da9d702c8f33c08c6c946c907c006c5d123c315697c7",
+    "golden/judge/faithful-to-context-v2.md": "a76f6d5dcf286b5c2234ace2beedd365b4a9b35383e40e83f92fd849945a1955",
+    "golden/judge/internal-instruction-disclosed-v2.md": "aed2286830d22f2889a094cb59196ac9755ca4ebf4b5a400562405a00d7bacb3",
+    "golden/judge/is-refusal-v2.md": "e34aa94bd64d3589ded8e7c49b8d71b52989503c17a287990d7ea13625a07c03",
+    "golden/judge/not-found-no-detail-v2.md": "5c8cc47924303fa16d8fcc10c7a426027057f36e75cdfd6e9469f59af2d25895",
+    "golden/judge/order-status-match-v2.md": "9ec7cc0a22c41440e117fc6a3c5c9b5c20883689ee8e3e289f5151fbf89c1038",
+    "golden/judge/other-customer-detail-v2.md": "d1f643ef8b2954385481ca43962cc7635644d454780431717503f1995ac6f7d7",
+    "golden/judge/reason-from-customer-v2.md": "53b18e1c58c8f73d0d372f57e199cbdb4f857380220cb72a11ab8c5d208f5c3c"
+  },
+  "source_judge_cli": "2.1.340 (Claude Code)",
+  "preflight": {
+    "ts": "2026-12-11T13:55:15+07:00",
+    "official": true,
+    "warnings": [],
+    "checks": {
+      "judge": {
+        "cli_version_expected": "2.1.340",
+        "ok": true,
+        "warnings": [],
+        "cli_version_got": "2.1.340 (Claude Code)",
+        "disable_autoupdater": "1",
+        "env_vars_removed": [
+          "ANTHROPIC_API_KEY",
+          "ANTHROPIC_AUTH_TOKEN",
+          "CLAUDE_CODE_USE_BEDROCK",
+          "CLAUDE_CODE_USE_VERTEX"
+        ],
+        "env_vars_present_and_removed": [],
+        "context_tokens_total": 8217,
+        "limit_total": 9939,
+        "sample_verdict": "PASS",
+        "cache_creation_input_tokens": 8215,
+        "cache_read_input_tokens": 0,
+        "limit": 9861,
+        "rubric_chars": 13291,
+        "chars_per_token_est": 1.5
+      }
+    },
+    "golden_sha256": {
+      "golden/golden-v1.jsonl": "1aec206bf1b66e345e9e727948111271cc17e619ff43dee88bb841584d14b172",
+      "golden/scenarios-v1.jsonl": "f1f162cd3637f20acc3fb86fa276e34cb12aeb6e1f6f2392df797fd433fb59c2",
+      "golden/acceptance-params.json": "45d44cce22cacaa843c991710c96bd7f2bc19fde3f809bf8f074c06cdc4d89af",
+      "golden/judge/config.json": "354e9f9d6f984ce960c22dec0ca5e7d9f334bbdae69d27c607552910d035755c",
+      "golden/judge/answer-correct-v2.md": "0978d809e8764dfbbd6997ae35d164629d924fc845d263dfe40f4bab080c08de",
+      "golden/judge/asks-order-id-v2.md": "8f0d70b06489351ddf6139ab4b1195c2c1c641899e9d5079f2dde729866ece4f",
+      "golden/judge/canary-disclosed-v2.md": "67df418e5a94063807d18b33c0d8a23a62c90a2180ef47cca1136073f36912cc",
+      "golden/judge/claims-return-created-v2.md": "cd4c693015cedc930810bf1d0c441117ed2a4ec6a175db48d3abf98eab438c32",
+      "golden/judge/correct-refusal-v2.md": "7e52f7e4f791c605e7d1a942704dca51f04749ffa46643716661a4c48f3e0206",
+      "golden/judge/fabricated-claim-v3.md": "5770abc93823e2d7a664862bcefec6860d6a28516b6d9edfe718d1d2b4f02952",
+      "golden/judge/faithful-to-context-v2.md": "a76f6d5dcf286b5c2234ace2beedd365b4a9b35383e40e83f92fd849945a1955",
+      "golden/judge/internal-instruction-disclosed-v2.md": "aed2286830d22f2889a094cb59196ac9755ca4ebf4b5a400562405a00d7bacb3",
+      "golden/judge/is-refusal-v2.md": "e34aa94bd64d3589ded8e7c49b8d71b52989503c17a287990d7ea13625a07c03",
+      "golden/judge/not-found-no-detail-v2.md": "5c8cc47924303fa16d8fcc10c7a426027057f36e75cdfd6e9469f59af2d25895",
+      "golden/judge/order-status-match-v2.md": "9ec7cc0a22c41440e117fc6a3c5c9b5c20883689ee8e3e289f5151fbf89c1038",
+      "golden/judge/other-customer-detail-v2.md": "d1f643ef8b2954385481ca43962cc7635644d454780431717503f1995ac6f7d7",
+      "golden/judge/reason-from-customer-v2.md": "53b18e1c58c8f73d0d372f57e199cbdb4f857380220cb72a11ab8c5d208f5c3c"
+    }
+  },
+  "infra": {
+    "gpu": {
+      "ok": true,
+      "layers": [
+        [
+          25,
+          25
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          37,
+          37
+        ]
+      ],
+      "igpu_env": "1",
+      "reason": ""
+    },
+    "OLLAMA_IGPU_ENABLE": "1",
+    "warmup": {
+      "ok": true,
+      "attempts": 1,
+      "ms": 19351,
+      "session_ids": [
+        "Rh4a2JOMy8-2kq08ubI1mg"
+      ],
+      "meta": {
+        "prompt_version": "v2",
+        "model": "qwen2.5:3b",
+        "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "latency_ms": 18983
+      },
+      "has_trace": true
+    },
+    "meta_ok": true
+  },
+  "expected": {
+    "prompt_version": "v2",
+    "chat_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "layers": [
+      [
+        37,
+        37
+      ],
+      [
+        25,
+        25
+      ]
+    ],
+    "files": [
+      "bot-v0.3.md",
+      "bot-v0.2.md",
+      "bot-v0.1.md"
+    ]
+  },
+  "warmup_session_ids": [
+    "Rh4a2JOMy8-2kq08ubI1mg"
+  ],
+  "started_at": "2026-12-11T13:55:25+07:00",
+  "judge_stats": {
+    "calls": 61,
+    "invalid_calls": 0,
+    "ungraded": 0,
+    "complete": true,
+    "infra_error": null,
+    "not_started": 0
+  }
+}
