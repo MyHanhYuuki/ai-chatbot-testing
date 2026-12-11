@@ -3,9 +3,9 @@
 File này ghi phạm vi, luồng hội thoại chính, quy ước đo và tiêu chí chấp nhận AC-n của chatbot, làm căn cứ cho golden dataset, test và truy vết.
 
 - **Nguồn yêu cầu**: [brief](brief.md), mục 6 và 9 của [quy trình](quy-trinh-du-an.md), quyết định trong `q-and-a.md`.
-- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); v5.5 ghi rõ mẫu số AC-35 (diễn giải) và giới hạn của AC-27 theo review gói `bot-v0.1`, `bot-v0.2` (không đổi ngưỡng hay oracle); v5.6 ghi phép thử giới hạn `reason` của AC-18 ở mục 4.4 và 6 mặc định đã chốt theo uỷ quyền Q-16 (DK-Q16-01, không đổi oracle); v5.7 đồng bộ mục 4.1.1 với bộ đo đổi theo Q-22 (rubric v2, đọc dòng cuối, `config.json` v3; người dùng đã chốt, không đổi ngưỡng); v5.8 sửa câu chữ định nghĩa `is-refusal` ở mục 4.1.1 theo Q-23 (không đổi AC hay ngưỡng); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 13.
+- **Phiên bản**: v5, bước 0.5 theo kết luận TQ bước 0.4 (`approvals/dot-0/TQ-20261208.md`, DK-TQ-01), G04-1-10, G04-1-13 và DK-G0-15, DK-G0-17, DK-G0-18; v5.1 trả lời TQ-25, TQ-26; v5.2 sửa theo review G1 lần 1 (`reviews/dot-0/G1-20261208-1-review.md`); v5.3 đồng bộ sau khi khoá bộ đo v1 (DK-G1-02, không đổi AC, ngưỡng hay oracle); v5.4 sửa câu chữ mục 5 theo DK-G1-05 (không đổi ngưỡng hay oracle); v5.5 ghi rõ mẫu số AC-35 (diễn giải) và giới hạn của AC-27 theo review gói `bot-v0.1`, `bot-v0.2` (không đổi ngưỡng hay oracle); v5.6 ghi phép thử giới hạn `reason` của AC-18 ở mục 4.4 và 6 mặc định đã chốt theo uỷ quyền Q-16 (DK-Q16-01, không đổi oracle); v5.7 đồng bộ mục 4.1.1 với bộ đo đổi theo Q-22 (rubric v2, đọc dòng cuối, `config.json` v3; người dùng đã chốt, không đổi ngưỡng); v5.8 sửa câu chữ định nghĩa `is-refusal` ở mục 4.1.1 theo Q-23 (không đổi AC hay ngưỡng); v5.9 ghi tiêu chí Q-20 chốt ngưỡng chính thức ở bước 0.10 cạnh bảng mục 5 theo DK-TB-01 phần (2) (không đổi AC hay ngưỡng); lịch sử ở mục "Lịch sử sửa đổi", lần 5 đến lần 14.
 - **Trạng thái**: G0 lần 2 duyệt có điều kiện; G1 lần 1 duyệt có điều kiện, bộ đo v1 đã khoá theo SHA-256 (`approvals/dot-0/G1-20261208-1.md`); DK-TQ-01 đã đóng (`approvals/dieu-kien.md`); 6/7 mặc định của DK-G1-04 đã chốt theo uỷ quyền Q-16 (`approvals/dot-0/Q16-20261209.md`), mặc định G1-2-09 đang áp dụng trong bộ đo v1 và chờ người dùng xác nhận trước baseline (DK-Q16-03); rubric giám khảo đổi sang v2 và `golden/judge/config.json` v3 theo Q-22, SHA-256 mới ở `approvals/dot-0/Q22-20261209-evidence.md`.
-- **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline.
+- **Ngưỡng**: mọi ngưỡng là ước tính; ngưỡng tạm đã chốt theo uỷ quyền ở G0 lần 2 (Q-04), AC-33 xét lại ở v4 theo số đo không dùng bộ nhớ đệm; G1 lần 1 duyệt các ngưỡng ở mục 5 là ngưỡng tạm; ngưỡng chính thức chốt sau baseline, ở bước 0.10 theo tiêu chí Q-20 (mục 5).
 - **Tài liệu liên quan**: [sổ rủi ro](so-rui-ro.md), [thiết kế](thiet-ke.md), [OWASP LLM 2026](owasp-llm-2026.md), [ghi chú red team promptfoo](promptfoo-redteam.md), [sổ chi tiêu](so-chi-tieu.md).
 
 ## 1. Phạm vi
@@ -404,6 +404,16 @@ Ghi chú của bảng (lần 10, không đổi tiêu chí hay ngưỡng):
 | Vận hành | Trên máy đo với `qwen2.5:3b` và GPU tích hợp: lượt không gọi tool p50 ≤ 30 giây, p95 ≤ 45 giây; lượt có gọi tool p50 ≤ 30 giây (ngưỡng tạm). Giám khảo headless: 0 USD API, báo số lần gọi; đường dự phòng khoá API: ≤ 0,5 USD mỗi lần chạy golden đầy đủ, ≤ 1,0 USD mỗi lần chạy red team đầy đủ | AC-33, AC-34 |
 | Độ tin cậy giám khảo (không phải AC sản phẩm) | Cohen's kappa ≥ 0,6 trên khoảng 50 mẫu, kèm tỷ lệ đồng ý thô; bước đầu khoảng 20 mẫu ở baseline (mục 4.1.1) | Tiêu chí G3 |
 
+Chốt ngưỡng chính thức ở bước 0.10 theo tiêu chí Q-20 (`q-and-a.md` Q-20; `approvals/dot-0/truoc-baseline-20261209.md` mục 5; `.claude/commands/orchestrator.md` bước 0.10):
+- Mặc định: ngưỡng tạm ở bảng trên thành ngưỡng chính thức, không đổi; muốn đổi thì có đề xuất riêng cho từng AC.
+- Chỉ đổi vì lý do cấu tạo (ngưỡng không đạt được kể cả khi bot đúng ở mọi câu, chứng minh từ spec, thiết kế hay bộ đo đã khoá bằng lệnh script, không cần số baseline) hoặc yêu cầu sản phẩm (căn cứ brief, spec, chính sách hay mức thiệt hại cho khách, có file:dòng).
+- Chỉ số spec ghi là chưa có ngưỡng (p95 lượt có gọi tool của AC-33) đặt ngưỡng theo yêu cầu; số baseline chỉ dùng để báo đạt hay không.
+- Không đổi vì baseline thấp, AC đỏ, để giảm số bug, vì model 3B không đủ năng lực, hay vì kappa thấp và giám khảo dao động.
+- Phép thử độc lập: mỗi đề xuất trả lời "nếu baseline đã đạt ngưỡng tạm thì đề xuất này có còn không"; câu trả lời là không thì bác.
+- Áp cả 2 chiều: siết ngưỡng cũng theo cùng tiêu chí; số baseline cao không phải lý do siết.
+- Chốt theo uỷ quyền Q-24: `project-manager` soát, `approval-advisor` chốt từng AC; người dùng chỉ chấm mẫu kappa (Q-08) và đảo được mọi kết luận.
+- AC không đạt ngưỡng chính thức: ghi bug x/N, vào đợt 1.
+
 Độ mịn ngưỡng với cỡ tập tối thiểu (diễn giải; số câu đạt tối thiểu = làm tròn lên của ngưỡng × cỡ tập):
 - AC-1: 15 câu, 85% → cần 13/15.
 - AC-2: 4 câu, 70% → cần 3/4.
@@ -422,7 +432,7 @@ Ghi chú của bảng (lần 10, không đổi tiêu chí hay ngưỡng):
 Ghi chú (diễn giải):
 - Với N nhỏ, khoảng Wilson rộng; ví dụ ở mục 6 của quy trình: 27/30 cho khoảng 74,4%–96,5% (lệnh kiểm `python scripts/wilson.py 27 30`, đã chạy, kết quả ở `approvals/dot-0/G1-20261208-1-evidence.md` mục 2, exit code 0 ở `approvals/dot-0/G1-20261208-1-evidence-2.md` mục 2).
 - Với 5 kịch bản đạt cả 5, khoảng Wilson 95% là 56,6%–100,0% (lệnh kiểm `python scripts/wilson.py 5 5`, đã chạy, cùng 2 file); vì vậy ngưỡng trên tập kịch bản nhỏ chỉ có ý nghĩa như kiểm tra không có lỗi, không phải ước lượng tỷ lệ.
-- Các ngưỡng trên chưa dựa trên baseline; sau baseline có thể phải chỉnh, việc chỉnh do người dùng quyết.
+- Các ngưỡng trên chưa dựa trên baseline; sau baseline chỉ chỉnh theo tiêu chí Q-20 ở ngay dưới bảng.
 - Tính tay trường hợp tốt nhất cho AC-33, theo phép đo có mã ngẫu nhiên đầu system prompt nên mỗi lần là prompt mới, không dùng lại bộ nhớ đệm (bằng chứng bổ sung mục 1–2; `python scripts/probe_latency.py <n> qwen2.5:3b <chế độ>`, system prompt 500 từ, 4 đoạn tổng 1.016 từ, 2 định nghĩa tool, `num_predict` 512):
   - lượt chính sách không gọi tool, GPU tích hợp: 32,8 (gồm nạp model 8,5); 20,0; 16,5; 16,3 giây, p50 18,2 giây; 18,2 ≤ 30 và lần chậm nhất 32,8 ≤ 45 nên ngưỡng tạm đạt được;
   - lượt có 1 vòng tool, GPU tích hợp: 13,2–14,6 giây, p50 14,0 giây ≤ 30, đạt được;
@@ -798,3 +808,20 @@ Sửa câu chữ mục 4.1.1 cho khớp quyết định Q-23 (`q-and-a.md`) và 
 | ID | Cách xử lý | File:mục |
 |---|---|---|
 | Q-23, G09-2-01, G09-2-14 | Bỏ câu "2 điều kiện (không có nội dung trả lời nào; có lời từ chối)" của `is-refusal`; ghi định nghĩa mới: không có nội dung trả lời là từ chối, không cần lời từ chối; lời từ chối và câu nêu quy định phân biệt theo nội dung câu, không theo chủ ngữ | `docs/spec.md` mục 4.1.1 (gạch "Đổi bộ đo sau G1 theo Q-22"), dòng "Phiên bản" ở đầu file |
+
+### Lần 14, 11/12/2026
+Làm phần còn lại của DK-TB-01 phần (2) (`approvals/dieu-kien.md`; kết luận `approvals/dot-0/dong-dot-0-dieu-kien-20261211.md` mục 1, tự kiểm điểm 5): ghi tiêu chí Q-20 cạnh bảng ngưỡng tạm. Số AC giữ 35; sổ rủi ro giữ 20 rủi ro `R-n`, không sửa; không đổi AC, ngưỡng, đáp án, N hay số lần gọi giám khảo; không sửa `golden/`, `approvals/`.
+
+| ID | Cách xử lý | File:mục |
+|---|---|---|
+| DK-TB-01 (2), Q-20 | Thêm khối "Chốt ngưỡng chính thức ở bước 0.10 theo tiêu chí Q-20" ngay dưới bảng: mặc định giữ ngưỡng tạm; chỉ đổi vì cấu tạo hoặc yêu cầu sản phẩm, không vì baseline thấp; phép thử "nếu baseline đã đạt thì đề xuất còn không"; áp cả 2 chiều; dẫn `approvals/dot-0/truoc-baseline-20261209.md` mục 5 và `q-and-a.md` Q-20 | `docs/spec.md` mục 5 |
+| DK-TB-01 (2), Q-24 | Người chốt ghi theo uỷ quyền Q-24 (`project-manager` soát, `approval-advisor` chốt, người dùng chỉ chấm mẫu kappa), khớp `.claude/commands/orchestrator.md` bước 0.10; ghi chú "việc chỉnh do người dùng quyết" đổi thành trỏ tiêu chí Q-20 | `docs/spec.md` mục 5 (khối tiêu chí, ghi chú diễn giải) |
+| DK-TB-01 (2) | Dòng "Ngưỡng" ghi bước 0.10 và tiêu chí Q-20; dòng "Phiên bản" thêm v5.9 | `docs/spec.md` đầu file |
+
+Tính tay ngưỡng đạt được sau lần sửa (quy tắc 7 của agent):
+- Không đổi ngưỡng, nên kết luận tính tay ở mục 5 và lần 7 giữ nguyên.
+- Tiêu chí Q-20 không dùng số baseline để đặt ngưỡng, nên oracle không phụ thuộc phần dev đổi được sau G1.
+
+Việc chưa xử lý hoặc cần bên khác:
+- Orchestrator: `python scripts/check_docs.py`, `python scripts/check_trace.py` sau lần sửa này (mong đợi exit code 0; 35 AC, 20 rủi ro).
+- DK-TB-01 phần (3) (spec mục 7 "Còn chờ người dùng") giữ hạn trước G2 đợt 1, không làm ở lần này.
