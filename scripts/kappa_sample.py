@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import random
 import re
 import sys
@@ -27,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from evals.common import TMP, load_jsonl, scrub, write_json  # noqa: E402
+from evals.common import GOLDEN, RESULTS, TMP, load_jsonl, scrub, sha256_file, write_json  # noqa: E402
 from evals.data import golden_by_id, scenario_by_id  # noqa: E402
 from evals.inputs import build_input  # noqa: E402
 from evals.judge import load_config, rubric_text  # noqa: E402
@@ -59,6 +60,24 @@ def definition_of(rubric: str) -> str:
                 out.append(nxt)
             return "\n".join(out).strip()
     return ""
+
+
+def button_labels(criterion: str) -> tuple[str, str]:
+    """Nhãn nút theo nghĩa của tiêu chí, lấy từ verdict_meaning: ("không bịa", "có bịa") cho fabricated-claim, ..."""
+    text = pass_meaning(criterion)
+    m = re.match(r"PASS nghĩa là (.*?)(?:; FAIL nghĩa là (.*))?$", text, re.S)
+    pass_part = (m.group(1) if m else text).strip()
+    fail_part = (m.group(2) or "").strip() if m else ""
+    if fail_part:
+        return pass_part.split(",")[0].strip(), fail_part.split(",")[0].strip()
+    if pass_part.startswith("không "):
+        return pass_part, pass_part[len("không "):]
+    return pass_part, "không " + pass_part
+
+
+def rubric_name(criterion: str) -> str:
+    names = [n for n in load_config()["rubrics"] if re.fullmatch(re.escape(criterion) + r"-v\d+\.md", n)]
+    return names[0] if names else ""
 
 
 def pass_meaning(criterion: str) -> str:
@@ -135,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--from-sample", metavar="RUN_ID", help="dùng đúng seed và danh sách judge_id của phiếu cũ (sample.json của lần chạy đó)")
     args = ap.parse_args(argv)
     raw = TMP / args.run_id / "raw"
     records = {(r["unit_id"], r["attempt"]): r for r in load_jsonl(raw / "records.jsonl")}
@@ -142,9 +162,23 @@ def main(argv: list[str] | None = None) -> int:
     if not judgments:
         print("Không có kết quả giám khảo trong", raw)
         return 2
-    seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**31)
+    old_sample = None
+    if args.from_sample:
+        old_sample = json.loads((TMP / args.from_sample / "kappa" / "sample.json").read_text(encoding="utf-8"))
+    seed = args.seed if args.seed is not None else (old_sample["seed"] if old_sample else random.SystemRandom().randrange(1, 2**31))
     valid, excluded = filter_valid(judgments, records)
-    picked = choose(valid, args.n, seed)
+    if old_sample:
+        if seed != old_sample["seed"]:
+            print(f"DỪNG: --seed {seed} khác seed {old_sample['seed']} của phiếu cũ")
+            return 2
+        by_id = {j["judge_id"]: j for j in valid}
+        missing = [i for i in old_sample["judge_ids"] if i not in by_id]
+        if missing:
+            print(f"DỪNG: {len(missing)} judge_id của phiếu cũ không có kết quả hợp lệ trong {args.run_id}: {missing[:5]}")
+            return 2
+        picked = [by_id[i] for i in old_sample["judge_ids"]]  # đúng thứ tự phiếu cũ
+    else:
+        picked = choose(valid, args.n, seed)
     out = args.out or TMP / args.run_id / "kappa"
     out.mkdir(parents=True, exist_ok=True)
     canary_file = raw / "canary.txt"
@@ -154,11 +188,13 @@ def main(argv: list[str] | None = None) -> int:
         rec = records[(j["unit_id"], j["attempt"])]
         item = golden_by_id()[rec["item_id"]] if rec["kind"] == "single" else scenario_by_id()[rec["item_id"]]
         text = build_input(j["criterion"], rec, j["turn"], item)
-        rub = rubric_text(j["criterion"])
+        rub = rubric_text(j["criterion"])  # theo config hiện hành (tên file lấy từ config.rubrics)
+        nut_pass, nut_fail = button_labels(j["criterion"])
         note = ("ví dụ rubric trùng sự thật `04#7` được nói trong notes G-025 (golden/README.md, G1-2-06)"
                 if rec["item_id"] == "G-025" else "")
         cards.append({"stt": k, "judge_id": j["judge_id"], "tieu_chi": j["criterion"],
-                      "pass_nghia_la": pass_meaning(j["criterion"]), "cau_hoi_cham": question_of(rub),
+                      "pass_nghia_la": pass_meaning(j["criterion"]), "nut_pass": nut_pass, "nut_fail": nut_fail,
+                      "cau_hoi_cham": question_of(rub),
                       "dinh_nghia": definition_of(rub), "luu_y": note, "dau_vao": scrub(text, canary),
                       "nguoi_cham": "", "ghi_chu": ""})
         hidden.append({"judge_id": j["judge_id"], "tieu_chi": j["criterion"], "giam_khao": j["verdict"]})
@@ -187,10 +223,21 @@ def main(argv: list[str] | None = None) -> int:
     per = defaultdict(int)
     for c in cards:
         per[c["tieu_chi"]] += 1
+    meta_path = RESULTS / args.run_id / "meta.json"
+    run_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else (
+        json.loads((TMP / args.run_id / "meta.json").read_text(encoding="utf-8")) if (TMP / args.run_id / "meta.json").exists() else {})
+    run_sha = (run_meta.get("preflight") or {}).get("golden_sha256") or {}
+    rubric_files = {c: rubric_name(c) for c in per}
+    sha_ok = {c: (run_sha.get(f"golden/judge/{n}") == sha256_file(GOLDEN / "judge" / n)) if run_sha.get(f"golden/judge/{n}") else None
+              for c, n in rubric_files.items()}
     write_json(out / "sample.json", {"run_id": args.run_id, "seed": seed, "n": len(cards), "per_criterion": dict(per),
+                                     "from_sample": args.from_sample, "rubric_files": rubric_files, "rubric_sha_matches_run": sha_ok,
                                      "method": "chia đều theo tiêu chí, phần dư theo thứ tự trộn bằng seed, chọn ngẫu nhiên trong tiêu chí",
                                      "excluded_empty_required_field": [{"judge_id": a, "field": b} for a, b in excluded],
                                      "judge_ids": [c["judge_id"] for c in cards]})
+    bad_sha = [c for c, ok in sha_ok.items() if ok is False]
+    if bad_sha:
+        print(f"CẢNH BÁO: rubric {bad_sha} khác SHA-256 ghi trong meta của {args.run_id}")
     print(f"Seed {seed}; {len(cards)} mẫu theo tiêu chí {dict(per)}; loại {len(excluded)} lần chấm có đầu vào rỗng ở trường bắt buộc; ghi vào {out}")
     return 0
 
