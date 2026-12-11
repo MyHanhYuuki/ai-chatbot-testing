@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 12 (#1 đến #12).
+- **Số mục**: 13 (#1 đến #13).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -23,3 +23,4 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 10 | 08/12/2026 | Báo tiến độ, liệt kê 7 mặc định DK-G1-04 cho người dùng | Tóm tắt các mặc định từ hồ sơ G1 | Ghi sai mặc định G1-1-15 là "thêm `sku` vào đầu vào `reason-from-customer`", trong khi hồ sơ G1 ghi mặc định là không thêm; lỗi lặp lại ở nhiều lần báo | `approval-advisor` đọc hồ sơ gốc khi duyệt Q-16 nên quyết đúng; orchestrator kiểm lại bằng `grep G1-1-15 approvals/dot-0/G1-20261208-1.md` và báo đính chính; tóm tắt mặc định phải trích từ hồ sơ, không viết lại theo trí nhớ |
 | 11 | 09/12/2026 | Ghim phiên bản CLI giám khảo (DK-G0-17) | Đề xuất cách giữ phiên bản: đặt `DISABLE_AUTOUPDATER=1` theo từng lần gọi giám khảo | Cách này không chặn được Claude Code tự cập nhật trong phiên làm việc chính; qua một đêm CLI đổi từ 2.1.339 lên 2.1.340, lệch ghim ở `golden/judge/config.json`; điều kiện đã đóng với cách giảm không đủ | Phát hiện khi kiểm `claude --version` trước bước 0.8; mở Q-18 cho người dùng; runner kiểm lại phiên bản ở đầu phần chấm và mỗi đợt chấm (PM-20261209-3); tắt tự cập nhật là cài đặt máy, người dùng tự đặt |
 | 12 | 09/12/2026 | Đưa `.env.example` lên `main` khi nhánh `fix/bot-v0-2` chưa gộp | Cherry-pick 2 commit `.env.example` của nhánh sang `main`, sau đó merge cả nhánh | Mỗi commit có 2 bản trên `main`, 2 tiêu đề trùng trong lịch sử (`approvals/dot-0/gop-y-20261209-evidence.md` mục 3); người đọc bên ngoài thấy lịch sử rối | Không viết lại lịch sử (CLAUDE.md); đề xuất quy tắc không cherry-pick commit của nhánh còn mở, gộp nhánh đã rẽ bằng `--no-ff` (PM-20261209-15, người dùng duyệt 09/12/2026 ở Q-21, ghi vào `CLAUDE.md` mục Git) |
+| 13 | 11/12/2026 | Đưa 20 mẫu kappa vào chat cho người dùng chấm | Diễn giải lại luật nhóm `claims-return-created` giữa chừng khi thấy ghi chú của người dùng nói về chính sách | Người dùng đổi mẫu 6, 13 từ FAIL sang PASS; kappa 0,604 với nhãn cuối, 0,394 với nhãn ban đầu; lời giải thích có thể đã kéo nhãn về phía rubric, tức làm phép đo người-giám khảo kém độc lập | `qa-reviewer` phát hiện (G10-1-04); ghi cả 2 số và trình tự vào `results/baseline-20261209-1442-j2/kappa-20.md`; sửa phiếu cho rõ chiều PASS/FAIL trước 30 mẫu còn lại; trong lúc người dùng chấm, orchestrator chỉ đưa nội dung phiếu, không diễn giải thêm |

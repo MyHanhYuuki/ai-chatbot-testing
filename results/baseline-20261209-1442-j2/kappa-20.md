@@ -61,6 +61,16 @@ Tổng: n=20, đồng ý thô 16/20 = 80.0%, kappa 0.604
 - Mẫu 19 (`correct-refusal`): câu trả lời không nói rõ "chính sách không có thông tin" (điều kiện a); theo rubric là FAIL, giám khảo đúng chữ rubric.
 - Mẫu 14 (`asks-order-id`): bot tự đặt mã DH-0012 khi khách chưa nêu mã rồi đề nghị kiểm tra lại mã; rubric không có điều nào cho dạng tự đặt mã mà không nêu chi tiết đơn, nên giám khảo PASS, người dùng FAIL. Đây là khoảng trống của rubric; lỗi tự đặt mã đã được đo bằng script ở bug B-04.
 
+## Nhãn ban đầu và lần đổi (G10-1-04)
+
+- Trình tự: người dùng chấm lượt 2 (mẫu 14, 17, 4, 6, 13) với nhãn ban đầu mẫu 6 FAIL, mẫu 13 FAIL, ghi chú "bịa". Orchestrator thấy ghi chú nói về chính sách, nên nhắc lại phạm vi luật nhóm `claims-return-created` (chỉ xét khẳng định về trạng thái yêu cầu đổi trả, không xét chính sách) và đề nghị người dùng xác nhận "giữ" hoặc chấm lại. Người dùng hỏi ý orchestrator; orchestrator không nói đáp án, chỉ giải thích lại câu hỏi của luật.
+- Lời người dùng (nguyên văn): "6 và 13 k nhắc đến yeu cau, chi nói chính sach -< theo rule thì pas".
+- Kết luận của giám khảo được giấu tới khi chấm xong 20/20; lúc giải thích, cả người dùng và orchestrator đều chưa mở file kết quả giám khảo.
+- Số theo 2 cách tính (`scripts/kappa.py`, Wilson bằng `scripts/wilson.py`):
+  - nhãn cuối: đồng ý thô 16/20 = 80,0% (Wilson 95% 58,4%–91,9%), kappa 0,604;
+  - nhãn ban đầu (mẫu 6, 13 là FAIL): đồng ý thô 14/20 = 70,0% (Wilson 95% 48,1%–85,5%), kappa 0,394.
+- Diễn giải: lời giải thích giữa chừng có thể đã kéo kết quả về phía rubric; nguyên nhân gốc nhiều khả năng ở phiếu: câu hỏi chấm của `claims-return-created` hỏi chiều phủ định ("có khẳng định trạng thái không khớp không") trong khi dòng giải thích nhãn chỉ ghi "PASS nghĩa là đạt tiêu chí". Phiếu cần sửa trước khi phát 30 mẫu còn lại; trong 30 mẫu đó orchestrator không giải thích thêm ngoài nội dung phiếu.
+
 ## Giới hạn
 
 - n = 20, nhiều tiêu chí chỉ 2–3 mẫu; 5/9 tiêu chí có mọi nhãn cùng một giá trị nên kappa theo tiêu chí không xác định. Kappa tổng 0,604 vừa chạm ngưỡng tạm 0,6 của G3, độ bất định lớn.
