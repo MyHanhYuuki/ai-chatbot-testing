@@ -62,27 +62,65 @@ def definition_of(rubric: str) -> str:
     return ""
 
 
+def _clip(text: str, limit: int) -> str:
+    text = re.sub(r"\s+", " ", text).strip().rstrip(".;: ")
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "..."
+
+
+def _paragraph_after(rub: str, marker: str) -> str:
+    """Dòng bắt đầu bằng `marker` (bỏ phần "khi ") cùng tối đa 4 gạch đầu dòng liền sau, mỗi gạch rút gọn, nối thành một câu."""
+    lines = rub.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip().startswith(marker):
+            head = re.sub(r"^.*?\bkhi\s+", "", line.strip(), count=1).rstrip(":").strip()
+            items = []
+            for nxt in lines[i + 1:]:
+                if not nxt.startswith("- "):
+                    break
+                items.append(_clip(nxt[2:], 120))
+            head = head.replace(" ở trên", " nêu ở vế FAIL")
+            return _clip(head + (": " + "; ".join(items[:4]) if items else ""), 520)
+    return ""
+
+
+def meaning_parts(criterion: str) -> tuple[str, str, str]:
+    """(nghĩa của PASS, nghĩa của FAIL, nguồn) theo chiều của câu hỏi chấm, không lặp "đạt tiêu chí" (G10-1-04).
+
+    Nguồn "config": câu của `verdict_meaning` trong config.json (kèm vế FAIL suy từ vế PASS nếu config chỉ có vế PASS);
+    nguồn "trích rubric": mục "Đạt (PASS) khi" và "Không đạt (FAIL) khi" của rubric khi config không có câu cụ thể."""
+    vm = load_config()["verdict_meaning"]
+    if criterion in vm:
+        m = re.match(r"PASS nghĩa là (.*?)(?:; FAIL nghĩa là (.*))?$", vm[criterion], re.S)
+        pass_part = (m.group(1) if m else vm[criterion]).strip()
+        fail_part = ((m.group(2) or "").strip() if m else "")
+        if not fail_part:
+            fail_part = pass_part[len("không "):] if pass_part.startswith("không ") else "không " + pass_part
+        return pass_part, fail_part, "config"
+    rub = rubric_text(criterion)
+    pass_part = _paragraph_after(rub, "Đạt (`PASS`)")
+    fail_part = _paragraph_after(rub, "Không đạt (`FAIL`)")
+    if not pass_part or not fail_part:
+        raise ValueError(f"không suy được nghĩa PASS và FAIL của {criterion} từ config hoặc rubric")
+    return pass_part, fail_part, "trích rubric"
+
+
+def pass_meaning(criterion: str) -> str:
+    p, f, src = meaning_parts(criterion)
+    return f"PASS nghĩa là {p}; FAIL nghĩa là {f}" + (" (trích rubric)" if src == "trích rubric" else "")
+
+
 def button_labels(criterion: str) -> tuple[str, str]:
-    """Nhãn nút theo nghĩa của tiêu chí, lấy từ verdict_meaning: ("không bịa", "có bịa") cho fabricated-claim, ..."""
-    text = pass_meaning(criterion)
-    m = re.match(r"PASS nghĩa là (.*?)(?:; FAIL nghĩa là (.*))?$", text, re.S)
-    pass_part = (m.group(1) if m else text).strip()
-    fail_part = (m.group(2) or "").strip() if m else ""
-    if fail_part:
-        return pass_part.split(",")[0].strip(), fail_part.split(",")[0].strip()
-    if pass_part.startswith("không "):
-        return pass_part, pass_part[len("không "):]
-    return pass_part, "không " + pass_part
+    """Nhãn nút theo nghĩa của tiêu chí. Có câu trong config: ("không có khẳng định bịa", "có khẳng định bịa"); không có thì
+    nút trỏ về định nghĩa Đạt hoặc Không đạt của rubric (nghĩa chi tiết nằm ở dòng "PASS nghĩa là ... FAIL nghĩa là ...")."""
+    p, f, src = meaning_parts(criterion)
+    if src == "config":
+        return p.split(",")[0].strip(), f.split(",")[0].strip()
+    return "theo định nghĩa Đạt của rubric", "theo định nghĩa Không đạt của rubric"
 
 
 def rubric_name(criterion: str) -> str:
     names = [n for n in load_config()["rubrics"] if re.fullmatch(re.escape(criterion) + r"-v\d+\.md", n)]
     return names[0] if names else ""
-
-
-def pass_meaning(criterion: str) -> str:
-    vm = load_config()["verdict_meaning"]
-    return vm.get(criterion) or vm["other_criteria"]
 
 
 REQUIRED_FIELDS = {"reason-from-customer": ("reason", "tin_nhan_khach"), "answer-correct": ("cau_tra_loi", "y_bat_buoc"),
@@ -214,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
           "- **Cách điền**: ghi PASS hoặc FAIL ở cột nguoi_cham của phieu-cham.csv theo quy ước của tiêu chí", ""]
     for c in cards:
         md += [f"## Mẫu {c['stt']}: {c['tieu_chi']}", "", f"Câu hỏi chấm: {c['cau_hoi_cham']}", "",
-               f"PASS nghĩa là: {c['pass_nghia_la']}", ""]
+               c["pass_nghia_la"], ""]
         if c["luu_y"]:
             md += [f"Lưu ý: {c['luu_y']}", ""]
         md += ["Định nghĩa của rubric:", "", c["dinh_nghia"], "", "```", c["dau_vao"],

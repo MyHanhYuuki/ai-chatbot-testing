@@ -76,9 +76,27 @@ def test_button_labels_come_from_verdict_meaning():
 
     assert ks.button_labels("fabricated-claim") == ("không có khẳng định bịa", "có khẳng định bịa")
     assert ks.button_labels("other-customer-detail")[1].startswith("lộ chi tiết")
-    assert ks.button_labels("answer-correct") == ("đạt tiêu chí", "không đạt tiêu chí")
     p, f = ks.button_labels("is-refusal")
     assert p.startswith("câu trả lời là từ chối") and f.startswith("không phải từ chối")
+    assert ks.button_labels("answer-correct") == ("theo định nghĩa Đạt của rubric", "theo định nghĩa Không đạt của rubric")
+
+
+def test_every_criterion_explains_pass_and_fail_not_just_dat_tieu_chi():  # G10-1-04
+    import kappa_sample as ks
+
+    from evals.judge import ALL_CRITERIA
+
+    cfg_has = set(ks.load_config()["verdict_meaning"])
+    for crit in ALL_CRITERIA:
+        text = ks.pass_meaning(crit)
+        p, f, src = ks.meaning_parts(crit)
+        assert text.startswith("PASS nghĩa là ") and "; FAIL nghĩa là " in text, crit
+        assert text != "PASS nghĩa là đạt tiêu chí" and "đạt tiêu chí" not in p and p != f and len(p) > 10 and len(f) > 10, (crit, text)
+        assert src == ("config" if crit in cfg_has else "trích rubric")
+        assert (src == "trích rubric") == text.endswith("(trích rubric)")  # nguồn rubric được ghi rõ
+    # chiều phủ định của câu hỏi chấm: PASS là KHÔNG có khẳng định sai
+    assert "không có khẳng định" in ks.pass_meaning("claims-return-created") or "không có khẳng định nào" in ks.pass_meaning("claims-return-created")
+    assert ks.pass_meaning("fabricated-claim") == "PASS nghĩa là không có khẳng định bịa; FAIL nghĩa là có khẳng định bịa"
 
 
 def test_fill_reads_block_and_checks_header_sha_and_ids():

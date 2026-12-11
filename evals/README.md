@@ -252,3 +252,9 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | Việc | Cài đặt | Ca đối chứng |
 |---|---|---|
 | `python scripts/open_conditions.py [--before "<mốc>"]` (chỉ đọc `approvals/dieu-kien.md`): in ID còn mở kèm hạn, số dòng mở điều kiện và lý do; "Đóng" và "Đóng muộn" là đóng; "Đóng một phần" chỉ coi là đóng khi dòng mới nhất nói phần còn lại "chuyển" hoặc "chuyển sang" ID khác và mọi ID đó đã đóng theo chuỗi (có chặn vòng lặp); `--before` lọc theo hạn chứa chuỗi | `scripts/open_conditions.py` `parse`, `compute` | `evals/selftest/test_open_conditions.py` (đóng, đóng muộn, đóng một phần có và không chuyển, chuỗi, vòng lặp, dòng mới nhất thắng, lọc) |
+
+## Nghĩa của PASS và FAIL trên phiếu kappa (G10-1-04)
+
+| Việc | Cài đặt | Ca đối chứng |
+|---|---|---|
+| Cột `pass_nghia_la` ghi "PASS nghĩa là ...; FAIL nghĩa là ..." theo chiều câu hỏi chấm: tiêu chí có câu cụ thể trong `verdict_meaning` của config lấy từ config (vế FAIL suy từ vế PASS nếu config chỉ có vế PASS); tiêu chí còn lại trích mục "Đạt (`PASS`) khi" và "Không đạt (`FAIL`) khi" của rubric và ghi "(trích rubric)"; không còn dòng "đạt tiêu chí"; nút chọn dùng cùng nguồn (rubric thì nút trỏ về định nghĩa Đạt hoặc Không đạt) | `scripts/kappa_sample.py` `meaning_parts`, `pass_meaning`, `button_labels` | `test_every_criterion_explains_pass_and_fail_not_just_dat_tieu_chi` (13 tiêu chí), `test_button_labels_come_from_verdict_meaning` |

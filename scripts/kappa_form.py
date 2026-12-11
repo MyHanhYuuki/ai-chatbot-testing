@@ -113,7 +113,7 @@ def build_html(rows: list[dict], run_id: str, seed: object = "", sha: str = "") 
             f'<section class="card" data-stt="{n}" data-judge="{e(r["judge_id"])}">',
             f'<h2>Mẫu {n}: {e(r["tieu_chi"])}</h2>',
             f'<p class="q">Câu hỏi chấm: {e(r["cau_hoi_cham"])}</p>',
-            f'<p class="meaning">PASS nghĩa là: {e(r["pass_nghia_la"])}</p>',
+            f'<p class="meaning">{e(r["pass_nghia_la"])}</p>',
         ]
         if r.get("luu_y"):
             parts.append(f'<p>Lưu ý: {e(r["luu_y"])}</p>')
