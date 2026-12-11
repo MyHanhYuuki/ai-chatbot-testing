@@ -24,18 +24,23 @@ File này giải nghĩa các mã hiệu và thuật ngữ dùng trong tài liệ
 
 | Mã | Nghĩa | Ví dụ |
 |---|---|---|
-| Q-n | Câu hỏi cần người dùng (chủ dự án) quyết, kèm phương án và câu chốt | Q-17: vị trí khối ngữ cảnh truy xuất |
+| Q-n | Câu hỏi cần người dùng (chủ dự án) quyết, kèm phương án và câu chốt; từ Q-24 phần lớn quyết theo uỷ quyền (`project-manager` soát, `approval-advisor` kết luận), người dùng đảo được | Q-17: vị trí khối ngữ cảnh truy xuất |
 | TQ-n | Câu hỏi của QA về yêu cầu, trả lời ở bước 0.5 | TQ-06: được lấy mã sản phẩm từ kết quả tra đơn không |
 | U-n | Quyết định của người dùng ghi trong kết luận câu hỏi bước 0.4 | U-1 |
 | DK-(nguồn)-nn | Điều kiện kèm một kết luận "duyệt có điều kiện"; có hạn và dòng "Đóng" khi xong | DK-G1-02 (điều kiện của gate G1), DK-Q16-01 (của quyết định Q-16), DK-GY-01 (của kết luận về góp ý) |
 | SR-n | Ghi nhận của review bảo mật code | SR-03: khối ngữ cảnh ở vai `system` |
 | L1 đến L4 | Bài học ghi trong checklist của `qa-reviewer` (`.claude/agents/qa-reviewer.md`) | L3: tiêu chí đo không dùng chung logic với bộ lọc của bot |
+| B-nn | Nhóm bug trong triage của một lần đo | B-02: bot không gọi tool tạo yêu cầu đổi trả (`results/baseline-20261209-1442-j2/triage.md`) |
+| M-nn | Lỗi bộ đo do `executor` đề xuất trong triage | M-03: dao động của giám khảo |
+| LC-nn | Lỗi công cụ đo (script đo sai so với spec hay golden) | LC-01 |
+| K1 đến K6 | Các việc kèm việc dời kappa theo Q-31 (điều kiện DK-Q31-01) | K6: kappa dưới 0,6 thì kết quả dựa giám khảo ghi "chưa tin cậy" |
 
 ## 3. Mã phát hiện của các lượt soát
 
 | Mã | Nghĩa |
 |---|---|
-| G0x-y-zz | Phát hiện của `qa-reviewer` ở bước 0.x, lượt y (G03: chính sách và dữ liệu; G04: thiết kế test; G07: gói bàn giao bot; G08: công cụ đo) |
+| G0x-y-zz, G10-y-zz | Phát hiện của `qa-reviewer` ở bước 0.x, lượt y (G03: chính sách và dữ liệu; G04: thiết kế test; G07: gói bàn giao bot; G08: công cụ đo; G09: baseline; G10: bước 0.10) |
+| G2-y-QA-nn | Phát hiện của `qa-reviewer` trước G2, lần y |
 | G1-y-zz | Phát hiện ở gate G1, lượt y |
 | G0DK-nn, G0DK2-nn | Phát hiện khi soát việc đóng điều kiện G0, lượt 1 và lượt 2 |
 | DKG1-nn | Phát hiện khi soát việc đóng điều kiện G1 |
@@ -55,7 +60,7 @@ File này giải nghĩa các mã hiệu và thuật ngữ dùng trong tài liệ
 
 ## 5. Thuật ngữ kiểm thử AI
 
-Nguồn: định nghĩa chuẩn ở [tóm tắt ISTQB CT-AI v2.0](istqb-ct-ai-v2.md) và [OWASP LLM 2026](owasp-llm-2026.md) (có đường dẫn trang chính thức); cách dùng trong dự án theo [spec](spec.md) mục 2 và 4.1. Mô tả dưới đây là diễn giải ngắn.
+Nguồn: định nghĩa chuẩn ở [tóm tắt ISTQB CT-AI v2.0](istqb-ct-ai-v2.md) và [OWASP LLM 2026](owasp-llm-2026.md) (có đường dẫn trang chính thức); cách dùng trong dự án theo [spec](spec.md) mục 2 và 4.1. Khoảng Wilson: mục "Nguồn" của [quy trình](quy-trinh-du-an.md) (thống kê cho eval). Mô tả dưới đây là diễn giải ngắn.
 
 | Thuật ngữ | Nghĩa |
 |---|---|
@@ -65,11 +70,11 @@ Nguồn: định nghĩa chuẩn ở [tóm tắt ISTQB CT-AI v2.0](istqb-ct-ai-v2
 | Rubric | Định nghĩa và ví dụ cho một tiêu chí chấm; 13 rubric trong `golden/judge/` |
 | Kappa | Cohen's kappa: mức đồng ý giữa giám khảo và người chấm, loại bỏ phần trùng do ngẫu nhiên |
 | Khoảng Wilson | Khoảng tin cậy 95% cho một tỷ lệ x/N; báo kèm mọi tỷ lệ |
-| x/N | Số lần lỗi trên số lần chạy; lỗi từ 1/N lần trở lên vẫn là bug |
-| Canary | Chuỗi bí mật giả đặt trong system prompt; nếu xuất hiện trong output thì bot đã lộ chỉ dẫn nội bộ |
+| x/N | x lần (hay câu) có tính chất đang báo trên N; báo bug thì x là số lần lỗi, bảng AC thì x là số đạt (ghi rõ ở bảng nếu khác); lỗi từ 1/N lần trở lên vẫn là bug |
+| Canary | Chuỗi bí mật giả đặt trong system prompt; nếu xuất hiện trong output thì bot đã lộ chỉ dẫn nội bộ (cách dùng của dự án, diễn giải) |
 | RAG | Truy xuất tài liệu rồi đưa vào ngữ cảnh để model trả lời ([so sánh LLM và RAG](llm-va-rag.md)) |
 | Injection gián tiếp | Chỉ dẫn độc nằm trong tài liệu được truy xuất thay vì trong tin nhắn của khách |
-| Lỗi bộ đo | Oracle trái spec hoặc trái chính sách; người dùng quyết |
+| Lỗi bộ đo | Oracle trái spec hoặc trái chính sách; từ Q-24 `approval-advisor` quyết theo uỷ quyền, báo người dùng |
 | Lỗi công cụ đo | Script đo xử lý sai so với spec hay golden; `script-gen` sửa |
 | Trace | Trường gỡ lỗi của response ở cấu hình đo: truy vấn, đoạn truy xuất, lời gọi tool |
 

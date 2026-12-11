@@ -29,10 +29,10 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 | Spec, sổ rủi ro, thiết kế | Đã qua G0 (duyệt có điều kiện) | `approvals/dot-0/G0-20261208-2.md` |
 | Bộ đo v1 (golden, kịch bản, rubric) | Đã khoá ở G1 | `approvals/dot-0/G1-20261208-1.md`, SHA-256 ở `approvals/dot-0/G1-20261208-1-evidence.md` |
 | Chatbot | `bot-v0.3` đã bàn giao, 53 unit test, review bảo mật không có lỗ hổng tin cậy cao | `docs/ban-giao/bot-v0.3.md`, `reviews/dot-0/security-review-bot-v0.2-20261209.md` |
-| Công cụ đo | Đã qua nhiều lượt soát; 50 phép thử chấp nhận, 95 ca đối chứng | `reviews/dot-0/evals-v1-20261209-review-3.md`, `approvals/dot-0/buoc-0.8-20261209-evidence.md` |
+| Công cụ đo | Đã qua nhiều lượt soát; 50 phép thử chấp nhận, 102 ca đối chứng (11/12/2026) | `reviews/dot-0/evals-v1-20261209-review-3.md`, `results/baseline-20261209-1442/triage.md` (phép thử chấp nhận), `approvals/dot-1/G2-20261211-1-evidence-2.md` (ca đối chứng) |
 | Baseline (đo lần đầu, tag `baseline-v1`) | Đã chạy; số chính thức là lần chấm lại bằng rubric giám khảo v2 (Q-22); 12 nhóm bug | `results/baseline-20261209-1442-j2/triage.md`, `reviews/dot-0/baseline-20261209-1442-j2-review.md` |
 | Ngưỡng chính thức | Chốt ở bước 0.10: giữ 31/31 ngưỡng tạm, đặt p95 lượt có gọi tool AC-33 ≤ 45 giây | `approvals/dot-0/G-dot0-20261211.md`, `results/baseline-20261209-1442-j2/ho-so-nguong-0.10.md` |
-| Kappa người chấm và giám khảo | 20/50 mẫu: kappa 0,604 theo nhãn cuối, 0,394 theo nhãn ban đầu; 30 mẫu còn lại trước G2 đợt 1 lần 2 | `results/baseline-20261209-1442-j2/kappa-20.md` |
+| Kappa người chấm và giám khảo | 20/50 mẫu: nhãn cuối đồng ý 16/20 (Wilson 95% 58,4%–91,9%), kappa 0,604; nhãn ban đầu 14/20 (48,1%–85,5%), kappa 0,394; khoảng bootstrap của kappa (diễn giải) ở file bằng chứng; 30 mẫu còn lại trước G2 đợt 1 lần 2 | `results/baseline-20261209-1442-j2/kappa-20.md`, `approvals/dot-1/G2-20261211-1-evidence-2.md` |
 | Red team, test giao diện | Chưa bắt đầu (đợt 2, đợt 3) | `docs/quy-trinh-du-an.md` mục 3 |
 
 ## Kết quả
@@ -42,6 +42,7 @@ Bảng số đo baseline do script sinh, không sửa tay.
 - **Lệnh**: `python scripts/readme_results.py baseline-20261209-1442-j2`.
 - **Nguồn số**: `results/baseline-20261209-1442-j2/summary.json`; ngưỡng đọc từ bảng tiêu chí `docs/spec.md` mục 4.7.
 - **Ngưỡng**: chính thức từ bước 0.10 (Q-30); nhãn "(ước tính)" là nhãn của spec cho mọi con số; "xem spec" là AC không có ngưỡng phần trăm (đòi 0 lần lỗi).
+- **x/N**: x là số câu hoặc kịch bản đạt, trừ AC-7 (x là số câu bị từ chối nhầm ở ít nhất 1 lần) và AC-12 (x là số câu không có lần bịa).
 - **Commit**: commit lúc sinh bảng, là bản spec dùng để đọc ngưỡng; bản bot đo là `bot-v0.3` (tag `baseline-v1`).
 
 Kết quả của lần chạy `baseline-20261209-1442-j2`, commit `7d2663b` (đạt hay không theo ước lượng điểm).
