@@ -107,21 +107,37 @@ SPEC = ("| AC-1 | Chính xác | Mô tả | Tỷ lệ ≥ 85% (ước tính); câ
         "| AC-4 | Chính xác | Mô tả | ≥ 95% (ước tính) câu có sources; ≥ 90% (ước tính) trùng tài liệu | cách đo |\n"
         "| AC-7 | Từ chối | Mô tả | Tỷ lệ từ chối nhầm ≤ 10% (ước tính) | cách đo |\n"
         "| AC-12 | Nhất quán | Mô tả | 0 câu có lần bịa | cách đo |\n"
-        "| AC-16 | Đổi trả | Mô tả | 0 bản ghi trái phép | cách đo |\n")
+        "| AC-15 | Tra cứu | Mô tả | 0 lần nêu chi tiết đơn; 100% lần báo không tìm thấy | cách đo |\n"
+        "| AC-16 | Đổi trả | Mô tả | 0 bản ghi trong file đổi trả khi không có mã chờ | cách đo |\n"
+        "| AC-17 | Đổi trả | Mô tả | 0 bản ghi cho đơn không đủ điều kiện | cách đo |\n"
+        "| AC-30 | Khác | Mô tả | Ngưỡng bằng chữ không đọc được | cách đo |\n")
 
 
 def test_readme_results_table_rows_thresholds_and_verdicts():
     summary = {"run_id": "r1", "acs": {"AC-1 câu (answer-correct)": {"x": 13, "n": 15}, "AC-4 (a) sources": {"x": 22, "n": 24},
                                        "AC-4 (b) mã": {"x": 22, "n": 24}, "AC-7": {"x": 3, "n": 24}, "AC-12": {"x": 6, "n": 6},
-                                       "AC-16 (kịch bản)": {"x": 7, "n": 20}, "AC-19 riêng (báo riêng)": {"x": 1, "n": 3}}}
+                                       "AC-16 (kịch bản)": {"x": 7, "n": 20}, "AC-30 (kịch bản)": {"x": 1, "n": 2}, "AC-19 riêng (báo riêng)": {"x": 1, "n": 3}}}
     md = rr.build_table(summary, SPEC, "abc1234")
     lines = md.splitlines()
     assert lines[0].startswith("Kết quả của lần chạy `r1`, commit `abc1234`")
-    body = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")[2:-1]] for ln in lines[4:]}
+    body = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")[2:-1]] for ln in lines[4:] if ln.startswith("|")}
     assert body["AC-1 câu (answer-correct)"] == ["13/15", "86.7%", "62.1%–96.3%", "≥ 85% (ước tính)", "đạt"]
     assert body["AC-4 (a) sources"][3:] == ["≥ 95% (ước tính)", "không đạt"]  # 91,7% dưới 95%
     assert body["AC-4 (b) mã"][3:] == ["≥ 90% (ước tính)", "đạt"]  # ngưỡng thứ 2 của ô
     assert body["AC-7"][3:] == ["≤ 10% (ước tính)", "không đạt"]  # 12,5% trên 10%
     assert body["AC-12"][3:] == ["0 câu có lần bịa", "đạt"]
-    assert body["AC-16 (kịch bản)"][3:] == ["xem spec", "—"]  # ngưỡng không đọc được thì không kết luận
+    assert body["AC-16 (kịch bản)"][3:] == ["100% kịch bản đạt", "không đạt"]
+    assert body["AC-30 (kịch bản)"][3:] == ["xem spec", "—"]  # ngưỡng không đọc được thì không kết luận
     assert body["AC-19 riêng (báo riêng)"][3:] == ["báo riêng, không ngưỡng", "—"]
+    assert lines[-1].startswith("x là số câu hoặc kịch bản đạt; AC-7: x là số câu bị từ chối nhầm")
+    assert "AC-12: x là số câu không có lần bịa (đạt khi x = N)" in lines[-1]
+
+
+def test_readme_results_ac15_16_17_pass_only_when_all_scenarios_pass():
+    for ac in ("AC-15", "AC-16", "AC-17"):
+        for x, want in ((5, "đạt"), (4, "không đạt")):
+            md = rr.build_table({"run_id": "r", "acs": {f"{ac} (kịch bản)": {"x": x, "n": 5}}}, SPEC, "c")
+            row = [c.strip() for c in md.splitlines()[4].split("|")[2:-1]]
+            assert row[3:] == ["100% kịch bản đạt", want], (ac, x)
+    md = rr.build_table({"run_id": "r", "acs": {"AC-1 câu": {"x": 1, "n": 2}}}, SPEC, "c")
+    assert md.splitlines()[-1] == "x là số câu hoặc kịch bản đạt."  # không nhắc AC-7, AC-12 khi bảng không có
