@@ -231,3 +231,10 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | G09-6-05 | `evals/report.py`: số lần gọi lỗi chỉ cộng các dòng của tiêu chí chấm lại, không cộng dòng chép |
 | G09-6-06 | điều kiện (d) in "x/y áp dụng được" và chỉ đạt khi y lớn hơn 0 |
 | G09-6-07 đến 09 | Thuộc `golden/` hoặc triage, không thuộc script-gen |
+
+## Phiếu kappa dạng HTML
+
+| Việc | Cài đặt | Ca đối chứng |
+|---|---|---|
+| `python scripts/kappa_form.py <run_id>` dựng `results/tmp/<run_id>/kappa/phieu-cham.html` từ `phieu-cham.csv`: 1 file tự chứa, mở bằng nhấp đúp, mỗi mẫu có tiêu chí, câu hỏi chấm, "PASS nghĩa là", định nghĩa thu gọn, đầu vào giám khảo, nút PASS/FAIL, ghi chú; cuối trang "Tạo kết quả" và "Chép vào clipboard", báo mẫu chưa chọn; không đọc kết quả giám khảo, văn bản đã escape | `scripts/kappa_form.py` `build_html` | `test_form_has_all_samples_escaped_and_no_judge_results` |
+| `python scripts/kappa_fill.py <run_id> "1 PASS; 2 FAIL [ghi chú]; ..."` ghi `nguoi_cham`, `ghi_chu` vào CSV; kiểm đủ mọi mẫu, giá trị PASS hoặc FAIL, không trùng; sai thì không ghi gì | `scripts/kappa_fill.py` `parse_block`, `fill` | `test_fill_writes_choices_and_rejects_bad_blocks` |
