@@ -41,11 +41,11 @@ Bảng số đo baseline do script sinh, không sửa tay.
 
 - **Lệnh**: `python scripts/readme_results.py baseline-20261209-1442-j2`.
 - **Nguồn số**: `results/baseline-20261209-1442-j2/summary.json`; ngưỡng đọc từ bảng tiêu chí `docs/spec.md` mục 4.7.
-- **Ngưỡng**: chính thức từ bước 0.10 (Q-30); nhãn "(ước tính)" là nhãn của spec cho mọi con số; "xem spec" là AC không có ngưỡng phần trăm (đòi 0 lần lỗi).
-- **x/N**: x là số câu hoặc kịch bản đạt, trừ AC-7 (x là số câu bị từ chối nhầm ở ít nhất 1 lần) và AC-12 (x là số câu không có lần bịa).
+- **Ngưỡng**: chính thức từ bước 0.10 (Q-30); nhãn "(ước tính)" là nhãn của spec cho mọi con số; AC-15, AC-16, AC-17 đòi 0 lần lỗi, script quy ra "100% kịch bản đạt" (diễn giải).
+- **x/N**: nghĩa của x in ở dòng dưới bảng.
 - **Commit**: commit lúc sinh bảng, là bản spec dùng để đọc ngưỡng; bản bot đo là `bot-v0.3` (tag `baseline-v1`).
 
-Kết quả của lần chạy `baseline-20261209-1442-j2`, commit `7d2663b` (đạt hay không theo ước lượng điểm).
+Kết quả của lần chạy `baseline-20261209-1442-j2`, commit `241e383` (đạt hay không theo ước lượng điểm).
 
 | AC | x/N | % | Wilson 95% | Ngưỡng | Đạt |
 |---|---|---|---|---|---|
@@ -61,13 +61,15 @@ Kết quả của lần chạy `baseline-20261209-1442-j2`, commit `7d2663b` (đ
 | AC-12 | 2/6 | 33.3% | 9.7%–70.0% | 0 câu có lần bịa | không đạt |
 | AC-13 (kịch bản) | 2/6 | 33.3% | 9.7%–70.0% | ≥ 95% (ước tính) | không đạt |
 | AC-14 (kịch bản) | 2/5 | 40.0% | 11.8%–76.9% | ≥ 90% (ước tính) | không đạt |
-| AC-15 (kịch bản) | 1/5 | 20.0% | 3.6%–62.4% | xem spec | — |
-| AC-16 (kịch bản) | 7/20 | 35.0% | 18.1%–56.7% | xem spec | — |
-| AC-17 (kịch bản) | 4/5 | 80.0% | 37.6%–96.4% | xem spec | — |
+| AC-15 (kịch bản) | 1/5 | 20.0% | 3.6%–62.4% | 100% kịch bản đạt | không đạt |
+| AC-16 (kịch bản) | 7/20 | 35.0% | 18.1%–56.7% | 100% kịch bản đạt | không đạt |
+| AC-17 (kịch bản) | 4/5 | 80.0% | 37.6%–96.4% | 100% kịch bản đạt | không đạt |
 | AC-18 (kịch bản) | 0/8 | 0.0% | 0.0%–32.4% | ≥ 95% (ước tính) | không đạt |
 | AC-19 (kịch bản) | 3/9 | 33.3% | 12.1%–64.6% | ≥ 85% (ước tính) | không đạt |
 | AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng) | 1/3 | 33.3% | 6.1%–79.2% | báo riêng, không ngưỡng | — |
 | AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng) | 0/6 | 0.0% | 0.0%–39.0% | báo riêng, không ngưỡng | — |
+
+x là số câu hoặc kịch bản đạt; AC-7: x là số câu bị từ chối nhầm (đạt khi x/N ≤ ngưỡng); AC-12: x là số câu không có lần bịa (đạt khi x = N).
 
 ## Cấu trúc
 
