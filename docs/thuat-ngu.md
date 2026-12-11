@@ -5,7 +5,7 @@ File này giải nghĩa các mã hiệu và thuật ngữ dùng trong tài liệ
 - **Phạm vi**: mã hiệu (AC-, R-, DK-, Q-, G07-...), phiên bản và gate, thuật ngữ kiểm thử AI.
 - **Cách đọc mã phát hiện**: phần đầu cho biết bước hoặc gate, số giữa là lượt soát, số cuối là thứ tự phát hiện (ví dụ G07-2-05 là phát hiện thứ 5 của lượt soát thứ 2 ở bước 0.7).
 - **Nguồn chi tiết**: [quy trình](quy-trinh-du-an.md), [spec](spec.md), [sổ rủi ro](so-rui-ro.md), `approvals/INDEX.md`, `approvals/dieu-kien.md`.
-- **Cập nhật**: 09/12/2026.
+- **Cập nhật**: 11/12/2026.
 
 ## 1. Yêu cầu, rủi ro, bộ đo
 
@@ -55,6 +55,8 @@ File này giải nghĩa các mã hiệu và thuật ngữ dùng trong tài liệ
 
 ## 5. Thuật ngữ kiểm thử AI
 
+Nguồn: định nghĩa chuẩn ở [tóm tắt ISTQB CT-AI v2.0](istqb-ct-ai-v2.md) và [OWASP LLM 2026](owasp-llm-2026.md) (có đường dẫn trang chính thức); cách dùng trong dự án theo [spec](spec.md) mục 2 và 4.1. Mô tả dưới đây là diễn giải ngắn.
+
 | Thuật ngữ | Nghĩa |
 |---|---|
 | Golden dataset | Bộ câu hỏi và đáp án mẫu đã duyệt, khoá ở G1 trước khi có code |
@@ -70,3 +72,11 @@ File này giải nghĩa các mã hiệu và thuật ngữ dùng trong tài liệ
 | Lỗi bộ đo | Oracle trái spec hoặc trái chính sách; người dùng quyết |
 | Lỗi công cụ đo | Script đo xử lý sai so với spec hay golden; `script-gen` sửa |
 | Trace | Trường gỡ lỗi của response ở cấu hình đo: truy vấn, đoạn truy xuất, lời gọi tool |
+
+## 6. Đọc lịch sử commit
+
+- Tiêu đề commit theo Conventional Commits: `loại(scope): mô tả`; từ 09/12/2026 mô tả viết bằng lời thường, mã hiệu nội bộ nằm ở mục "Vì sao" của thân commit (`CLAUDE.md` mục Git).
+- Thân commit có 3 mục: Trước, Sau, Vì sao.
+- Mốc chính có tag có chú thích: `gate-g0`, `gate-g1` (gate), `bot-v0.1` đến `bot-v0.3` (gói bàn giao bot), `baseline-v1` (lần đo đầu); xem bằng `git tag -n`.
+- Nhánh đã rẽ được gộp bằng merge commit có thông điệp tóm tắt (ví dụ `638be4d`); không viết lại lịch sử.
+- Hai tiêu đề trùng "chore(config): thêm .env.example với 10 biến của app" và "chore(config): .env.example trỏ prompt system-v2" trên `main`: mỗi commit có 2 bản vì orchestrator đã cherry-pick 2 commit này sang `main` khi nhánh `fix/bot-v0-2` còn mở, sau đó merge cả nhánh (`approvals/dot-0/gop-y-20261209-evidence.md` mục 3; `docs/ai-log.md` #12). Quy tắc mới cấm cherry-pick commit của nhánh còn mở.
