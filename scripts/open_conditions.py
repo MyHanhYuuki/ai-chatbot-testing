@@ -7,7 +7,10 @@ Quy tắc (diễn giải, theo mục "Đóng điều kiện" của sổ):
 - "Đóng <ID>" và "Đóng muộn <ID>" ở cột ID là đóng;
 - "Đóng một phần <ID>" là đóng khi dòng đóng một phần mới nhất của ID nói phần còn lại "chuyển" hoặc "chuyển sang" ID khác (trong cột
   Nội dung hoặc Bằng chứng) và mọi ID đó đã đóng (theo chuỗi, có chặn vòng lặp); không có câu chuyển thì phần còn lại vẫn mở;
-- `--before` chỉ giữ điều kiện có cột Hạn chứa chuỗi đó.
+- hạn là hạn đã gộp: các dòng "Gán hạn", "Dời hạn", "Gán lại hạn <ID>" sau dòng mở được áp lên hạn gốc; dòng ghi rõ phần (ví dụ
+  "(2) trước G2 đợt 1 lần 1; khung (3) ...") thì hạn mới thay hạn cũ của đúng phần đó; dòng không ghi phần: "Dời hạn" và "Gán lại hạn"
+  thay toàn bộ, "Gán hạn" thì in cả hai (không rõ phần nào đổi);
+- `--before` chỉ giữ điều kiện có hạn đã gộp chứa chuỗi đó.
 In ID, hạn, số dòng của dòng mở trong file và lý do còn mở. Không sửa file.
 """
 
@@ -48,11 +51,54 @@ def transfer_targets(row: dict, own_id: str) -> list[str]:
     return list(dict.fromkeys(targets))
 
 
+ASSIGN_RE = re.compile(r"^(Gán lại hạn|Gán hạn|Dời hạn)\s+(DK-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b")
+SEG_RE = re.compile(r"^\s*(?:phần\s+)?((?:(?:khung|hoàn thiện)\s+)?\(\d+\)(?:\s*(?:,|và)\s*(?:(?:khung|hoàn thiện)\s+)?\(\d+\))*)\s*:?\s*(.*)$", re.I | re.S)
+PART_RE = re.compile(r"(?:(khung|hoàn thiện)\s+)?\((\d+)\)", re.I)
+
+
+def split_due(due: str) -> tuple[dict[str, str], list[str]]:
+    """Tách hạn thành {phần: hạn} và danh sách đoạn không ghi phần. Phần có dạng "(2)", "khung (3)", "hoàn thiện (3)"."""
+    parts: dict[str, str] = {}
+    general: list[str] = []
+    for seg in (x.strip() for x in due.split(";") if x.strip()):
+        m = SEG_RE.match(seg)
+        if not m or not m.group(2).strip():
+            general.append(seg)
+            continue
+        for qual, num in PART_RE.findall(m.group(1)):
+            parts[(qual.lower() + " " if qual else "") + f"({num})"] = m.group(2).strip()
+    return parts, general
+
+
+def merge_due(opened: dict, assigns: list[dict]) -> tuple[str, list[int]]:
+    """Hạn đã gộp của một ID và các dòng đã đóng góp (dòng mở, rồi các dòng gán hạn theo thứ tự)."""
+    parts, general = split_due(opened["due"])
+    lines = [opened["line"]]
+    for a in assigns:
+        kind = ASSIGN_RE.match(a["id"]).group(1)
+        new_parts, new_general = split_due(a["due"])
+        lines.append(a["line"])
+        if not new_parts and new_general and kind in ("Dời hạn", "Gán lại hạn"):
+            parts, general = {}, list(new_general)  # thay toàn bộ
+            continue
+        parts.update(new_parts)
+        for g in new_general:
+            if g not in general:
+                general.append(g)  # không rõ phần: giữ cả hai
+    shown = [f"{k} {v}" for k, v in sorted(parts.items(), key=lambda kv: (re.search(r"\d+", kv[0]).group(), kv[0]))] + general
+    return "; ".join(shown), lines
+
+
 def compute(rows: list[dict]) -> list[dict]:
     opened: dict[str, dict] = {}
+    assigns: dict[str, list[dict]] = {}
     full_closed: set[str] = set()
     partial: dict[str, dict] = {}
     for r in rows:
+        am = ASSIGN_RE.match(r["id"])
+        if am:
+            assigns.setdefault(am.group(2), []).append(r)
+            continue
         m = CLOSE_RE.match(r["id"])
         if m:
             kind, cid = m.group(1), m.group(2)
@@ -85,7 +131,8 @@ def compute(rows: list[dict]) -> list[dict]:
                 why = f"đóng một phần (dòng {ln}), không ghi chuyển phần còn lại sang ID khác"
         else:
             why = "chưa có dòng đóng"
-        out.append({"id": cid, "due": r["due"], "line": r["line"], "reason": why})
+        due, due_lines = merge_due(r, assigns.get(cid, []))
+        out.append({"id": cid, "due": due, "due_original": r["due"], "due_lines": due_lines, "line": r["line"], "reason": why})
     return out
 
 
@@ -99,7 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.before:
         result = [r for r in result if args.before in r["due"]]
     for r in result:
-        print(f"{r['id']} | hạn: {r['due']} | dòng {r['line']} | {r['reason']}")
+        extra = f" (gộp các dòng {', '.join(map(str, r['due_lines']))})" if len(r["due_lines"]) > 1 else ""
+        print(f"{r['id']} | hạn: {r['due']} | dòng {r['line']}{extra} | {r['reason']}")
     print(f"Còn mở: {len(result)}" + (f" (hạn chứa {args.before!r})" if args.before else ""))
     return 0
 
