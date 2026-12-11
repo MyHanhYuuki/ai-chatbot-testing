@@ -62,7 +62,8 @@ Những việc không dùng agent:
     (theo tiêu chí Q-20: mặc định giữ ngưỡng tạm; chỉ đổi vì cấu tạo hoặc yêu cầu sản phẩm, không vì baseline thấp)
 
 Đợt 1 – CHẤT LƯỢNG
-  G2 đầu tiên xét triage baseline (sau bước 0.10)
+  G2 đợt 1 lần 1 xét triage baseline (sau bước 0.10)
+  G2 đợt 1 lần 2: G2 đầu tiên sau đo golden đầy đủ của bản sửa; trước đó người dùng chấm 30 mẫu kappa còn lại (gồm khoảng 10 mẫu AC-11, Q-31)
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
   → executor đo xác nhận trên câu, kịch bản của bug → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
