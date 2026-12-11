@@ -14,7 +14,7 @@ Lệnh điều phối dự án: chạy từng bước của các đợt theo th�
 3. Gọi `qa-reviewer` khi bước có ghi "soát"; còn phát hiện Nghiêm trọng hoặc Chính thì gọi lại agent của bước kèm file review, rồi soát lần 2 chỉ phần thay đổi.
 4. Trước gate: tạo file bằng chứng `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>-evidence.md`, mỗi lệnh ghi nội dung lệnh, exit code, kết quả rút gọn.
 5. Gọi `approval-advisor`; sau kết luận: trước commit, quét riêng tư diff gồm cả giá trị canary đang dùng; commit, báo tiến độ theo mẫu trong `CLAUDE.md`, chạy `python scripts/pick_review.py`. Có tag `bot-v0.x` hoặc kết luận gate thì cập nhật dòng trạng thái (kèm ngày) của `README.md` và `docs/kickoff.md` trong cùng commit, gắn tag mốc theo `CLAUDE.md` (PM-20261209-14, -21).
-6. Việc thuộc mục 4.2 quy trình thì ghi vào `q-and-a.md` và hỏi người dùng; không tự làm.
+6. Việc thuộc mục 4.2 quy trình thì ghi vào `q-and-a.md` và chuyển `project-manager` soát rồi `approval-advisor` quyết theo uỷ quyền Q-24; chỉ hỏi người dùng việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa); không tự làm.
 7. Đổi agent, lệnh này hoặc quy trình: cập nhật quy trình mục 2–3 cùng commit, file agent mới qua một lượt soát.
 8. AI có sai sót đáng ghi: thêm mục vào `docs/ai-log.md`.
 

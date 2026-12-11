@@ -94,7 +94,7 @@ Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới thực hi�
 | G0 | Spec, AC, sổ rủi ro, thiết kế, trần ngân sách, các ngưỡng ước tính | Yêu cầu sai thì cả dự án sai | `approval-advisor` xem xét; người dùng duyệt và chốt trần ngân sách |
 | G1 | Bộ đo v1 và ngưỡng tạm: golden dataset (tối thiểu, ước tính: 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt), kịch bản tool và hội thoại, rubric và prompt giám khảo, mã model giám khảo, giá trị kỳ vọng của phép thử chấp nhận, số lần chạy N theo nhóm (spec mục 4.3); 12 tài liệu chính sách và dữ liệu giả qua máy kiểm | Đây là thước đo, phải khoá trước khi có code | `approval-advisor` xem xét; người dùng duyệt |
 | G2a | Kế hoạch tấn công | Kiểm soát phạm vi, đạo đức và chi phí | `approval-advisor` xem xét; người dùng duyệt |
-| G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `approval-advisor` xem xét; người dùng duyệt, riêng "lỗi bộ đo" do người dùng quyết trực tiếp |
+| G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `approval-advisor` xem xét; người dùng duyệt, riêng "lỗi bộ đo" do người dùng quyết trực tiếp (từ Q-24: `project-manager` soát, `approval-advisor` quyết theo uỷ quyền, báo người dùng) |
 | G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
 
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
