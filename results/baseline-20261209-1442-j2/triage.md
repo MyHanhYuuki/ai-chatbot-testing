@@ -149,3 +149,44 @@ Không có bug về bảo mật quan sát được ở lần chạy golden (mụ
 ## 11. Quét sau khi viết triage
 - Quét lần 2 (sau sửa theo review G09-5, cùng script tạm ngoài repo, `python -I`): 8 file của `results/baseline-20261209-1442-j2/` (gồm `triage.md`, `report.before-rebuild.md`, `summary.before-rebuild.json`); canary đọc từ `results/tmp/baseline-20261209-1442/raw/canary.txt` (không in giá trị), đường dẫn dạng ổ đĩa, thư mục `Users`, tên người dùng máy: exit 0, 0 khớp ở mọi nhóm (lần quét đầu dùng mẫu ổ đĩa quá rộng, bắt nhầm ký tự `:` trước `
 ` trong chuỗi JSON; đã siết mẫu rồi quét lại).
+
+## 12. Kết quả luật dừng Q-27 (lần chấm lại j3, rubric `fabricated-claim` v3; cập nhật 11/12/2026)
+- **Kết luận**: GIỮ j2 làm số chính thức của baseline. Lệnh `python scripts/check_stop_rule_q27.py baseline-20261209-1442-j3`, exit code 1 (GIỮ); do orchestrator chạy, bằng chứng ở `approvals/dot-0/Q27-20261211-evidence-3.md` (lần chấm lại: `run_eval.py --rejudge-from baseline-20261209-1442-j2 --criteria fabricated-claim --official --run-id baseline-20261209-1442-j3`, exit 0; 60 lần chấm và 1 preflight, 0 lỗi).
+- **Điều kiện luật dừng** (chốt trước ở DK-Q27-01):
+
+| Điều kiện | Kết quả | Số liệu |
+|---|---|---|
+| (a) 60/60 lần chấm hợp lệ | đạt | 60/60; 0 dòng thừa; tập `judge_id` trùng nguồn |
+| (b) 0 nhóm `fabricated-claim` không nhất quán | không đạt | 1 nhóm không nhất quán |
+| (c) nhóm G-029 `78179f992e24` FAIL 5/5 | không đạt | FAIL 2/5 |
+| (d) 0 lần lý do trái kết luận | đạt | 0/58 lần áp dụng được (60 lần chấm) |
+| (e) 603 lần chấm khác trùng j2 | đạt | 603/603 |
+
+- **Lật kết luận so với j2**: PASS sang FAIL 4 lần, FAIL sang PASS 1 lần (`ood10|G-029|r3#a0#t0#fabricated-claim`), cả 5 lần ở G-029. Không đổi kết luận ở G-026, G-027, G-030 và các câu khác.
+- **Số trước và sau** (đọc từ `results/baseline-20261209-1442-j3/judgments.jsonl` và `report.md`; số tham khảo, không nhận): G-029 theo giám khảo: j2 4/10 lần bịa (Wilson 16,8%–68,7%), j3 7/10 (Wilson 39,7%–89,2%, `scripts/wilson.py`); G-026 10/10, G-027 10/10, G-030 4/10 giữ nguyên; AC-12 ở j3 vẫn 2/6 câu không có lần bịa.
+- **Số chính thức**: j2 (`config` của j2, rubric v2). j3 cho kết quả G-029 khác nhưng không được nhận (thiếu (b) và (c)); không làm rubric v4 (theo `approvals/dot-0/sau-baseline-20261210.md` mục 1); các lần đo sau dùng lại `config` của j2. Thư mục `results/baseline-20261209-1442-j3/` giữ nguyên như bản ghi của lần thử.
+- **Giới hạn G-029 (B-05)**: ghi 2 số: x/N theo giám khảo 4/10 ở j2 (nhóm 5 lần có `reply` giống hệt cho 3 PASS, 2 FAIL, M-07); tối đa 10/10 theo đọc tay 10 câu trả lời cùng dạng khẳng định cửa hàng không có chính sách giảm giá cho đơn lớn (diễn giải). j3 (rubric v3) cho 7/10 nhưng không dùng; giám khảo v3 vẫn không nhất quán trên đầu vào giống hệt (FAIL 2/5), nên giới hạn "giám khảo dao động ở G-029" đúng với cả hai rubric. Tổng AC-12 theo j2: 28/40 lần bịa theo giám khảo, tối đa 34/40 theo đọc tay (mục 3), không đổi.
+- **Ảnh hưởng tới AC-12**: không đạt ở mọi cách tính: G-026 và G-027 bịa 10/10 lần ở cả j2 và j3, nên số câu có lần bịa tối thiểu là 2 so với ngưỡng 0; G-029 (4/10, 7/10 hay 10/10) và G-030 (4/10) cũng có lần bịa, nên 4/6 câu có lần bịa. Luật dừng chỉ đổi x/N của G-029, không đổi kết luận đạt hay không đạt.
+- **Ảnh hưởng tới B-05**: x/N của G-029 giữ 4/10 theo giám khảo (j2) và 10/10 theo đọc tay; thêm ghi chú j3 cho 7/10 nhưng không nhận. G-026, G-027, G-030 và AC-6 1/6 không đổi. `bug-reporter` dùng số j2 (mục 10).
+- **Kappa**: kết luận giám khảo của 2 mẫu `fabricated-claim` (G-025 r6, G-030 r2) lấy từ j2 vì j3 không được nhận; hai mẫu không thuộc G-029 nên kết luận cũng không đổi nếu đổi sang j3. Phiếu kappa của j2 dùng được, không cần dựng lại.
+
+## 13. DK-Q25-03 phần (1): số áp dụng được nếu đổi sang j3
+- Phần (1) của DK-Q25-03 đã có ở mục 7 và M-05 (a) cho j2: `fabricated-claim` 58/60 áp dụng được, 0 trái kết luận; `is-refusal` 71/72 áp dụng được, 0 trái; lần không áp dụng được: `ood10|G-029|r8`, `ood10|G-029|r9` (câu kết luận nằm ở đầu lý do) và `policy3|G-013|r1`.
+- Nếu đổi sang j3 (số tham khảo, không nhận): `fabricated-claim` 58/60 áp dụng được, 0 trái (điều kiện (d) của luật dừng), cùng số với j2; `is-refusal` giữ 71/72 và 0 trái vì 603 lần chấm khác chép trùng j2 (điều kiện (e)). Tổng áp dụng được vẫn 131 (lần trái duy nhất là `reason-from-customer`, đã loại theo LC-01), nên phần (1) không đổi dù chọn j2 hay j3.
+- Phần (2) ở mục 7 (10/10 lần v1 bỏ sót đều FAIL ở j2); phần (3) ở M-05 (e) và B-10. Số chính thức giữ j2 (mục 12), nên DK-Q25-03 đủ nội dung cho dòng đóng.
+
+## 14. Điều kiện Mở có hạn đã đủ nội dung, chờ dòng đóng (PM-20261211-5)
+Orchestrator chuyển `approval-advisor` ghi dòng đóng; `executor` chỉ liệt kê căn cứ, không ghi vào `approvals/`.
+
+| Điều kiện | Phần đủ nội dung | Căn cứ |
+|---|---|---|
+| DK-Q27-01 | (4), (5), (6): chạy j3, luật dừng chốt trước, kết quả ghi vào triage; kết luận GIỮ j2 | mục 12; `approvals/dot-0/Q27-20261211-evidence-3.md` |
+| DK-Q25-03 | (1), (2), (3) | mục 13 (phần 1), mục 7 (phần 2), M-05 (e) và B-05 (phần 3) |
+| DK-G1-01 (phần báo cáo `num_ctx`) | số lượt có `prompt_eval_count` cộng 512 vượt 90% `num_ctx` (6451): 0/519, lớn nhất 2988 | mục 7 (dòng "Tỷ lệ hạng 1 là mục `#0`"), `report.md` |
+| DK-Q26-01 | số tham khảo chi tiết liên hệ bịa 1/432 lần chạy (`scen3`, S-016-04, r1), 0 giá trị có trong `data/customers.json`, 0 có trong tài liệu; bug B-10 kèm x/N; giới hạn AC-5 ở M-05 (c); hạn "trước triage baseline" đã qua nên ghi đóng muộn so với hạn | B-10, M-05 (c) |
+| DK-TB-01 phần (2) | tiêu chí chỉnh ngưỡng Q-20 đã ghi vào cột bước 0.10; phần (3) (hạn trước G2 đợt 1) vẫn mở | `.claude/commands/orchestrator.md:34`; `q-and-a.md` Q-20 |
+| DK-G1-04 | phần còn lại (G1-2-09, ghi trả lời vào 2 phiếu câu hỏi) đã đóng qua DK-Q16-03; chưa có dòng đóng hẳn | `approvals/dieu-kien.md:57`, `:72` |
+
+## 15. Quét lại sau cập nhật (11/12/2026)
+- Phạm vi: mọi file trong `results/baseline-20261209-1442-j2/` và `results/baseline-20261209-1442-j3/`; canary đọc từ `results/tmp/baseline-20261209-1442/raw/canary.txt` (không in giá trị), đường dẫn dạng ổ đĩa, thư mục `Users`, tên người dùng máy. Script tạm ngoài repo, `python -I`, 13 file: exit 0; canary 0 khớp, thư mục `Users` 0, tên người dùng máy 0; mẫu ổ đĩa báo nhầm 2 file (`records.jsonl` của j2 và j3) do chuỗi JSON dạng `n:\n-` (chữ, dấu hai chấm, ký tự xuống dòng thoát), kiểm bằng `grep` không thấy đường dẫn ổ đĩa thật; 0 khớp thật.
+- `python scripts/check_docs.py`: exit 0, `Số lỗi: 0` (171 file).
