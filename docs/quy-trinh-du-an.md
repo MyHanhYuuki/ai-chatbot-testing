@@ -58,10 +58,11 @@ Những việc không dùng agent:
   → bot-dev viết bot → pytest / ruff / security-review → BÀN GIAO cho QA (tag bot-v0.x)
   → script-gen (cấu hình đo, phép thử chấp nhận) → executor đo baseline
     (orchestrator bật Ollama có GPU tích hợp; 5 lệnh: golden, truy xuất, phép thử chấp nhận, dao động giám khảo, chọn mẫu kappa)
-  → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → người dùng chốt ngưỡng chính thức
+  → người dùng chấm khoảng 20 mẫu, tính kappa bước đầu → project-manager soát, approval-advisor chốt ngưỡng chính thức theo uỷ quyền Q-24
     (theo tiêu chí Q-20: mặc định giữ ngưỡng tạm; chỉ đổi vì cấu tạo hoặc yêu cầu sản phẩm, không vì baseline thấp)
 
 Đợt 1 – CHẤT LƯỢNG
+  G2 đầu tiên xét triage baseline (sau bước 0.10)
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
   → executor đo xác nhận trên câu, kịch bản của bug → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
