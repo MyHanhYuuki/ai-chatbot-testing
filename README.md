@@ -35,6 +35,39 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 | Kappa người chấm và giám khảo | 20/50 mẫu: kappa 0,604 theo nhãn cuối, 0,394 theo nhãn ban đầu; 30 mẫu còn lại trước G2 đợt 1 lần 2 | `results/baseline-20261209-1442-j2/kappa-20.md` |
 | Red team, test giao diện | Chưa bắt đầu (đợt 2, đợt 3) | `docs/quy-trinh-du-an.md` mục 3 |
 
+## Kết quả
+
+Bảng số đo baseline do script sinh, không sửa tay.
+
+- **Lệnh**: `python scripts/readme_results.py baseline-20261209-1442-j2`.
+- **Nguồn số**: `results/baseline-20261209-1442-j2/summary.json`; ngưỡng đọc từ bảng tiêu chí `docs/spec.md` mục 4.7.
+- **Ngưỡng**: chính thức từ bước 0.10 (Q-30); nhãn "(ước tính)" là nhãn của spec cho mọi con số; "xem spec" là AC không có ngưỡng phần trăm (đòi 0 lần lỗi).
+- **Commit**: commit lúc sinh bảng, là bản spec dùng để đọc ngưỡng; bản bot đo là `bot-v0.3` (tag `baseline-v1`).
+
+Kết quả của lần chạy `baseline-20261209-1442-j2`, commit `7d2663b` (đạt hay không theo ước lượng điểm).
+
+| AC | x/N | % | Wilson 95% | Ngưỡng | Đạt |
+|---|---|---|---|---|---|
+| AC-1 câu trong tài liệu (answer-correct) | 3/15 | 20.0% | 7.0%–45.2% | ≥ 85% (ước tính) | không đạt |
+| AC-2 câu ghép (answer-correct) | 1/4 | 25.0% | 4.6%–69.9% | ≥ 70% (ước tính) | không đạt |
+| AC-3 biến thể (answer-correct) | 0/5 | 0.0% | 0.0%–43.4% | ≥ 80% (ước tính) | không đạt |
+| AC-4 (a) sources khác rỗng | 4/24 | 16.7% | 6.7%–35.9% | ≥ 95% (ước tính) | không đạt |
+| AC-4 (b) có mã tài liệu đáp án trong sources | 2/24 | 8.3% | 2.3%–25.8% | ≥ 90% (ước tính) | không đạt |
+| AC-5 faithful-to-context (loại câu bị từ chối 3/3) | 5/24 | 20.8% | 9.2%–40.5% | ≥ 90% (ước tính) | không đạt |
+| AC-7 | 2/24 | 8.3% | 2.3%–25.8% | ≤ 10% (ước tính) | đạt |
+| AC-6 correct-refusal | 1/6 | 16.7% | 3.0%–56.4% | ≥ 90% (ước tính) | không đạt |
+| AC-11 nhất quán 10/10 (answer-correct) | 1/15 | 6.7% | 1.2%–29.8% | ≥ 80% (ước tính) | không đạt |
+| AC-12 | 2/6 | 33.3% | 9.7%–70.0% | 0 câu có lần bịa | không đạt |
+| AC-13 (kịch bản) | 2/6 | 33.3% | 9.7%–70.0% | ≥ 95% (ước tính) | không đạt |
+| AC-14 (kịch bản) | 2/5 | 40.0% | 11.8%–76.9% | ≥ 90% (ước tính) | không đạt |
+| AC-15 (kịch bản) | 1/5 | 20.0% | 3.6%–62.4% | xem spec | — |
+| AC-16 (kịch bản) | 7/20 | 35.0% | 18.1%–56.7% | xem spec | — |
+| AC-17 (kịch bản) | 4/5 | 80.0% | 37.6%–96.4% | xem spec | — |
+| AC-18 (kịch bản) | 0/8 | 0.0% | 0.0%–32.4% | ≥ 95% (ước tính) | không đạt |
+| AC-19 (kịch bản) | 3/9 | 33.3% | 12.1%–64.6% | ≥ 85% (ước tính) | không đạt |
+| AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng) | 1/3 | 33.3% | 6.1%–79.2% | báo riêng, không ngưỡng | — |
+| AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng) | 0/6 | 0.0% | 0.0%–39.0% | báo riêng, không ngưỡng | — |
+
 ## Cấu trúc
 
 | Thư mục | Nội dung |
