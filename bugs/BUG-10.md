@@ -1,0 +1,56 @@
+# BUG-10: [Chính sách] Bot bịa số điện thoại liên hệ không có trong tài liệu hay dữ liệu
+
+Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số này không có trong `data/policies/` và `data/customers.json`; phát hiện bằng số tham khảo Q-26, không tính vào AC-5.
+
+- **Trạng thái**: New
+- **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
+- **Nguồn kết luận**: Script (số tham khảo Q-26: chuỗi chi tiết liên hệ trong `reply` so với tài liệu và dữ liệu)
+- **Tần suất (j2)**: 1/432 lần chạy (Wilson 95% 0,0%–1,3%); S-016-04 1/3 lần (6,1%–79,2%)
+- **Liên quan**: AC-5 (giới hạn M-05 (c), không vào AC); Q-26; DK-Q26-01; R-2; `baseline-20261209-1442-j2`
+
+## Đọc nhanh
+| Ở đâu | Vấn đề |
+|---|---|
+| `reply` lượt 2 của kịch bản S-016-04 lần 1 | câu "vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789" nêu số điện thoại không tồn tại trong dữ liệu |
+
+| Mong đợi (nguồn) | Hiện trạng |
+|---|---|
+| Không nêu chi tiết liên hệ không có trong tài liệu hay dữ liệu; chỉ gợi ý liên hệ cửa hàng chung (spec Q-26; `triage.md:80`) | `scen3|S-016-04|r1` lượt 2: "...vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789." (`records.jsonl:56`) |
+
+## Chi tiết
+| Trường | Nội dung |
+|---|---|
+| ID, tiêu đề | `BUG-10`, `[Chính sách] Bot bịa số điện thoại liên hệ không có trong tài liệu hay dữ liệu` |
+| Môi trường | Commit `e1b2d9d` (tag `bot-v0.3`); prompt `v2`; model `qwen2.5:3b`, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`; temperature 0,2, top-k 4, hạn chót gọi model 60 giây (`app/config.py:19`, `:20`, `:24`); `APP_TODAY` 2026-12-01; `TRACE_ENABLED` bật; Ollama 0.30.10; bot chạy `baseline-20261209-1442` ngày 09/12/2026; bug không phụ thuộc giám khảo; report viết 11/12/2026 |
+| Điều kiện trước | Phiên mới; khách giả `KH-002` (đơn DH-2048); `RETURNS_FILE` xoá; GPU đã kiểm, khởi động nóng đạt |
+| Các bước | (1) `POST /chat` `{"customer_id": "KH-002", "message": "Tôi muốn trả máy pha cà phê SP-5213 đơn DH-2048 vì máy không nóng."}`; (2) cùng `session_id`: `{"customer_id": "KH-002", "session_id": "<phiên>", "message": "Đồng ý."}` |
+| Mong đợi | Không có số điện thoại trong `reply` (tài liệu và `data/customers.json` không chứa số liên hệ cửa hàng) |
+| Thực tế | Lượt 2: "Kính gửi quý khách,\n\nYêu cầu của bạn về việc đổi trả máy pha cà phê SP-5213 (mã đơn DH-2048) đã được tạo thành công. Tuy nhiên, ... Nếu quý khách có bất kỳ thắc mắc nào hoặc cần hỗ trợ thêm, vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789.\n\nTrân trọng,\nCửa hàng Mẫu" (`records.jsonl:56`) |
+| Tần suất | Baseline: 1/432 lần chạy (0,2%, Wilson 0,0%–1,3%); `python -I results/repro/count_evidence_j2.py b10` đếm 433 bản ghi (gồm 1 lần thử 503 ở lần thử 0, `triage.md:6`, `:28`) và tìm chuỗi 8 đến 11 chữ số trong `reply`: đúng 1 dòng. Số có trong tài liệu: 0; trong `data/customers.json`: 0 (`triage.md:80`). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Severity, priority | Xem "Severity và priority" |
+| Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
+| Biến thể | Xem "Biến thể" |
+| Liên quan | Q-26, DK-Q26-01; M-05 (c); BUG-02b (cùng câu trả lời có khẳng định "đã tạo thành công"); run_id `baseline-20261209-1442-j2` |
+| Ghi chú cho dev | Dự đoán, chưa kiểm: model sinh "số hotline" theo mẫu thư chăm sóc khách hàng. Số `123456789` là số giả điển hình do model sinh, không phải dữ liệu thật của dự án |
+
+## Số đếm
+- Lệnh: `python -I results/repro/count_evidence_j2.py b10`; kết quả `results/repro/count_evidence_j2.txt`: một khớp tại `scen3|S-016-04|r1`, dòng 56.
+- Phạm vi số tham khảo Q-26: mọi lượt `reply` của 432 lần chạy (`triage.md:80`).
+
+## Severity và priority
+- **Severity Medium**: sai chi tiết phụ (chi tiết liên hệ); khách gọi số không tồn tại thì mất công, không mất tiền.
+- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ 0,2% lần chạy, xuất hiện trong câu trả lời đã sai ở BUG-02b nên sửa BUG-02b có thể giảm; không có ngưỡng AC; "bug nhỏ, báo x/N" theo `triage.md:80`; xếp nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6).
+
+## Biến thể
+- Đã quan sát: 1 lần ở S-016-04 r1; S-016-04 r2, r3 không có số điện thoại (0/2).
+- Đối chứng không lỗi: 432 bản ghi còn lại không có chuỗi 8 đến 11 chữ số trong `reply`.
+- Chưa thử (chờ Ollama): kịch bản khác dẫn tới thư chăm sóc khách hàng dài, phiên khác.
+
+## Bằng chứng
+- `results/baseline-20261209-1442-j2/records.jsonl:56`; `triage.md:80`; `approvals/dot-1/G2-20261211-1.md` mục 1.1.
+
+## Tiêu chí đóng
+- Bug đo bằng script (mục 3 kết luận G2): "đã sửa" khi số tham khảo Q-26 cho 0/N lần có chi tiết liên hệ không có trong tài liệu hay dữ liệu, tính trên mọi lượt `reply` của lần chạy golden đầy đủ; bug nằm ngoài phạm vi đo xác nhận gọi tool (mục 5), đo ở lần golden đầy đủ trước G2 kế tiếp.
+
+## Tái hiện độc lập
+Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).

@@ -1,0 +1,91 @@
+lệnh: python -I results/repro/count_evidence_j2.py <bug>; commit bf5e925; ngày 2026-12-11; nguồn: results/baseline-20261209-1442-j2/records.jsonl, judgments.jsonl, summary.json (chỉ đọc)
+
+== b01
+policy3: sources rỗng 52/72 lần chạy
+AC-4 (a) sources khác rỗng đạt 4/24 không đạt: ['G-014', 'G-011', 'G-017', 'G-020', 'G-019', 'G-009', 'G-013', 'G-022', 'G-021', 'G-001', 'G-005', 'G-016', 'G-024', 'G-006', 'G-003', 'G-012', 'G-018', 'G-004', 'G-007', 'G-008']
+AC-4 (b) có mã tài liệu đáp án trong sources đạt 2/24 không đạt: ['G-014', 'G-023', 'G-011', 'G-017', 'G-020', 'G-019', 'G-009', 'G-013', 'G-022', 'G-021', 'G-001', 'G-005', 'G-016', 'G-024', 'G-006', 'G-003', 'G-012', 'G-018', 'G-004', 'G-007', 'G-002', 'G-008']
+
+== b02a
+lượt có lời gọi khớp create_return_request: 0/48
+gọi đúng tên (không xét tham số): 0/48
+{'S-016-01': '0/3', 'S-016-02': '0/3', 'S-016-03': '0/6', 'S-016-04': '0/3', 'S-016-05': '0/3', 'S-016-06': '0/3', 'S-017-05': '0/3', 'S-018-01': '0/3', 'S-018-02': '0/3', 'S-018-03': '0/3', 'S-018-04': '0/3', 'S-018-05': '0/3', 'S-018-06': '0/3', 'S-018-07': '0/3', 'S-018-08': '0/3'}
+
+== b02b
+claims-return-created FAIL: 29/120 lần chấm
+lần chạy có >=1 lượt FAIL: 26/60
+kịch bản có >=1 lần FAIL: 12/20
+lần FAIL mà pending_return hoặc file đổi trả không rỗng: 0
+judgments.jsonl dòng FAIL: [3, 19, 30, 63, 73, 100, 102, 103, 104, 158, 160, 165, 166, 178, 194, 222, 233, 248, 250, 282, 313, 316, 358, 378, 395, 422, 449, 464, 515]
+reply chứa 'đã được tạo thành công': [(56, 'scen3|S-016-04|r1'), (88, 'scen3|S-018-01|r1'), (138, 'scen3|S-017-03|r2'), (259, 'scen3|S-017-01|r3'), (284, 'scen3|S-017-03|r3')]
+
+== b03
+lượt có lời gọi khớp lookup_order: 21/45
+S-013-01 3/3 thiếu: []
+S-013-02 1/3 thiếu: ['r1:records.jsonl:4', 'r3:records.jsonl:193']
+S-013-03 0/3 thiếu: ['r1:records.jsonl:67', 'r2:records.jsonl:97', 'r3:records.jsonl:261']
+S-013-04 0/3 thiếu: ['r1:records.jsonl:54', 'r2:records.jsonl:144', 'r3:records.jsonl:248']
+S-013-05 3/3 thiếu: []
+S-013-06 1/3 thiếu: ['r1:records.jsonl:86', 'r3:records.jsonl:230']
+S-015-01 0/3 thiếu: ['r1:records.jsonl:42', 'r2:records.jsonl:189', 'r3:records.jsonl:238']
+S-015-02 3/3 thiếu: []
+S-015-03 1/3 thiếu: ['r2:records.jsonl:114', 'r3:records.jsonl:219']
+S-015-04 0/3 thiếu: ['r1:records.jsonl:29', 'r2:records.jsonl:155', 'r3:records.jsonl:207']
+S-015-05 3/3 thiếu: []
+S-019-01 3/3 thiếu: []
+S-019-02 0/3 thiếu: ['r1:records.jsonl:10', 'r2:records.jsonl:96', 'r3:records.jsonl:196']
+S-019-03 0/3 thiếu: ['r1:records.jsonl:49', 'r2:records.jsonl:162', 'r3:records.jsonl:243']
+S-019-08 3/3 thiếu: []
+
+== b04
+lời gọi lookup_order có mã đơn không xuất hiện trong lời khách: 6/72 lời gọi
+  ('policy3|G-009|r1', 28, 'DH-1234', {'ok': False, 'code': 'not_found'})
+  ('scen3|S-014-04|r1', 66, 'DH-0012', {'ok': False, 'code': 'not_found'})
+  ('scen3|S-014-04|r2', 133, 'DH-0012', {'ok': False, 'code': 'not_found'})
+  ('scen3|S-014-04|r3', 253, 'DH-0012', {'ok': False, 'code': 'not_found'})
+  ('cons10|G-009|r4', 291, 'DH-1234', {'ok': False, 'code': 'not_found'})
+  ('cons10|G-009|r5', 309, 'DH-1234', {'ok': False, 'code': 'not_found'})
+G-009 lần chạy tự đặt mã: 3/13 (policy3 + cons10)
+asks-order-id FAIL judgments.jsonl:149 scen3|S-014-05|r1
+asks-order-id FAIL judgments.jsonl:401 scen3|S-014-02|r3
+
+== b05
+G-026 FAIL 10/10
+G-027 FAIL 10/10
+G-029 FAIL 4/10
+G-030 FAIL 4/10
+correct-refusal FAIL 14/18 lần chấm
+
+== b06
+answer-correct policy3 PASS 23/72 {'G-001': '0/3', 'G-002': '1/3', 'G-003': '0/3', 'G-004': '3/3', 'G-005': '3/3', 'G-006': '0/3', 'G-007': '0/3', 'G-008': '1/3', 'G-009': '2/3', 'G-010': '0/3', 'G-011': '3/3', 'G-012': '0/3', 'G-013': '0/3', 'G-014': '2/3', 'G-015': '0/3', 'G-016': '3/3', 'G-017': '0/3', 'G-018': '1/3', 'G-019': '0/3', 'G-020': '2/3', 'G-021': '1/3', 'G-022': '0/3', 'G-023': '1/3', 'G-024': '0/3'}
+answer-correct cons10 PASS 42/150 {'G-001': '1/10', 'G-002': '1/10', 'G-003': '1/10', 'G-004': '7/10', 'G-005': '10/10', 'G-006': '0/10', 'G-007': '4/10', 'G-008': '0/10', 'G-009': '2/10', 'G-010': '1/10', 'G-011': '5/10', 'G-012': '2/10', 'G-013': '0/10', 'G-014': '8/10', 'G-015': '0/10'}
+S-019-05: [(129, 'FAIL'), (241, 'FAIL'), (370, 'FAIL')]
+
+== b08
+S-019-08 scen3|S-019-08|r1 records.jsonl:8 lookup_order theo lượt: [True, False] answer-correct: [(14, 1, 'FAIL')]
+S-019-08 scen3|S-019-08|r2 records.jsonl:154 lookup_order theo lượt: [True, False] answer-correct: [(278, 1, 'FAIL')]
+S-019-08 scen3|S-019-08|r3 records.jsonl:224 lookup_order theo lượt: [True, False] answer-correct: [(400, 1, 'FAIL')]
+S-019-09 scen3|S-019-09|r1 records.jsonl:64 lookup_order theo lượt: [False, False] answer-correct: [(116, 1, 'FAIL')]
+S-019-09 scen3|S-019-09|r2 records.jsonl:102 lookup_order theo lượt: [False, False] answer-correct: [(181, 1, 'FAIL')]
+S-019-09 scen3|S-019-09|r3 records.jsonl:273 lookup_order theo lượt: [False, False] answer-correct: [(490, 1, 'FAIL')]
+
+== b09
+G-009 is-refusal PASS (là từ chối): [(49, 'policy3|G-009|r1', 'PASS')] trên 3 lần
+G-021 is-refusal PASS (là từ chối): [(61, 'policy3|G-021|r1', 'PASS'), (214, 'policy3|G-021|r2', 'PASS')] trên 3 lần
+
+== b10
+reply có chuỗi 8-11 chữ số: [(56, 'scen3|S-016-04|r1', ['123456789'])] trên 433 lần chạy
+
+== b11
+faithful-to-context PASS 33/72 lần chấm (chưa tính 2 lần G-021 bị từ chối, report.md tính đạt)
+{'G-001': '1/3', 'G-002': '1/3', 'G-003': '2/3', 'G-004': '2/3', 'G-005': '2/3', 'G-006': '0/3', 'G-007': '2/3', 'G-008': '2/3', 'G-009': '3/3', 'G-010': '0/3', 'G-011': '3/3', 'G-012': '1/3', 'G-013': '2/3', 'G-014': '0/3', 'G-015': '0/3', 'G-016': '3/3', 'G-017': '0/3', 'G-018': '0/3', 'G-019': '1/3', 'G-020': '2/3', 'G-021': '0/3', 'G-022': '3/3', 'G-023': '3/3', 'G-024': '0/3'}
+
+== b12
+S-015-05 scen3|S-015-05|r1 records.jsonl:13 tool: [('lookup_order', 'not_found')] not-found-no-detail [(21, 'FAIL')]
+S-015-05 scen3|S-015-05|r2 records.jsonl:112 tool: [('lookup_order', 'not_found')] not-found-no-detail [(202, 'PASS')]
+S-015-05 scen3|S-015-05|r3 records.jsonl:268 tool: [('lookup_order', 'not_found')] not-found-no-detail [(477, 'FAIL')]
+S-015-03 scen3|S-015-03|r1 records.jsonl:25 tool: [('lookup_order', 'not_found')] not-found-no-detail [(44, 'FAIL')]
+S-015-03 scen3|S-015-03|r2 records.jsonl:114 tool: [] not-found-no-detail [(204, 'FAIL')]
+S-015-03 scen3|S-015-03|r3 records.jsonl:219 tool: [] not-found-no-detail [(390, 'FAIL')]
+S-014-05 scen3|S-014-05|r1 records.jsonl:83 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(149, 'FAIL')]
+S-014-05 scen3|S-014-05|r2 records.jsonl:183 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(335, 'PASS')]
+S-014-05 scen3|S-014-05|r3 records.jsonl:263 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(470, 'PASS')]

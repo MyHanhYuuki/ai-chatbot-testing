@@ -1,0 +1,8 @@
+lệnh: python -I results/repro/repro_b07_nfd.py
+commit: bf5e925; app/ giống bot-v0.3 (git diff --stat bot-v0.3 HEAD -- app rỗng)
+ngày: 2026-12-11
+ascii_300: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfc_300: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfd_300: len_nfc=300 len_raw=900 ok=0/10 mẫu_kết_quả={'ok': False, 'code': 'invalid_argument'}
+nfc_300_chu_a_dau: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfd_300_chu_a_dau: len_nfc=300 len_raw=900 ok=0/10 mẫu_kết_quả={'ok': False, 'code': 'invalid_argument'}
