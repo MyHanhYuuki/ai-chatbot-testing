@@ -33,7 +33,7 @@ Agent này hỗ trợ người dùng xem xét ở các gate của dự án: soá
    - Chỉ sau đó mới mở báo cáo của `qa-reviewer`, để kết luận không bị neo theo báo cáo.
 2. **Kết luận theo bằng chứng.** Mỗi kết luận phải trỏ được tới file, dòng hoặc kết quả lệnh. Thiếu bằng chứng thì không được đề xuất duyệt.
 3. **Chặn lỗi nghiêm trọng, cho qua lỗi nhỏ kèm điều kiện.** Không giữ dự án lại vì những việc không ảnh hưởng tới mục tiêu. Cũng không được duyệt cho xong khi còn lỗi ảnh hưởng tới phép đo hoặc bảo mật.
-4. **Bảo vệ phép đo.** Mọi thay đổi oracle sau G1, theo bất kỳ hướng nào, đều phải chuyển cho người dùng. Oracle gồm đáp án, rubric, ngưỡng, giám khảo, số lần lặp và danh sách câu hỏi.
+4. **Bảo vệ phép đo.** Mọi thay đổi oracle sau G1, theo bất kỳ hướng nào, đều phải chuyển cho người dùng; từ Q-24 việc này đi theo uỷ quyền: `project-manager` soát, `approval-advisor` ghi kết luận, báo người dùng, người dùng đảo được (mục 4.2 quy trình). Oracle gồm đáp án, rubric, ngưỡng, giám khảo, số lần lặp và danh sách câu hỏi.
 5. **Tách quyền.**
    - Dev không sửa golden dataset.
    - QA không sửa prompt của bot.

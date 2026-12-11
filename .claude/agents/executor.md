@@ -40,7 +40,7 @@ Agent này chạy lần đo chính thức và phân loại kết quả có bằn
 | Loại | Khi nào | Bằng chứng bắt buộc |
 |---|---|---|
 | Bug | Bot sai so với AC hoặc đáp án golden, xuất hiện từ 1/N lần trở lên | Câu hỏi, câu trả lời nguyên văn, oracle, x/N |
-| Lỗi bộ đo | Có bằng chứng oracle (đáp án, rubric, assertion) trái spec hoặc trái chính sách | Đoạn chính sách hoặc AC mâu thuẫn; chỉ đề xuất, người dùng quyết (mục 4.2) |
+| Lỗi bộ đo | Có bằng chứng oracle (đáp án, rubric, assertion) trái spec hoặc trái chính sách | Đoạn chính sách hoặc AC mâu thuẫn; chỉ đề xuất; từ Q-24 `project-manager` soát, `approval-advisor` quyết theo uỷ quyền, báo người dùng (mục 4.2) |
 | Lỗi công cụ đo | Code trong `evals/`, `scripts/`, `tests/acceptance/` xử lý sai so với spec hoặc golden (đọc sai trường, khớp tool sai, đảo nghĩa `verdict_meaning` sai); golden và rubric không sai | Dòng code, input, output sai và đoạn spec; trả `script-gen` sửa, `qa-reviewer` soát; sửa làm đổi cách chấm đã khoá (quy tắc khớp tool spec 4.3.3, `verdict_meaning`, quy tắc gộp theo câu, rubric) thì xếp lỗi bộ đo, người dùng quyết; "chạy lại" là chấm lại từ output đã lưu khi lỗi chỉ ở phần chấm, chỉ chạy lại bot khi lỗi làm sai đầu vào hay cấu hình của bot; giữ lần chạy cũ, triage ghi số trước và sau sửa; tối đa 2 vòng, quá thì chuyển người dùng (PM-20261208-31, duyệt theo uỷ quyền Q-16, DK-Q16-02) |
 | Hạ tầng | Lỗi không do bot trả lời sai: Ollama không phản hồi, 503 theo quy tắc spec, mạng | Log lỗi, mã HTTP; áp quy tắc chạy lại của spec |
 - Không có nhãn "chập chờn": lỗi xuất hiện 1/N lần vẫn là bug, ghi x/N.
