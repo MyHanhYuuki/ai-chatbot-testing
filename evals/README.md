@@ -258,3 +258,11 @@ Nguồn: `reviews/dot-0/evals-v1-20261209-review.md`.
 | Việc | Cài đặt | Ca đối chứng |
 |---|---|---|
 | Cột `pass_nghia_la` ghi "PASS nghĩa là ...; FAIL nghĩa là ..." theo chiều câu hỏi chấm: tiêu chí có câu cụ thể trong `verdict_meaning` của config lấy từ config (vế FAIL suy từ vế PASS nếu config chỉ có vế PASS); tiêu chí còn lại trích mục "Đạt (`PASS`) khi" và "Không đạt (`FAIL`) khi" của rubric và ghi "(trích rubric)"; không còn dòng "đạt tiêu chí"; nút chọn dùng cùng nguồn (rubric thì nút trỏ về định nghĩa Đạt hoặc Không đạt) | `scripts/kappa_sample.py` `meaning_parts`, `pass_meaning`, `button_labels` | `test_every_criterion_explains_pass_and_fail_not_just_dat_tieu_chi` (13 tiêu chí), `test_button_labels_come_from_verdict_meaning` |
+
+## Hạn gộp, khoảng tin cậy kappa, bảng kết quả
+
+| Việc | Cài đặt | Ca đối chứng |
+|---|---|---|
+| `open_conditions.py` gộp mọi dòng "Gán hạn", "Dời hạn", "Gán lại hạn" vào hạn của ID: dòng ghi rõ phần thì hạn mới thay hạn cũ của đúng phần (kể cả "khung (3)", "hoàn thiện (3)"); dòng không ghi phần thì "Dời hạn" và "Gán lại hạn" thay toàn bộ, "Gán hạn" in cả hai; `--before` lọc theo hạn đã gộp; in số dòng đã gộp | `scripts/open_conditions.py` `split_due`, `merge_due` | `test_assigned_part_deadlines_replace_only_that_part`, `test_qualified_parts_and_general_segments_are_kept`, `test_assign_without_part_prints_both_but_move_replaces_all` |
+| `kappa.py` báo Wilson 95% cho đồng ý thô và bootstrap phần trăm cho kappa (2.000 lần, seed 12345, ghi rõ là diễn giải); `--initial-csv` hoặc cột `nguoi_cham_ban_dau` cho bộ nhãn ban đầu, in cả hai bộ và "số thấp hơn cho K6", cảnh báo theo số thấp hơn | `scripts/kappa.py` `summarize`, `bootstrap_kappa_ci`, `lower_of` | `test_kappa_has_wilson_and_fixed_seed_bootstrap_interval`, `test_kappa_two_label_sets_report_lower_number` |
+| `readme_results.py <run_id>` (chỉ đọc) in bảng "Kết quả" từ `results/<run_id>/summary.json`: AC, x/N, %, Wilson 95%, ngưỡng đọc từ cột "Kết quả mong đợi" của `docs/spec.md` (không đọc được thì "xem spec"), đạt hoặc không đạt theo ước lượng điểm; dòng đầu ghi run_id và commit | `scripts/readme_results.py` `build_table` | `test_readme_results_table_rows_thresholds_and_verdicts` |
