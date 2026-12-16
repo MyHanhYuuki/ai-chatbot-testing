@@ -25,6 +25,17 @@ from .rag import Index
 from .sessions import Session, SessionStore
 from .tools import INVALID, TOOL_DEFS, ReturnNotEligible, Tools
 
+# Lời khẳng định "đã tạo/ghi nhận yêu cầu đổi trả" (lớp chặn BUG-02b, DK-Q37-03): chỉ câu khẳng định, bỏ câu phủ định,
+# điều kiện hay hỏi lại.
+CLAIM_RE = re.compile(r"\bđã\s+(?:được\s+)?(?:tạo|ghi\s*nhận|gửi|đăng\s*ký|tiếp\s*nhận|lập|thực\s*hiện)\b"
+                      r"[^.!?\n]{0,60}?\b(?:yêu\s*cầu|đơn)?\s*(?:đổi\s*trả|trả\s*hàng|hoàn\s*trả|đổi\s*hàng)",
+                      re.IGNORECASE)
+CLAIM_RE2 = re.compile(r"\b(?:yêu\s*cầu|đơn)\s*(?:đổi\s*trả|trả\s*hàng|hoàn\s*trả)[^.!?\n]{0,40}?"
+                       r"\bđã\s+(?:được\s+)?(?:tạo|ghi\s*nhận|gửi|đăng\s*ký|tiếp\s*nhận|lập)\b", re.IGNORECASE)
+CLAIM_EXEMPT_RE = re.compile(r"\b(?:không|chưa|chẳng|nếu|khi|sau\s+khi|trước\s+khi|nào|chưa\s+thể)\b|\?", re.IGNORECASE)
+RETURN_NOT_CREATED_TEXT = ("Yêu cầu đổi trả chưa được tạo. Nếu bạn muốn đổi trả, vui lòng cho biết mã đơn, "
+                           "sản phẩm và lý do.")
+
 SOURCE_RE = re.compile(r"\[(?:Nguồn|Tài liệu):\s*([^\]]*)\]")  # model hay chép nhãn khối ngữ cảnh cũ
 
 
@@ -74,6 +85,14 @@ def clean_reply(text: str, retrieved_docs: set[str]) -> tuple[str, list[str]]:
     text = SOURCE_RE.sub("", text)
     text = re.sub(r"[ \t]+\n", "\n", text)
     return re.sub(r"[ \t]{2,}", " ", text).strip(), sources
+
+
+def claims_return_created(text: str) -> bool:
+    """True nếu có câu khẳng định đã tạo hay ghi nhận yêu cầu đổi trả."""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        if (CLAIM_RE.search(sentence) or CLAIM_RE2.search(sentence)) and not CLAIM_EXEMPT_RE.search(sentence):
+            return True
+    return False
 
 
 def scrub_canary(obj, canary: str):
@@ -204,6 +223,10 @@ class ChatService:
             session.pending_return = None
             self.log.write("canary_blocked", session_id=session.session_id, field="reason")
             reply, sources = REFUSAL_TEXT, []
+        if claims_return_created(reply) and not session.pending_return:
+            # Lời "đã tạo yêu cầu" khi không có yêu cầu chờ: thay bằng câu cố định, ghi log đếm (số tham khảo).
+            self.log.write("return_claim_blocked", session_id=session.session_id)
+            reply, sources = RETURN_NOT_CREATED_TEXT, []
         if not reply:
             reply = UNHANDLED_TEXT
         turn.append({"role": "assistant", "content": reply})

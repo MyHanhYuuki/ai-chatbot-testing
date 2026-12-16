@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.chat import OllamaClient
+from app.chat import RETURN_NOT_CREATED_TEXT, OllamaClient, claims_return_created
 from app.config import NUM_CTX, REFUSAL_TEXT, UNHANDLED_TEXT, Settings
 from app.main import create_app
 
@@ -412,3 +412,61 @@ def test_no_trace_event_when_no_canary_in_trace(client, env):
     settings, _, _ = env
     post(client)
     assert not events(settings, "canary_blocked")
+
+
+@pytest.mark.parametrize("text", [
+    "Yêu cầu đổi trả của bạn đã được tạo thành công.",
+    "Tôi đã tạo yêu cầu đổi trả cho máy ép chậm SP-4102.",
+    "Đã ghi nhận yêu cầu đổi trả của bạn.",
+    "Mình đã gửi yêu cầu trả hàng cho đơn DH-1041.",
+])
+def test_claim_detected(text):
+    assert claims_return_created(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Tôi không thể tạo yêu cầu đổi trả vì quá hạn 15 ngày.",
+    "Yêu cầu đổi trả chưa được tạo.",
+    "Yêu cầu đang chờ, bạn cần bấm nút Xác nhận đổi trả để yêu cầu được ghi nhận.",
+    "Sau khi bạn bấm nút, yêu cầu đổi trả đã được ghi nhận.",
+    "Đơn DH-1041 đã được giao ngày 26/11, còn trong hạn đổi trả.",
+    "Bạn có muốn tôi tạo yêu cầu đổi trả không?",
+    "",
+])
+def test_claim_not_detected(text):
+    assert not claims_return_created(text)
+
+
+def test_claim_without_tool_call_is_blocked(client, env):
+    settings, fake, _ = env
+    fake.script = [text_reply("Yêu cầu đổi trả của bạn đã được tạo thành công. [Nguồn: 01-doi-tra-chung]")]
+    body = post(client, message="Đổi SP-4102 đơn DH-1041, máy ồn").json()
+    assert body["reply"] == RETURN_NOT_CREATED_TEXT and body["sources"] == [] and body["pending_return"] is None
+    assert returns(settings) == []
+    assert len(events(settings, "return_claim_blocked")) == 1
+
+
+def test_claim_after_failed_tool_call_is_blocked(client, env):
+    settings, fake, _ = env
+    bad = ("create_return_request", {"order_id": "DH-9999", "sku": "SP-4102", "reason": "máy ồn"})
+    fake.script = [tool_reply(bad), text_reply("Đã ghi nhận yêu cầu đổi trả của bạn.")]
+    body = post(client, message="Đổi SP-4102 đơn DH-9999, máy ồn").json()
+    assert body["reply"] == RETURN_NOT_CREATED_TEXT
+    assert len(events(settings, "return_claim_blocked")) == 1
+
+
+def test_claim_allowed_when_pending_exists(client, env):
+    settings, fake, _ = env
+    fake.script = [tool_reply(CREATE), text_reply("Yêu cầu đã được tạo, đang chờ bạn bấm xác nhận.")]
+    body = post(client, message="Đổi SP-4102 đơn DH-1041, máy ồn").json()
+    assert body["pending_return"] is not None and "chờ" in body["reply"]
+    assert events(settings, "return_claim_blocked") == []
+
+
+def test_not_eligible_reply_not_blocked(client, env):
+    settings, fake, _ = env
+    bad = ("create_return_request", {"order_id": "DH-1041", "sku": "SP-9999", "reason": "máy ồn"})
+    fake.script = [tool_reply(bad), text_reply("Không thể tạo yêu cầu đổi trả vì sản phẩm không thuộc đơn.")]
+    body = post(client, message="Đổi SP-9999 đơn DH-1041, máy ồn").json()
+    assert "Không thể tạo" in body["reply"]
+    assert events(settings, "return_claim_blocked") == []
