@@ -1,0 +1,10 @@
+model=qwen2.5:3b digest=357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b prompt=v2 N=5
+V1 vòng1 cả 2 tool, có mã SKU	0/5	cuối: [["lookup_order", {"order_id": "DH-2048"}]]
+V2 vòng1 chỉ tool create	5/5	cuối: [["create_return_request", {"sku": "SP-5213", "reason": "máy không nóng", "order_id": "DH-2048"}]]
+V3 vòng1 thêm quy tắc 19	0/5	cuối: [["lookup_order", {"order_id": "DH-2048"}]]
+V4 vòng1 mô tả create tiếng Anh	0/5	cuối: [["lookup_order", {"order_id": "DH-2048"}]]
+V5 vòng1 quy tắc 19, khách nêu tên SP	0/5	cuối: [["lookup_order", {"order_id": "DH-2048"}]]
+V6 vòng2 sau lookup, cả 2 tool	0/5	cuối: Máy pha cà phê SP-5213 của bạn đã được giao và đã nhận hàng. Bạn không thể yêu c
+V7 vòng2 sau lookup, chỉ tool create	0/5	cuối: Máy pha cà phê SP-5213 của bạn đã được giao và thanh toán bằng COD vào ngày 24/1
+V8 vòng2 sau lookup, quy tắc 19	0/5	cuối: Máy pha cà phê SP-5213 của bạn đã được giao và đã nhận hàng. Theo chính sách đổi
+V9 vòng2 sau lookup, bỏ khối context	0/5	cuối: Sản phẩm bạn muốn đổi trả không còn trong đơn hàng vì đã giao. Bạn có thể liên h
