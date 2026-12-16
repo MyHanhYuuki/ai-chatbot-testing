@@ -24,7 +24,7 @@ def test_schema_and_meta(client, env):
     body = r.json()
     assert set(body) == {"session_id", "reply", "sources", "pending_return", "meta", "trace"}
     assert body["pending_return"] is None
-    assert body["meta"]["prompt_version"] == "v2"
+    assert body["meta"]["prompt_version"] == "v3"
     assert body["meta"]["model_digest"] == "a" * 64
     assert "[Nguồn" not in body["reply"]
 
