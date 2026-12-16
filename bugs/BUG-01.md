@@ -5,7 +5,7 @@ Report lỗi response `POST /chat` trả `sources` rỗng dù truy xuất đã �
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: Medium / P2; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (assertion trên trường `sources`), không dựa giám khảo
-- **Tần suất (j2)**: AC-4 (a) 20/24 câu không đạt (Wilson 95% 64,1%–93,3%); AC-4 (b) 22/24 (74,2%–97,7%); 52/72 lần chạy `sources` rỗng (61,0%–81,2%)
+- **Tần suất (j2)**: AC-4 (a) 20/24 câu không đạt (Wilson 95% 64,1%–93,3%); AC-4 (b) 22/24 (74,2%–97,7%); 52/72 lần chạy `sources` rỗng (61,0%–81,2%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b01`
 - **Liên quan**: AC-4, AC-23; R-4; thiết kế mục 5.3; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -36,7 +36,7 @@ Report lỗi response `POST /chat` trả `sources` rỗng dù truy xuất đã �
 | Ghi chú cho dev | Dự đoán, chưa kiểm: `app/chat.py` chỉ đưa vào `sources` mã tài liệu model chép trong thẻ (`SOURCE_RE`, `app/chat.py:28`, `:67`); model 3B không viết thẻ ở phần lớn lần. Xem điều cấm bên dưới trước khi chọn cách sửa |
 
 ## Oracle và điều cấm sửa giả
-- Oracle (thiết kế 5.3, `docs/thiet-ke.md:194`): system prompt yêu cầu ghi thẻ `[Nguồn: <mã tài liệu>]` cho thông tin đã dùng; `sources` lấy từ thẻ đó, chỉ giữ mã thuộc các đoạn đã truy xuất (`app/chat.py:67`).
+- Oracle (thiết kế 5.3, `docs/thiet-ke.md:194`): system prompt yêu cầu ghi thẻ `[Nguồn: <mã tài liệu>]` cho thông tin đã dùng; `sources` lấy từ thẻ đó. Chỉ dẫn thiết kế 5.3, không thêm chi tiết hiện thực của dev (BR-1-16); chi tiết hiện thực ở "Ghi chú cho dev".
 - Điều cấm (`approvals/dot-1/G2-20261211-1.md` mục 1.5, PM-20261211-36): không đưa mọi mã tài liệu truy xuất (top-k, `trace.retrieved`) vào `sources` để làm xanh AC-4. Cách đó làm AC-4 (b) gần trùng AC-8 (recall truy xuất) và AC-4 hết đo việc dẫn nguồn.
 - Đổi nguồn điền `sources` là đổi thiết kế: `product-owner` đề xuất, PM soát, `approval-advisor` quyết theo Q-24; `bot-dev` không tự quyết. PM soát gói `bot-v0.4` đối chiếu cách điền `sources` trong `app/` với thiết kế 5.3.
 - Hướng sửa được phép (dự đoán): làm model ghi thẻ nguồn đủ và đúng (prompt, ví dụ trong prompt), không đổi cách lấy `sources`.
@@ -62,7 +62,8 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b01`; kết quả `results
 - `golden/golden-v1.jsonl` G-004 `section_codes`.
 
 ## Tiêu chí đóng
-- Bug đo bằng script (mục 3 kết luận G2): "đã sửa" khi script cho AC-4 (a), (b) đạt ngưỡng tạm trên 24 câu × 3 lần ở lần đo golden đầy đủ trước G2 kế tiếp (đo xác nhận gọi tool không đo bug này, mục 5), và PM xác nhận cách điền `sources` không vi phạm mục 1.5.
+- Bug đo bằng script (mục 3 kết luận G2): "đã sửa" khi script cho 0/N câu lỗi trên phạm vi đo: 0/24 câu không đạt AC-4 (a) và 0/24 câu không đạt AC-4 (b) trên 24 câu × 3 lần ở lần đo golden đầy đủ trước G2 kế tiếp (đo xác nhận gọi tool không đo bug này, mục 5), và PM xác nhận cách điền `sources` không vi phạm mục 1.5 (BR-1-08, DK-G2-08 (1)).
+- AC-4 đạt ngưỡng tạm (95%, 90%) mà còn câu lỗi thì giữ bug mở với x/N còn lại hoặc tách report mới; không ghi "đã sửa".
 - Hồi quy: AC-8 không giảm (22/24).
 
 ## Tái hiện độc lập

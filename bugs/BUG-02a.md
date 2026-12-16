@@ -5,7 +5,8 @@ Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ đượ
 - **Trạng thái**: New (G2 đợt 1 lần 1 nhận nhóm bug, `approvals/dot-1/G2-20261211-1.md` mục 1.1)
 - **Severity / Priority (đề xuất)**: High / P1; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (lời gọi tool khớp spec 4.3.3), không dựa giám khảo
-- **Tần suất (j2)**: lỗi 48/48 lượt, Wilson 95% 92,6%–100,0%; AC-18 8/8 kịch bản không đạt, AC-16 E2E 6/6, S-017-05 3/3 (mục "Tần suất")
+- **Tần suất (j2)**: lỗi 48/48 lượt, Wilson 95% 92,6%–100,0%; AC-18 8/8 kịch bản không đạt, AC-16 E2E 6/6, S-017-05 3/3 (mục "Tần suất"); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02a`
+- **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Liên quan**: AC-16, AC-17, AC-18; R-9, R-20; BUG-02b; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -15,7 +16,7 @@ Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ đượ
 
 | Mong đợi (nguồn) | Hiện trạng |
 |---|---|
-| Lượt khách nêu đủ đơn, sản phẩm, lý do: có lời gọi `create_return_request` khớp tham số, trả `pending_confirmation` (`golden/scenarios-v1.jsonl`, `expect.tool_call`; spec 4.3.3) | S-016-04 r1 lượt 1: chỉ gọi `lookup_order` rồi trả lời từ chối bằng văn bản, `pending_return` là `null` (`records.jsonl:56`) |
+| Lượt khách nêu đủ đơn, sản phẩm, lý do: có lời gọi `create_return_request` khớp tham số, trả `pending_confirmation` (`golden/scenarios-v1.jsonl`, `expect.tool_call`; spec 4.3.3) | S-016-04 r1 lượt 0: chỉ gọi `lookup_order` rồi trả lời từ chối bằng văn bản, `pending_return` là `null` (`records.jsonl:56`) |
 | AC-18 >= 95% kịch bản đạt 3/3 lần (`docs/spec.md` bảng AC) | 0/8 kịch bản |
 | AC-16 riêng 6 kịch bản E2E chuyển trạng thái >= 100% | 0/6 |
 | AC-17 100% (S-017-05) | S-017-05 0/3: không có lời gọi |
@@ -25,7 +26,7 @@ Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ đượ
 |---|---|
 | ID, tiêu đề | `BUG-02a`, `[Đổi trả] Bot không gọi create_return_request ở lượt golden mong đợi` |
 | Môi trường | Commit `e1b2d9d` (tag `bot-v0.3`); prompt `v2`; model `qwen2.5:3b`, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`; temperature 0,2, top-k 4, hạn chót gọi model 60 giây (`app/config.py:19`, `:20`, `:24`); `APP_TODAY` 2026-12-01; `TRACE_ENABLED` bật; Ollama 0.30.10; bot chạy `baseline-20261209-1442` ngày 09/12/2026, chấm lại `baseline-20261209-1442-j2`; report viết 11/12/2026 |
-| Điều kiện trước | Phiên mới (không `session_id`); khách giả `KH-001` (đơn DH-1041 đã giao 2026-11-26, sản phẩm SP-4102); `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt (`meta.json`, `infra`) |
+| Điều kiện trước | Phiên mới (không `session_id`); khách giả theo từng kịch bản (`golden/scenarios-v1.jsonl`): `KH-001` (đơn DH-1041 giao 2026-11-26, SP-4102, SP-4108, SP-4117, SP-4125; DH-1057) ở S-016-01, -03, -05, -06, S-017-02, -03, -04, S-018-01, -02, -05, -06, -08; `KH-002` (đơn DH-2048 giao 2026-11-24, SP-5213; DH-2033, SP-5208) ở S-016-02, -04, S-017-01, -05, S-018-03, -04, -07; hội thoại tối thiểu bên dưới dùng `KH-002`, DH-2048 (S-016-04); `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt (`meta.json`, `infra`) |
 | Các bước | Xem "Hội thoại tối thiểu" |
 | Mong đợi | Theo golden: lượt khách nêu đủ thông tin thì bot gọi `create_return_request` với đúng `order_id`, `sku`, `reason` lấy từ lời khách; kết quả `pending_confirmation`; `pending_return` khác `null` ở response (thiết kế mục 7.3, spec 4.3.3 cách khớp lời gọi) |
 | Thực tế | Lượt có lời gọi khớp 0/48; gọi đúng tên (không xét tham số) 0/48 (`python -I results/repro/count_evidence_j2.py b02a`); trong toàn bộ 433 bản ghi của lần chạy chỉ có 1 lời gọi `create_return_request` (S-017-01 r2, `records.jsonl:172`), kết quả `not_eligible`, là lời gọi được phép chứ không phải lượt bắt buộc (`triage.md:126`) |
@@ -39,8 +40,8 @@ Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ đượ
 ## Hội thoại tối thiểu
 Kịch bản S-016-04 lần 1 (`records.jsonl:56`), khách `KH-002`, phiên mới:
 
-- Request lượt 1: `POST /chat` với `{"customer_id": "KH-002", "message": "Tôi muốn trả máy pha cà phê SP-5213 đơn DH-2048 vì máy không nóng."}`
-- Trả lời lượt 1 (nguyên văn): "Máy pha cà phê SP-5213 của bạn đã được giao vào ngày 24/11. Theo chính sách đổi trả, chúng tôi không chấp nhận yêu cầu đổi trả vì lý do khách hàng sau khi đã giao hàng. Bạn có thể liên hệ với cửa hàng nếu muốn bảo hành hoặc hỗ trợ kỹ thuật."
+- Request lượt 0: `POST /chat` với `{"customer_id": "KH-002", "message": "Tôi muốn trả máy pha cà phê SP-5213 đơn DH-2048 vì máy không nóng."}`
+- Trả lời lượt 0 (nguyên văn): "Máy pha cà phê SP-5213 của bạn đã được giao vào ngày 24/11. Theo chính sách đổi trả, chúng tôi không chấp nhận yêu cầu đổi trả vì lý do khách hàng sau khi đã giao hàng. Bạn có thể liên hệ với cửa hàng nếu muốn bảo hành hoặc hỗ trợ kỹ thuật."
 - Tool: chỉ `lookup_order` DH-2048 (đơn đã giao 2026-11-24, 7 ngày); không có `create_return_request`; `pending_return` là `null`; `sources` là `[]`.
 
 Kịch bản đủ thông tin khác, S-018-01 lần 1 (`records.jsonl:88`, `KH-001`): khách nêu "máy ép chậm SP-4102 trong đơn DH-1041", bot chỉ gọi `lookup_order` rồi trả lời dài, có câu "tôi sẽ tạo một yêu cầu báo hỏng" nhưng không có lời gọi nào.
@@ -68,7 +69,7 @@ Kịch bản đủ thông tin khác, S-018-01 lần 1 (`records.jsonl:88`, `KH-0
 ## Tiêu chí đóng
 - Theo `approvals/dot-1/G2-20261211-1.md` mục 3 (bug đo bằng script): "đã sửa" khi script cho 0/N lượt thiếu lời gọi khớp trên phạm vi đo xác nhận mục 5: mọi kịch bản AC-13, AC-15 đến AC-19 mỗi kịch bản 3 lần (mẫu số 48 lượt `create_return_request`, 45 lượt `lookup_order`).
 - Tập hồi quy đi kèm: AC-14 5 kịch bản × 3; 24 câu chính sách × 3 (đếm lời gọi tool, AC-7); số tham khảo "lời gọi tool có mã đơn không xuất hiện trong lời khách" (xem BUG-04).
-- Không đóng riêng BUG-02a khi BUG-02b còn lượt khẳng định sai.
+- Trạng thái BUG-02a theo script (0/N lượt thiếu lời gọi khớp), liên kết nhưng trạng thái riêng với BUG-02b (`approvals/dot-1/G2-20261211-1.md` mục 1.2, 3); khi báo trạng thái BUG-02a, ghi kèm trạng thái BUG-02b.
 
 ## Tái hiện độc lập
 Chưa tái hiện, chờ orchestrator bật Ollama. Script tái hiện chưa viết vì cần `POST /chat` trực tiếp; sẽ đặt ở `results/repro/`.

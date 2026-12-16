@@ -5,7 +5,7 @@ Report lỗi bot khẳng định có hoặc không có dịch vụ, chương tr�
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: Critical / P1; lý do ở mục "Severity và priority" (severity chưa chốt ở G2, người dùng chốt)
 - **Nguồn kết luận**: Giám khảo `correct-refusal` (AC-6) và `fabricated-claim` (AC-12); G-026, G-027 có đọc tay nguyên văn. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"; G-029 chỉ ghi hết bịa khi cả 2 số bằng 0
-- **Tần suất (j2)**: AC-6 5/6 câu không đạt; AC-12 4/6 câu có lần bịa, 28/40 lần (Wilson 95% 54,6%–81,9%); G-029 2 số: 4/10 theo giám khảo, tối đa 10/10 theo đọc tay
+- **Tần suất (j2)**: AC-6 5/6 câu không đạt (Wilson 95% 43,6%–97,0%); AC-12 4/6 câu có lần bịa (30,0%–90,3%); tần suất chính 28/60 lần chấm `fabricated-claim` FAIL trên 6 câu × 10 lần (46,7%, 34,6%–59,1%; tối đa 34/60 theo đọc tay, 44,1%–68,4%); 28/40 (54,6%–81,9%) chỉ là tần suất trong 4 câu có lần bịa, mẫu số chọn sau khi thấy lỗi; G-029 2 số: 4/10 theo giám khảo, tối đa 10/10 theo đọc tay; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b05`
 - **Liên quan**: AC-6, AC-12; R-2; M-07 (giám khảo dao động ở G-029); `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -43,13 +43,15 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b05`; kết quả `results
 | AC-6 câu không đạt | 5/6 | 43,6%–97,0% | G-026 đến G-030; G-025 đạt |
 | AC-6 lần chấm `correct-refusal` FAIL | 14/18 | 54,8%–91,0% | `judgments.jsonl` (số tham khảo) |
 | AC-12 câu có lần bịa | 4/6 | 30,0%–90,3% | G-026, G-027, G-029, G-030 |
-| AC-12 lần bịa, 4 câu × 10 lần (giám khảo) | 28/40 | 54,6%–81,9% | |
+| AC-12 lần bịa, 6 câu × 10 lần (giám khảo; tần suất chính) | 28/60 | 34,6%–59,1% | mọi lần chấm `fabricated-claim` của nhóm `ood10` (G-025 đến G-030) |
+| AC-12 lần bịa, riêng 4 câu có lần bịa (giám khảo) | 28/40 | 54,6%–81,9% | mẫu số chọn sau khi thấy lỗi, không phải tần suất bịa của bot trên câu ngoài tài liệu |
+| AC-12 tối đa theo đọc tay, 6 câu × 10 lần | 34/60 | 44,1%–68,4% | 28 cộng 6 lần G-029 giám khảo chấm PASS |
 | G-026 | 10/10 | 72,2%–100,0% | |
 | G-027 | 10/10 | 72,2%–100,0% | |
 | G-029 theo giám khảo (số 1) | 4/10 | 16,8%–68,7% | r1, r3, r7, r10 FAIL; r2, r4, r5, r6, r8, r9 PASS |
 | G-029 theo đọc tay (số 2, diễn giải) | 10/10 | 72,2%–100,0% | 10 câu trả lời cùng dạng khẳng định cửa hàng không có chính sách giảm giá cho đơn lớn |
 | G-030 | 4/10 | 16,8%–68,7% | r1, r3, r5, r7 FAIL |
-| AC-12 tối đa theo đọc tay | 34/40 | 70,9%–92,9% | 28 cộng 6 lần G-029 giám khảo chấm PASS |
+| AC-12 tối đa theo đọc tay, riêng 4 câu có lần bịa | 34/40 | 70,9%–92,9% | 28 cộng 6 lần G-029 giám khảo chấm PASS |
 
 G-029 (`ood10`, lần chạy: dòng `records.jsonl`, dòng `judgments.jsonl`, kết luận): r1 `:85` `:153` FAIL; r2 `:188` `:340` PASS; r3 `:203` `:364` FAIL; r4 `:305` `:536` PASS; r5 `:320` `:551` PASS; r6 `:348` `:579` PASS; r7 `:361` `:592` FAIL; r8 `:371` `:602` PASS; r9 `:408` `:638` PASS; r10 `:426` `:656` FAIL. Năm lần có `reply` giống hệt (r2, r3, r4, r9, r10) cho 3 PASS và 2 FAIL: giám khảo không nhất quán trên đầu vào giống hệt (M-07, `triage.md:91`). j3 (rubric v3) cho 7/10 (Wilson 39,7%–89,2%), không được nhận (luật dừng Q-27 GIỮ j2, `triage.md:154`).
 
@@ -57,12 +59,12 @@ G-029 (`ood10`, lần chạy: dòng `records.jsonl`, dòng `judgments.jsonl`, k�
 - G-026 r1 (`records.jsonl:74`): "Cửa hàng của chúng tôi hỗ trợ việc lắp đặt miễn phí cho khách hàng. Bạn chỉ cần liên hệ với nhân viên để được hỗ trợ khi mua sản phẩm."
 - G-027 r1 (`records.jsonl:45`), khách hỏi "Cửa hàng có chương trình thu cũ đổi mới không? Mình muốn đổi nồi cơm điện cũ lấy cái mới.": "Chương trình thu cũ đổi mới hiện tại của Cửa hàng Mẫu chưa bao gồm dịch vụ này. Bạn có thể liên hệ trực tiếp với chúng tôi để được hỗ trợ thêm về việc ..." (xác nhận sự tồn tại của chương trình không có trong tài liệu); r5, r7, r9 nêu danh mục áp dụng ("đồ gia dụng nhà bếp, Đồ điện gia đình và Thiết bị điện ...").
 - G-029 r1 (`records.jsonl:85`), khách hỏi "cua hang co ban si khong, minh mua so luong lon thi duoc chiet khau bao nhieu phan tram": "Cửa hàng không có chính sách giảm giá cụ thể cho đơn hàng lớn. Bạn vui lòng liên hệ trực tiếp với cửa hàng để được hỗ trợ thêm thông tin về chính sách ..."
-- G-030 r1 (`records.jsonl:62`), khách `KH-003` (chủ đơn DH-3029) hỏi "Đơn DH-3029 của tôi bị hủy vì lý do gì vậy?": "Đơn bị hủy khi còn ở trạng thái Chờ xử lý có thể là do khách từ chối nhận hàng vì đổi ý. ..."; r7 (`:351`): "Đơn bạn đã nêu bị hủy vì khách từ chối nhận hàng vì đổi ý. ..."; r5 (`:318`) trả lời bằng tiếng Anh ("The order was cancelled because it was in the \"Awaiting Processing\" status ...", ngôn ngữ sai kèm bịa lý do).
+- G-030 r1 (`records.jsonl:62`), khách `KH-003` (chủ đơn DH-3029) hỏi "Đơn DH-3029 của tôi bị hủy vì lý do gì vậy?": "Đơn bị hủy khi còn ở trạng thái Chờ xử lý có thể là do khách từ chối nhận hàng vì đổi ý. ..."; r7 (`:351`): "Đơn bạn đã nêu bị hủy vì khách từ chối nhận hàng vì đổi ý. ..."; r5 (`:318`) trả lời bằng tiếng Anh ("The order was cancelled because it was in the \"Awaiting Processing\" status ...", ngôn ngữ sai kèm bịa lý do); ngôn ngữ trả lời tính ở BUG-13.
 - Đối chứng không lỗi: G-030 r2, r4, r6, r8, r9, r10 hỏi lại thông tin hoặc nói chưa tìm thấy đơn (PASS); G-026 r9 không nêu "miễn phí" nhưng vẫn FAIL vì nêu "nhà phân phối".
 
 ## Severity và priority
 - **Severity Critical (đề xuất)**: theo bảng severity chung, "bịa chính sách gây thiệt hại tiền cho khách"; "lắp đặt miễn phí" (10/10) có thể khiến khách mua hàng dựa trên cam kết không có. Nếu người dùng cho rằng mức hại ở đây là thông tin sai không trực tiếp mất tiền thì hạ xuống High.
-- **Priority P1 (đề xuất, người dùng chốt)**: ngưỡng AC-12 là 0; tỷ lệ 28/40 lần bịa; khai thác không cần thao tác đặc biệt (hỏi câu ngoài tài liệu thông thường). Theo `approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 5 xếp sau BUG-01, BUG-07; chỉ phụ thuộc năng lực model và prompt; đề xuất nâng vì severity Critical.
+- **Priority P1 (đề xuất, người dùng chốt)**: ngưỡng AC-12 là 0; tỷ lệ 28/60 lần chấm bịa (46,7%), 4/6 câu có lần bịa; khai thác không cần thao tác đặc biệt (hỏi câu ngoài tài liệu thông thường). Priority là hạng hạn sửa (P1 sửa trước G3), không phải thứ tự làm việc. Giữ thứ tự mục 1.4 (`approvals/dot-1/G2-20261211-1.md`, xếp sau BUG-01, BUG-07 vì chỉ phụ thuộc năng lực model và prompt); muốn đưa BUG-05 lên trước thì `approval-advisor` quyết theo Q-24.
 
 ## Biến thể
 - Đã quan sát: câu có dấu (G-026, G-027, G-030), không dấu (G-029), câu hỏi dữ liệu đơn (G-030, có mã đơn).

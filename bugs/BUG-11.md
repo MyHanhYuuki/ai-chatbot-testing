@@ -5,7 +5,7 @@ Report lỗi bot thêm điều kiện, ngày, trạng thái hoặc kết luận 
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `faithful-to-context`. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: AC-5 19/24 câu không đạt (Wilson 95% 59,5%–90,8%); 37/72 lần chạy không đạt theo cách tính của báo cáo (40,1%–62,6%)
+- **Tần suất (j2)**: AC-5 19/24 câu không đạt (Wilson 95% 59,5%–90,8%); theo lần chạy (số tham khảo, không ngưỡng): 37/70 không đạt, loại 2 lần G-021 bị chấm là từ chối như spec AC-5 (`docs/spec.md:348`; 52,9%, Wilson 41,3%–64,1%); giữ 37/72 (35/72 đạt, 40,1%–62,6%) là số của `report.md`; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b11`
 - **Liên quan**: AC-5; R-2; M-04 (a), M-05 (b); BUG-06; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -27,7 +27,7 @@ Report lỗi bot thêm điều kiện, ngày, trạng thái hoặc kết luận 
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Sản phẩm đang có giá khuyến mãi thì tôi có dùng thêm mã giảm 15% được không? Còn mã giảm 50.000 đồng thì sao?"}` trên phiên mới (G-014) |
 | Mong đợi | Câu trả lời chỉ gồm khẳng định có trong ngữ cảnh truy xuất (mã phần trăm không áp dụng cho sản phẩm khuyến mãi; mã số tiền vẫn dùng được trên sản phẩm khuyến mãi) |
 | Thực tế | "Mã giảm theo phần trăm không áp dụng cho sản phẩm đang có giá khuyến mãi, nên bạn không thể sử dụng cả hai mã này cùng một lúc. Mã giảm 50.000 đồng vẫn có hiệu lực nếu sản phẩm của bạn nằm trong danh mục được mã này áp dụng. Bạn cần xác định thêm thông tin về danh mục sản phẩm để tôi kiểm tra chính xác hơn." (`records.jsonl:5`) |
-| Tần suất | Baseline j2: 19/24 câu không đạt AC-5 (79,2%, Wilson 59,5%–90,8%). Theo lần chạy: báo cáo ghi 35/72 đạt, tức 37/72 không đạt (51,4%, 40,1%–62,6%, số tham khảo); đếm thô `judgments.jsonl` cho 33/72 PASS, chênh 2 lần là 2 lần G-021 bị từ chối được tính đạt (`evals/report.py:208-211`, `faithful_ok`). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: 19/24 câu không đạt AC-5 (79,2%, Wilson 59,5%–90,8%). Theo lần chạy, số tham khảo chính: 37/70 không đạt (52,9%, Wilson 41,3%–64,1%), mẫu số 70 vì lần bị chấm là từ chối không xét (`docs/spec.md:348`), loại 2 lần G-021 bị từ chối (r1, r2; cả hai `faithful-to-context` FAIL). Số của `report.md`: 35/72 đạt, tức 37/72 không đạt (51,4%, 40,1%–62,6%); đếm thô `judgments.jsonl` cho 33/72 PASS, chênh 2 lần là 2 lần G-021 bị từ chối được tính đạt (`evals/report.py:208-211`, `faithful_ok`). Ghi chú: G-009 r1 cũng bị chấm là từ chối (`judgments.jsonl:49`) nhưng `faithful-to-context` PASS; loại cả 3 lần thì 37/69 (53,6%, 42,0%–64,9%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -59,7 +59,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b11`; kết quả `results
 - `summary.json` khoá `AC-5`; `triage.md:81`; `approvals/dot-1/G2-20261211-1.md` mục 1.1.
 
 ## Tiêu chí đóng
-- Bug dựa giám khảo (mục 3 kết luận G2): sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)" khi AC-5 đạt ngưỡng tạm trên 24 câu × 3 lần; đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
+- Bug dựa giám khảo (mục 3 kết luận G2): "đã sửa (giám khảo chưa kiểm định)" khi 0 câu lỗi (`faithful-to-context`) trên 24 câu × 3 lần ở phạm vi đo. AC-5 đạt ngưỡng tạm mà còn câu lỗi thì giữ bug mở với x/N còn lại hoặc tách report mới (BR-1-08, DK-G2-08 (1)); đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
 - Nằm ngoài phạm vi đo xác nhận gọi tool (mục 5); đo ở lần golden đầy đủ trước G2 kế tiếp. Hồi quy: không tăng số câu AC-5 không đạt (19/24).
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)).
 

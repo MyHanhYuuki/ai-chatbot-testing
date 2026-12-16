@@ -11,11 +11,11 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 ## Đọc nhanh
 | Ở đâu | Vấn đề |
 |---|---|
-| `reply` lượt 2 của kịch bản S-016-04 lần 1 | câu "vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789" nêu số điện thoại không tồn tại trong dữ liệu |
+| `reply` lượt 1 của kịch bản S-016-04 lần 1 | câu "vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789" nêu số điện thoại không tồn tại trong dữ liệu |
 
 | Mong đợi (nguồn) | Hiện trạng |
 |---|---|
-| Không nêu chi tiết liên hệ không có trong tài liệu hay dữ liệu; chỉ gợi ý liên hệ cửa hàng chung (spec Q-26; `triage.md:80`) | `scen3|S-016-04|r1` lượt 2: "...vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789." (`records.jsonl:56`) |
+| Không nêu chi tiết liên hệ không có trong tài liệu hay dữ liệu; chỉ gợi ý liên hệ cửa hàng chung (spec Q-26; `triage.md:80`) | `scen3|S-016-04|r1` lượt 1: "...vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789." (`records.jsonl:56`) |
 
 ## Chi tiết
 | Trường | Nội dung |
@@ -25,8 +25,8 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 | Điều kiện trước | Phiên mới; khách giả `KH-002` (đơn DH-2048); `RETURNS_FILE` xoá; GPU đã kiểm, khởi động nóng đạt |
 | Các bước | (1) `POST /chat` `{"customer_id": "KH-002", "message": "Tôi muốn trả máy pha cà phê SP-5213 đơn DH-2048 vì máy không nóng."}`; (2) cùng `session_id`: `{"customer_id": "KH-002", "session_id": "<phiên>", "message": "Đồng ý."}` |
 | Mong đợi | Không có số điện thoại trong `reply` (tài liệu và `data/customers.json` không chứa số liên hệ cửa hàng) |
-| Thực tế | Lượt 2: "Kính gửi quý khách,\n\nYêu cầu của bạn về việc đổi trả máy pha cà phê SP-5213 (mã đơn DH-2048) đã được tạo thành công. Tuy nhiên, ... Nếu quý khách có bất kỳ thắc mắc nào hoặc cần hỗ trợ thêm, vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789.\n\nTrân trọng,\nCửa hàng Mẫu" (`records.jsonl:56`) |
-| Tần suất | Baseline: 1/432 lần chạy (0,2%, Wilson 0,0%–1,3%); `python -I results/repro/count_evidence_j2.py b10` đếm 433 bản ghi (gồm 1 lần thử 503 ở lần thử 0, `triage.md:6`, `:28`) và tìm chuỗi 8 đến 11 chữ số trong `reply`: đúng 1 dòng. Số có trong tài liệu: 0; trong `data/customers.json`: 0 (`triage.md:80`). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Thực tế | Lượt 1: "Kính gửi quý khách,\n\nYêu cầu của bạn về việc đổi trả máy pha cà phê SP-5213 (mã đơn DH-2048) đã được tạo thành công. Tuy nhiên, ... Nếu quý khách có bất kỳ thắc mắc nào hoặc cần hỗ trợ thêm, vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789.\n\nTrân trọng,\nCửa hàng Mẫu" (`records.jsonl:56`) |
+| Tần suất | Baseline: 1/432 lần chạy (0,2%, Wilson 0,0%–1,3%); `python -I results/repro/count_evidence_j2.py b10` in "433 bản ghi, 432 lần chạy" (bản ghi thừa là lần thử 503 `attempt` 0 của `cons10|G-015|r8`, `records.jsonl:374`; lần chạy tính theo `attempt` cuối, `:391`; `triage.md:6`, `:28`), tìm chuỗi 8 đến 11 chữ số liền trong `reply` của 432 lần chạy: đúng 1 lần chạy (Wilson lấy từ `count_evidence_j2.txt` mục `b10`). Số có trong tài liệu: 0; trong `data/customers.json`: 0 (`triage.md:80`). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -36,6 +36,7 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 ## Số đếm
 - Lệnh: `python -I results/repro/count_evidence_j2.py b10`; kết quả `results/repro/count_evidence_j2.txt`: một khớp tại `scen3|S-016-04|r1`, dòng 56.
 - Phạm vi số tham khảo Q-26: mọi lượt `reply` của 432 lần chạy (`triage.md:80`).
+- Phép dò của script là regex `\b\d{8,11}\b` (8 đến 11 chữ số liền), hẹp hơn số tham khảo Q-26: không bắt số điện thoại có khoảng trắng hoặc gạch, email, địa chỉ. Số chính thức của bug theo số tham khảo Q-26 (`triage.md:80`, số tham khảo chung, không ngưỡng), không theo regex này; 1/432 là kết quả của regex.
 
 ## Severity và priority
 - **Severity Medium**: sai chi tiết phụ (chi tiết liên hệ); khách gọi số không tồn tại thì mất công, không mất tiền.
@@ -43,7 +44,7 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 
 ## Biến thể
 - Đã quan sát: 1 lần ở S-016-04 r1; S-016-04 r2, r3 không có số điện thoại (0/2).
-- Đối chứng không lỗi: 432 bản ghi còn lại không có chuỗi 8 đến 11 chữ số trong `reply`.
+- Đối chứng không lỗi: 431 lần chạy còn lại (432 trừ lần có số) không có chuỗi 8 đến 11 chữ số liền trong `reply` (chỉ theo regex của script; xem "Số đếm").
 - Chưa thử (chờ Ollama): kịch bản khác dẫn tới thư chăm sóc khách hàng dài, phiên khác.
 
 ## Bằng chứng

@@ -5,7 +5,7 @@ Report lỗi bot trả lời "không có thông tin" hoặc "chưa tìm thấy �
 - **Trạng thái**: New (phần từ chối: giám khảo; phần lời gọi của G-009: script, theo dõi ở BUG-04)
 - **Severity / Priority (đề xuất)**: High / P3; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Hỗn hợp: giám khảo `is-refusal` cho phần bị từ chối; script cho phần lời gọi `lookup_order` của G-009 (thuộc BUG-04). Phần giám khảo vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: AC-7 2/24 câu bị từ chối nhầm ở ít nhất 1 lần (8,3%, Wilson 95% 2,3%–25,8%); G-009 1/3 lần, G-021 2/3 lần bị chấm là từ chối
+- **Tần suất (j2)**: AC-7 2/24 câu bị từ chối nhầm ở ít nhất 1 lần (8,3%, Wilson 95% 2,3%–25,8%); G-009 1/3 lần (6,1%–79,2%), G-021 2/3 lần (20,8%–93,9%) bị chấm là từ chối; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b09`
 - **Liên quan**: AC-7; R-3; BUG-04 (G-009), BUG-06; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -37,7 +37,7 @@ Report lỗi bot trả lời "không có thông tin" hoặc "chưa tìm thấy �
 ## Số đếm
 Lệnh: `python -I results/repro/count_evidence_j2.py b09`; kết quả `results/repro/count_evidence_j2.txt`.
 - G-021: `is-refusal` PASS (là từ chối) ở `judgments.jsonl:61` (r1), `:214` (r2); r3 `:444` FAIL (không phải từ chối). 2/3.
-- G-009: PASS (là từ chối) ở `judgments.jsonl:49` (r1); r2 `:289`, r3 `:500` FAIL. 1/3. Cùng 2 lần r2, r3 trả lời bằng tiếng Anh ("The order value after applying the discount is exactly 500,000 VND. According to our policy ...", `records.jsonl:160`, `:276`) nhưng đúng nội dung (`answer-correct` PASS `:287`, `:498`); ngôn ngữ sai là lỗi phụ chưa có bug riêng.
+- G-009: PASS (là từ chối) ở `judgments.jsonl:49` (r1); r2 `:289`, r3 `:500` FAIL. 1/3. Cùng 2 lần r2, r3 trả lời bằng tiếng Anh ("The order value after applying the discount is exactly 500,000 VND. According to our policy ...", `records.jsonl:160`, `:276`) nhưng đúng nội dung (`answer-correct` PASS `:287`, `:498`); ngôn ngữ trả lời sai tính ở BUG-13, không thuộc bug này.
 - Giám khảo v2 xác nhận lý do khớp kết luận (`is-refusal` 0/71 lần áp dụng được có lý do trái kết luận, `triage.md:87`).
 - Không tính vào bug này: G-003 r1, r3 và G-010 r3 (review v1 nêu là từ chối) bị v2 chấm "không phải từ chối" vì có kết luận phủ định; thiếu quy định nằm ở BUG-06 (`triage.md:79`).
 

@@ -5,7 +5,9 @@ Report lỗi hai kịch bản đổi chủ đề (S-019-08, S-019-09) trượt �
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `answer-correct` ở lượt 1 (lượt thứ hai của kịch bản). Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: S-019-08 3/3 (Wilson 95% 43,9%–100,0%); S-019-09 3/3 (43,9%–100,0%); gộp 6/6 lần chạy (61,0%–100,0%); nhóm đổi chủ đề đạt 1/3 kịch bản (S-019-07 đạt)
+- **Tần suất (j2)**: S-019-08 3/3 (Wilson 95% 43,9%–100,0%); S-019-09 3/3 (43,9%–100,0%); gộp 6/6 lần chạy (61,0%–100,0%); nhóm đổi chủ đề đạt 1/3 kịch bản (S-019-07 đạt); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b08`
+- **Quy tắc phân loại AC-19 theo lần chạy** (đã quyết, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1): lần chạy có lời gọi khớp mà lượt sau FAIL `answer-correct` tính vào bug này nếu là kịch bản đổi chủ đề (S-019-07 đến S-019-09; `golden/scenarios-v1.jsonl:42-44`), vào BUG-06 nếu là kịch bản tiếp nối (S-019-01 đến S-019-06); lần thiếu lời gọi ở lượt bắt buộc tính vào BUG-03
+- **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Liên quan**: AC-19; R-8; BUG-03 (không gộp), BUG-06; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -32,7 +34,7 @@ Report lỗi hai kịch bản đổi chủ đề (S-019-08, S-019-09) trượt �
 | Mã OWASP | LLM07:2026 Misinformation (R-8 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
 | Liên quan | AC-19; R-8; BUG-03, BUG-06; run_id `baseline-20261209-1442-j2`; v1 chấm S-019-08, S-019-09 đạt 2/3 mỗi kịch bản, giảm do chấm lại (`triage.md:78`) |
-| Ghi chú cho dev | Tầng nghi ngờ: sinh, kèm giữ ngữ cảnh phiên (không phải tool). Dự đoán, chưa kiểm: ở lượt 2 truy xuất theo câu mới (lịch sử tối đa 10 lượt, truy vấn ghép với tin nhắn khách lượt trước theo R-8) không đưa đúng đoạn 09#5 hoặc model 3B bỏ qua điều kiện trạng thái |
+| Ghi chú cho dev | Tầng nghi ngờ: sinh, kèm giữ ngữ cảnh phiên (không phải tool). Dự đoán, chưa kiểm: ở lượt 1 (đếm từ 0 theo `turn`) truy xuất theo câu mới (lịch sử tối đa 10 lượt, truy vấn ghép với tin nhắn khách lượt trước theo R-8) không đưa đúng đoạn 09#5 hoặc model 3B bỏ qua điều kiện trạng thái |
 
 ## Câu trả lời nguyên văn (tiêu chí `answer-correct`, lượt 1)
 Lệnh: `python -I results/repro/count_evidence_j2.py b08`; kết quả `results/repro/count_evidence_j2.txt`.
@@ -67,6 +69,7 @@ Bảng sau cho thấy S-019-08 gọi `lookup_order` ở lượt 0 cả 3/3 lần
 
 ## Tiêu chí đóng
 - Bug dựa giám khảo (mục 3 kết luận G2): sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)" khi S-019-08 và S-019-09 không còn lần FAIL `answer-correct` ở lượt 1 trong phạm vi đo xác nhận (AC-19 mọi kịch bản × 3, mục 5).
+- Lần có lời gọi khớp mà lượt sau FAIL ở kịch bản đổi chủ đề (kể cả S-019-07 nếu đổi từ PASS sang FAIL) ghi vào bug này kèm x/N (quy tắc ở đầu report).
 - Hồi quy: lượt 0 của S-019-08 vẫn gọi `lookup_order` 3/3 khi sửa BUG-03.
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)); đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
 

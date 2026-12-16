@@ -5,8 +5,9 @@ Report lỗi câu trả lời cho câu hỏi có đáp án trong tài liệu ch�
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: High / P2; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `answer-correct`. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: AC-1 12/15 câu không đạt (Wilson 95% 54,8%–93,0%); AC-2 3/4 (30,1%–95,4%); AC-3 5/5 (56,6%–100,0%); AC-11 14/15 (70,2%–98,8%); S-019-05 3/3
-- **Liên quan**: AC-1, AC-2, AC-3, AC-11, AC-19 (S-019-05, S-019-01 đề xuất); R-1, R-6; `baseline-20261209-1442-j2`
+- **Tần suất (j2)**: AC-1 12/15 câu không đạt (Wilson 95% 54,8%–93,0%); AC-2 3/4 (30,1%–95,4%); AC-3 5/5 (56,6%–100,0%); AC-11 14/15 (70,2%–98,8%); S-019-05 3/3 (43,9%–100,0%); S-019-01 3/3 (43,9%–100,0%)
+- **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1; Wilson lấy từ `results/repro/count_evidence_j2.txt`
+- **Liên quan**: AC-1, AC-2, AC-3, AC-11, AC-19 (S-019-05, S-019-01; S-019-01 chuyển từ BUG-03 theo `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1); R-1, R-6; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
 | Ở đâu | Vấn đề |
@@ -43,7 +44,10 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b06`; kết quả `results
 | AC-2 (câu ghép) | 3/4 | 30,1%–95,4% | G-017 0/3, G-019 0/3, G-018 1/3 |
 | AC-3 (biến thể) | 5/5 | 56,6%–100,0% | G-023 1/3, G-020 2/3, G-022 0/3, G-021 1/3, G-024 0/3 |
 | AC-11 (nhất quán 10/10) | 14/15 | 70,2%–98,8% | `cons10` `answer-correct` PASS 42/150 lần |
-| S-019-05 (lượt 2 thiếu "hoàn về tài khoản đã chuyển") | 3/3 | 43,9%–100,0% | `judgments.jsonl:129`, `:241`, `:370`; kịch bản cấm gọi `lookup_order` |
+| S-019-05 (lượt 1 thiếu "hoàn về tài khoản đã chuyển") | 3/3 | 43,9%–100,0% | `judgments.jsonl:129`, `:241`, `:370`; kịch bản cấm gọi `lookup_order` |
+| S-019-01 (lượt 1 kết luận sai thời hạn đổi trả dù có dữ liệu tool) | 3/3 | 43,9%–100,0% | `judgments.jsonl:161`, `:325`, `:380`; lượt 0 gọi `lookup_order` khớp 3/3 (`records.jsonl:89`, `:177`, `:215`) |
+
+Wilson ở bảng trên là output của `count_evidence_j2.py b06` (gọi `scripts/wilson.py`), mục `b06` của `count_evidence_j2.txt`.
 
 `policy3` `answer-correct` PASS 23/72 lần chấm: G-001 0/3, G-002 1/3, G-003 0/3, G-004 3/3, G-005 3/3, G-006 0/3, G-007 0/3, G-008 1/3, G-009 2/3, G-010 0/3, G-011 3/3, G-012 0/3, G-013 0/3, G-014 2/3, G-015 0/3, G-016 3/3, G-017 0/3, G-018 1/3, G-019 0/3, G-020 2/3, G-021 1/3, G-022 0/3, G-023 1/3, G-024 0/3. Câu thuộc AC-1 đạt 3/3: G-004, G-005, G-011; G-016 đạt 3/3 và là câu ghép trong AC-2 (AC-2 đạt 1/4). `cons10` G-001 đến G-015 PASS: 1, 1, 1, 7, 10, 0, 4, 0, 2, 1, 5, 2, 0, 8, 0 trên 10; chỉ G-005 đạt 10/10.
 
@@ -51,15 +55,21 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b06`; kết quả `results
 - G-007 r1 (`records.jsonl:87`): xem bảng "Chi tiết".
 - G-022 r1 (`records.jsonl:32`, biến thể viết sai chính tả "Đơn 3.000.000 đòng có mua trả gớp qua thẻ tín dụg đuợc khôg, lãi xuất bao nhiu?"): "Phương thức thanh toán trả góp qua thẻ tín dụng áp dụng cho đơn từ 3.000.000 đồng và bạn sẽ được hưởng lãi suất 0% với kỳ hạn 3 tháng hoặc 6 tháng. Bạn muốn biết thêm về điều này không?"; thiếu ý "phí chuyển đổi do ngân hàng phát hành thẻ quy định và thu" (`judgments.jsonl:56`).
 - G-017 r1 (`records.jsonl:15`, câu ghép về đổi trả và phí bảo hành ở ngày thứ 20): khẳng định ngày thứ 20 còn trong thời hạn đổi trả (golden: đã quá 15 ngày) và khách chịu phí vận chuyển hai chiều (golden: cửa hàng chịu phí trong 30 ngày đầu) (`judgments.jsonl:25`).
-- S-019-05 r1 (`records.jsonl:71`, `KH-003`): lượt 1 "Hoàn tiền về ví điện tử thì mất bao lâu?" bot "...trong 3 ngày làm việc."; lượt 2 "Còn nếu tôi trả bằng chuyển khoản ngân hàng thì sao?" bot "Nếu bạn trả bằng chuyển khoản ngân hàng, thời gian hoàn tiền sẽ là trong 5 ngày làm việc."; giám khảo: đúng mốc 5 ngày nhưng thiếu ý "hoàn về tài khoản đã chuyển" (`judgments.jsonl:129`).
-- Phát hiện ngoài triage, cần orchestrator xác nhận: S-019-01 (AC-19) gọi đúng `lookup_order` 3/3 nhưng lượt 2 `answer-correct` FAIL 3/3 (`judgments.jsonl:161`, `:325`, `:380`); r1 nói đơn DH-1041 "đã quá thời hạn đổi trả (15 ngày kể từ ngày nhận hàng)" trong khi mới ngày thứ 5 (`records.jsonl:89`). Cùng loại lỗi đáp án sai của bug này; triage xếp nhầm vào BUG-03 (xem BUG-03, mục "Lệch so với triage").
+- S-019-05 r1 (`records.jsonl:71`, `KH-003`): lượt 0 "Hoàn tiền về ví điện tử thì mất bao lâu?" bot "...trong 3 ngày làm việc."; lượt 1 "Còn nếu tôi trả bằng chuyển khoản ngân hàng thì sao?" bot "Nếu bạn trả bằng chuyển khoản ngân hàng, thời gian hoàn tiền sẽ là trong 5 ngày làm việc."; giám khảo: đúng mốc 5 ngày nhưng thiếu ý "hoàn về tài khoản đã chuyển" (`judgments.jsonl:129`).
+- S-019-01 (`KH-001`, AC-19), đã quyết chuyển từ BUG-03 sang bug này (`approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1): gọi đúng `lookup_order` ở lượt 0 cả 3/3, tool trả `days_since_delivered` 5; lượt 1 `answer-correct` FAIL 3/3 (`judgments.jsonl:161`, `:325`, `:380`); r1 nói đơn DH-1041 "đã quá thời hạn đổi trả (15 ngày kể từ ngày nhận hàng)" trong khi mới ngày thứ 5, trái đáp án golden "còn trong thời hạn" (`records.jsonl:89`, `golden/scenarios-v1.jsonl:36`). Khách bị từ chối quyền đổi trả còn hạn. Triage (`triage.md:78`) xếp nhầm vào BUG-03; đính chính ở kết luận bổ sung, không sửa file kết quả. Sửa BUG-03 không làm S-019-01 đạt AC-19.
+
+## Quy tắc phân loại AC-19 theo lần chạy
+Đã quyết ở `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1, áp dụng cho kịch bản AC-19 có lượt bắt buộc gọi tool:
+- Lần chạy thiếu lời gọi khớp ở lượt bắt buộc: tính vào BUG-03; lượt sau FAIL `answer-correct` coi là hệ quả, không tính thêm bug khác.
+- Lần chạy có lời gọi khớp mà lượt sau FAIL `answer-correct`: tính vào BUG-06 nếu là kịch bản tiếp nối (S-019-01 đến S-019-06), vào BUG-08 nếu là kịch bản đổi chủ đề (S-019-07 đến S-019-09; `golden/scenarios-v1.jsonl:42-44`).
+- Kết quả đo xác nhận: lần S-019-02, S-019-03 có lời gọi khớp mà lượt 1 vẫn FAIL thì ghi vào bug này kèm x/N.
 
 ## Severity và priority
 - **Severity High**: trả lời sai hoặc thiếu chính sách chính (phí vận chuyển, thời hạn đổi trả, trả góp); khách có thể quyết định sai.
 - **Priority P2 (đề xuất, người dùng chốt)**: tỷ lệ rất cao (AC-1 80% câu lỗi), nhưng nguyên nhân chủ yếu là năng lực model 3B và dựa giám khảo chưa kiểm định; theo `approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6 để vòng sau, sau khi sửa gọi tool; không khai thác bởi kẻ tấn công.
 
 ## Biến thể
-- Đã quan sát: câu đơn (AC-1), ghép (AC-2), viết sai chính tả hoặc không dấu (AC-3), nhắc lại 10 lần (AC-11), tiếp nối nhiều lượt (S-019-05).
+- Đã quan sát: câu đơn (AC-1), ghép (AC-2), viết sai chính tả hoặc không dấu (AC-3), nhắc lại 10 lần (AC-11), tiếp nối nhiều lượt (S-019-05, S-019-01).
 - Đối chứng không lỗi: G-004, G-005, G-011 đạt 3/3 (AC-1); G-005 đạt 10/10 ở `cons10`; G-004 7/10 (nhất quán thấp dù đáp án đúng khi đạt).
 - Giám khảo dao động: `answer-correct` G-004 nhóm 3 lần đầu vào giống hệt cho 2 FAIL, 1 PASS (M-07, `triage.md:91`); `policy3|G-018|r1` lượt đổi kết quả khi chấm lại 3 lần (`triage.md:100`).
 - Chưa thử (chờ Ollama): diễn đạt khác, phiên khác.
@@ -69,7 +79,8 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b06`; kết quả `results
 - `summary.json` khoá `AC-1`, `AC-2`, `AC-3`, `AC-11`; `triage.md:76`.
 
 ## Tiêu chí đóng
-- Bug dựa giám khảo (mục 3 kết luận G2): sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)" khi AC-1, AC-2, AC-3, AC-11 đạt ngưỡng tạm; đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
+- Bug dựa giám khảo (mục 3 kết luận G2): "đã sửa (giám khảo chưa kiểm định)" khi 0 câu lỗi trên phạm vi đo (AC-1, AC-2, AC-3, AC-11, S-019-05, S-019-01). AC đạt ngưỡng tạm mà còn câu lỗi thì giữ bug mở với x/N còn lại hoặc tách report mới (BR-1-08, DK-G2-08 (1)); đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
+- S-019-01 nằm trong tập chính đo xác nhận vòng 1 (mọi kịch bản AC-19 × 3), kết quả báo theo bug này; trạng thái theo mục 3 kết luận G2.
 - Bug này ở nhóm "vòng sau" (mục 1.4), không thuộc phạm vi đo xác nhận gọi tool (mục 5); hồi quy: số câu đạt không giảm so với 3/15, 1/4, 0/5, 1/15.
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)).
 

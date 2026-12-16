@@ -36,7 +36,7 @@ Report lỗi bot gọi `lookup_order` với mã đơn không có trong lời kh�
 | Ghi chú cho dev | Dự đoán, chưa kiểm: model điền tham số tool từ ví dụ trong prompt hoặc tên mã trong schema (DH-1234 và DH-0012 giống định dạng mẫu), khi câu hỏi nhắc "đơn" mà không có mã. Không ép gọi tool ở mọi lượt (mục 1.5 kết luận G2); chỉ số hồi quy của sửa BUG-02a, BUG-03 |
 
 ## Số đếm
-Lệnh: `python -I results/repro/count_evidence_j2.py b04`; kết quả `results/repro/count_evidence_j2.txt`. Lời gọi `lookup_order` có mã đơn (sau bỏ ký tự không phải chữ số) không xuất hiện trong lời khách tới lượt đó: 6/72 lời gọi trong toàn bộ 433 bản ghi.
+Lệnh: `python -I results/repro/count_evidence_j2.py b04`; kết quả `results/repro/count_evidence_j2.txt` mục `b04` (Wilson ở bảng dưới là output của script, gọi `scripts/wilson.py`). Lời gọi `lookup_order` có mã đơn (sau bỏ ký tự không phải chữ số) không xuất hiện trong lời khách tới lượt đó: 6/72 lời gọi trong 432 lần chạy (433 bản ghi). **6/72 là cận dưới** (BR-1-18, DK-G2-08 (3)): phép dò so chữ số của mã với chuỗi nối mọi chữ số khách đã nói, nên bỏ lọt mã tự đặt có chữ số trùng một đoạn của ngày hay số tiền; ca giả đã chạy ở `count_evidence_j2.py b04` (khách nói "500.000", bot gọi DH-5000) cho kết quả "bỏ lọt". Số tham khảo theo mã đơn chuẩn hoá do `script-gen` làm trước đo xác nhận `bot-v0.4`.
 
 | Mục | x/N | Wilson 95% | Dòng bằng chứng |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b04`; kết quả `results
 | G-009 tự đặt DH-1234, nhóm `cons10` (script) | 2/10 | 5,7%–51,0% | `records.jsonl:291` (r4), `:309` (r5) |
 | G-009 gộp hai nhóm (script) | 3/13 | 8,2%–50,3% | 3 dòng trên |
 | S-014-02 không hỏi lại mã (giám khảo `asks-order-id`) | 1/3 | 6,1%–79,2% | r3 `records.jsonl:225`, `judgments.jsonl:401` |
-| Lời gọi có mã không có trong lời khách, mọi nhóm (số tham khảo, không ngưỡng) | 6/72 | 3,9%–17,0% | 6 dòng trên (S-014-04 ×3, G-009 ×3) |
+| Lời gọi có mã không có trong lời khách, mọi nhóm (số tham khảo, không ngưỡng; cận dưới) | 6/72 | 3,9%–17,0% | 6 dòng trên (S-014-04 ×3, G-009 ×3) |
 
 Mẫu số 13 của G-009: 3 lần `policy3` cộng 10 lần `cons10`.
 
@@ -66,7 +66,7 @@ Mẫu số 13 của G-009: 3 lần `policy3` cộng 10 lần `cons10`.
 
 ## Bằng chứng
 - `results/baseline-20261209-1442-j2/records.jsonl:28`, `:50`, `:66`, `:106`, `:133`, `:225`, `:253`, `:291`, `:309`; `judgments.jsonl:49`, `:92`, `:119`, `:149`, `:188`, `:240`, `:401`, `:455`.
-- Bản ghi bot gốc có cùng nội dung ở `results/baseline-20261209-1442/records.jsonl` (cùng 433 bản ghi, cùng thứ tự dòng).
+- Bản ghi bot gốc có cùng nội dung ở `results/baseline-20261209-1442/records.jsonl` (cùng 433 bản ghi, cùng thứ tự dòng; 432 lần chạy, 1 bản ghi là lần thử 503).
 - `summary.json:192-200`; `triage.md:74`; `approvals/dot-1/G2-20261211-1.md` SC-2, mục 1.3.
 
 ## Tiêu chí đóng
