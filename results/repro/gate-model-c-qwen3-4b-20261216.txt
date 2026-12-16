@@ -1,0 +1,18 @@
+# Output cổng model C, qwen3:4b, 16/12/2026
+
+truoc_nap: RAM trống 1368 MiB / tổng 15955 MiB
+sau_nap_qwen3: RAM trống 146 MiB / tổng 15955 MiB
+
+== latency policy think=1 n=3 (lần 1 có nạp model)
+Model qwen3:4b, chế độ policy; số từ: system 500, ngữ cảnh 1016
+lần 1: embed 8.7s, chat 124.4s (nạp model 25.0s), prompt_eval_count 1925, prompt_eval 17.0s, eval_count 512, eval 82.2s, tool_calls 0
+lần 2: embed 8.1s, chat 121.5s (nạp model 26.3s), prompt_eval_count 1930, prompt_eval 18.9s, eval_count 512, eval 76.1s, tool_calls 0
+lần 3: embed 8.7s, chat 128.7s (nạp model 39.8s), prompt_eval_count 1929, prompt_eval 19.1s, eval_count 512, eval 68.6s, tool_calls 0
+Tổng mỗi lượt (embed + chat): p50 133.1s, max 137.4s, n=3
+Model đang nạp: qwen3:4b 3.63GB
+exit=0
+
+sau_do_latency: RAM trống 1750 MiB / tổng 15955 MiB; ps: qwen3:4b 3,63 GB trong VRAM
+sau_tat_ollama: RAM trống 561 MiB / tổng 15955 MiB
+log: offloaded 37/37 layers to GPU (qwen3:4b); offloaded 25/25 layers to GPU (bge-m3)
+think=false thử bằng curl: content bắt đầu 'Okay, the user asked ...' (suy nghĩ đổ vào content, không có thẻ think); think=true: suy nghĩ ở message.thinking, content sạch
