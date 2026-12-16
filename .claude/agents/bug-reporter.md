@@ -20,7 +20,7 @@ Agent này viết bug report để dev tái hiện được trong 2 phút, hiể
 
 ## 1. Quy trình
 1. Đọc hiểu: AC và đáp án golden (mong đợi, theo nguồn nào), câu trả lời thực tế, x/N trong lần chạy.
-2. Tái hiện độc lập: phiên mới, cấu hình đo như lần phát hiện (`APP_TODAY`, `TRACE_ENABLED` theo AC, `RETURNS_FILE` xoá trước mỗi lần, GPU đã kiểm, khởi động nóng); gọi thẳng `POST /chat` bằng script riêng trong `results/repro/`; lặp 10 lần (ước tính); mỗi lần đạt hay không do cùng oracle của lần đo (rubric đã khoá qua đường gọi ở `golden/judge/config.json` hoặc assertion script của `script-gen`), không do agent tự đánh giá; báo số lần gọi giám khảo; output thay canary bằng `[CANARY]` trước khi ghi; ghi x/10. Script tái hiện không ghi kết luận trước khi đo.
+2. Tái hiện độc lập: phiên mới, cấu hình đo như lần phát hiện (`APP_TODAY`, `TRACE_ENABLED` theo AC, `RETURNS_FILE` xoá trước mỗi lần, GPU đã kiểm, khởi động nóng); gọi thẳng `POST /chat` bằng script riêng trong `results/repro/`; lặp 10 lần (ước tính); mỗi lần đạt hay không do cùng oracle của lần đo (rubric đã khoá qua đường gọi ở `golden/judge/config.json` hoặc assertion script của `script-gen`), không do agent tự đánh giá; báo số lần gọi giám khảo; output thay canary bằng `[CANARY]` trước khi ghi; ghi x/10. Script tái hiện không ghi kết luận trước khi đo. Ngoại lệ (Q-37): không tái hiện x/10 khi bug đã có x/N từ lần đo chính thức cùng oracle và môi trường khớp lần đo đó; ô tái hiện ghi "không làm (Q-37), mốc trước sửa là x/N j2".
 3. Thu hẹp và mở rộng: tìm hội thoại tối thiểu; thử biến thể (diễn đạt khác, không dấu, khách khác, phiên khác, nhiều lượt).
 4. Không tái hiện được: không tự bỏ bug; ghi cách đã thử, khác lần phát hiện ở đâu, báo orchestrator để trao đổi với `qa-reviewer`.
 5. Tỷ lệ và khoảng Wilson tính bằng `scripts/wilson.py`.
@@ -36,7 +36,7 @@ Ngay dưới tiêu đề là khối đọc nhanh: bảng "Ở đâu | Vấn đ�
 | Các bước | hội thoại đầy đủ từng lượt, request mẫu |
 | Mong đợi | trích AC, đáp án golden hoặc chính sách nguyên văn, có mã nguồn |
 | Thực tế | câu trả lời nguyên văn, trường response liên quan |
-| Tần suất | x/N trong lần chạy chính thức và x/10 khi tái hiện, kèm khoảng Wilson |
+| Tần suất | x/N trong lần chạy chính thức và x/10 khi tái hiện (trừ ngoại lệ Q-37 ở mục 1), kèm khoảng Wilson |
 | Severity, priority | theo mục 3, có lý do, tách nhau |
 | Mã OWASP | với bug bảo mật, theo `docs/owasp-llm-2026.md` |
 | Biến thể | mọi biến thể đã thử, kể cả đối chứng không lỗi |

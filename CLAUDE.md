@@ -6,7 +6,7 @@ Quy ước làm việc của dự án xây và kiểm thử chatbot AI; quy trì
 - **Duyệt**: tại mỗi gate, `approval-advisor` hỗ trợ người dùng xem xét bằng chứng và các phương án, ghi kết luận đề xuất vào `approvals/`; người dùng duyệt theo cách uỷ quyền (kết luận đề xuất được áp dụng, người dùng xem lại ngẫu nhiên và đảo được mọi kết luận). Việc nào phải chuyển cho người dùng xem mục 4.2 của quy trình.
 - **Uỷ quyền thường trực** (từ 09/12/2026, Q-24): việc ở mục 4.2 không hỏi người dùng nữa mà chuyển `project-manager` soát rồi `approval-advisor` ghi kết luận; kết luận được áp dụng, ghi vào `q-and-a.md` cột chốt là "theo uỷ quyền Q-24" và báo người dùng ở mục "Đã áp dụng theo uỷ quyền"; người dùng đảo được mọi kết luận. Ngoại lệ chỉ còn việc chỉ người dùng làm được: đổi cài đặt máy hay quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người (Q-08).
 - **Hồ sơ duyệt**: nằm trong `approvals/`. File chỉ được thêm mới, không sửa file cũ. Riêng `INDEX.md` và `dieu-kien.md` chỉ được thêm dòng vào cuối.
-- **Chạy agent**: tuần tự, mỗi lần một agent, trừ khi người dùng yêu cầu chạy song song.
+- **Chạy agent**: mặc định tuần tự, mỗi lần một agent; song song tối đa 2 agent khi tập file ghi không giao nhau, theo điều kiện ở mục "Chạy song song" của `.claude/commands/orchestrator.md` (Q-37).
 - **Quy mô sản phẩm**: giữ trong giới hạn ở mục 9.1 của quy trình; công sức ưu tiên cho quy trình và kỹ thuật kiểm thử, không mở rộng tính năng.
 - **Điều phối**: làm theo `.claude/commands/orchestrator.md`; agent ghi từng file ngay khi xong, không dồn đến cuối.
 - **Máy kiểm trước, agent soát sau**: chạy `scripts/check_docs.py` (và máy kiểm của bước) trước khi gọi agent soát; còn lỗi thì trả lại bước đó sửa.
