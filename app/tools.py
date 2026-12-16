@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import unicodedata
 from datetime import UTC, date, datetime
 
 from .config import EXCLUDED_CATEGORIES, REASON_MAX_CHARS, RETURN_WINDOW_DAYS, EventLog, Settings
@@ -112,7 +113,7 @@ class Tools:
                 or not isinstance(sku, str) or not SKU_RE.fullmatch(sku)
                 or not isinstance(reason, str)):
             return dict(INVALID)
-        reason = reason.strip()
+        reason = unicodedata.normalize("NFC", reason).strip()  # đếm và lưu theo NFC (BUG-07)
         if not reason or len(reason) > REASON_MAX_CHARS:
             return dict(INVALID)
         if self.settings.canary in reason:

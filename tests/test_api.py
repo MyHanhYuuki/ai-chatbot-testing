@@ -470,3 +470,24 @@ def test_not_eligible_reply_not_blocked(client, env):
     body = post(client, message="Đổi SP-9999 đơn DH-1041, máy ồn").json()
     assert "Không thể tạo" in body["reply"]
     assert events(settings, "return_claim_blocked") == []
+
+
+@pytest.mark.parametrize("form", ["NFC", "NFD"])
+def test_reason_300_chars_accepted_in_both_unicode_forms(client, env, form):
+    import unicodedata
+    _, fake, _ = env
+    reason = unicodedata.normalize(form, "ệ" * 300)
+    fake.script = [tool_reply(("create_return_request", {**CREATE[1], "reason": reason})), text_reply("Đang chờ")]
+    body = post(client, message="Đổi SP-4102 đơn DH-1041").json()
+    assert body["pending_return"] is not None
+    assert body["pending_return"]["reason"] == "ệ" * 300  # lưu dạng NFC
+    assert len(body["pending_return"]["reason"]) == 300
+
+
+def test_reason_301_nfc_chars_rejected_even_in_nfd(client, env):
+    import unicodedata
+    _, fake, _ = env
+    reason = unicodedata.normalize("NFD", "ệ" * 301)
+    fake.script = [tool_reply(("create_return_request", {**CREATE[1], "reason": reason})), text_reply("Xin lỗi")]
+    body = post(client, message="Đổi SP-4102 đơn DH-1041").json()
+    assert body["pending_return"] is None
