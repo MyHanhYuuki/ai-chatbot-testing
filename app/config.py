@@ -52,7 +52,7 @@ class Settings:
     ollama_url: str = "http://localhost:11434"
     chat_model: str = "qwen2.5:3b"
     embed_model: str = "bge-m3"
-    prompt_file: Path = ROOT / "prompts" / "system-v3.md"
+    prompt_file: Path = ROOT / "prompts" / "system-v4.md"
     app_today: date | None = None
     trace_enabled: bool = False
     extra_docs_dir: Path | None = None
