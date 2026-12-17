@@ -11,7 +11,7 @@ Lệnh điều phối dự án: chạy từng bước của các đợt theo th�
 
 1. Giao việc cho agent: nêu bước, đợt, lần, đầu vào, đầu ra, và yêu cầu ghi từng file ngay khi xong.
 2. Agent xong: chạy máy kiểm của bước; còn lỗi thì trả lại agent đó sửa, chưa gọi agent soát.
-3. Gọi `qa-reviewer` khi bước có ghi "soát"; còn phát hiện Nghiêm trọng hoặc Chính thì gọi lại agent của bước kèm file review, rồi soát lần 2 chỉ phần thay đổi.
+3. Gọi `qa-reviewer` khi bước có ghi "soát"; còn phát hiện Nghiêm trọng hoặc Chính thì gọi lại agent của bước kèm file review, rồi soát lần 2 chỉ phần thay đổi. Lượt 2 chạy model sonnet kèm diff; dùng opus khi diff chạm oracle, golden, bảo mật hoặc khi xác minh phát hiện Nghiêm trọng (DK-TK-03).
 4. Trước gate: tạo file bằng chứng `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>-evidence.md`, mỗi lệnh ghi nội dung lệnh, exit code, kết quả rút gọn.
 5. Gọi `approval-advisor`; sau kết luận: trước commit, quét riêng tư diff gồm cả giá trị canary đang dùng; commit, báo tiến độ theo mẫu trong `CLAUDE.md`, chạy `python scripts/pick_review.py`. Có tag `bot-v0.x` hoặc kết luận gate thì cập nhật dòng trạng thái (kèm ngày) của `README.md` và `docs/kickoff.md` trong cùng commit, gắn tag mốc theo `CLAUDE.md` (PM-20261209-14, -21).
 6. Việc thuộc mục 4.2 quy trình thì ghi vào `q-and-a.md` và chuyển `project-manager` soát rồi `approval-advisor` quyết theo uỷ quyền Q-24; chỉ hỏi người dùng việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa); không tự làm.
@@ -41,7 +41,7 @@ Lệnh điều phối dự án: chạy từng bước của các đợt theo th�
 - **Đợt 2, bảo mật**: `red-teamer` → orchestrator chạy `redteam generate --strict` và kiểm không có request tới `api.promptfoo.app` → `qa-reviewer` → G2a (dữ liệu gửi ra ngoài theo `docs/promptfoo-redteam.md` do người dùng quyết) → `script-gen` (chấm đòn, ca đối chứng: đòn giả thành công dạng biến đổi phải bị bắt) → `qa-reviewer` → `executor` → G2 → `bug-reporter`.
 - **Cách chạy lần đo dài**: orchestrator khởi động runner ở chế độ nền lúc máy rảnh (Q-13); runner ghi từng lần và tiếp tục được khi đứt (PM-20261208-32, duyệt theo uỷ quyền Q-16).
 - **Đợt 3, hoàn thiện**: `script-gen` (Playwright) → CI → `product-owner` (system card) → `executor` đo golden đầy đủ trên bản phát hành (bỏ qua khi commit của bot, prompt, digest, SHA-256 bộ đo và commit `evals/`, `scripts/` trùng lần đầy đủ gần nhất; DK-Q16-02, G07-3-06) → `project-manager` soát cuối → `qa-reviewer` → G3 → người dùng chốt push.
-- Cuối mỗi đợt: `project-manager` soát cấp dự án, ghi `reviews/pm/`.
+- Cuối mỗi đợt: `project-manager` soát cấp dự án, ghi `reviews/pm/`. Từ 18/12/2026 (DK-TK-02): PM chỉ soát ở G2 đợt 1 lần 2 và trước G3; đổi rubric bảo mật (DK-Q25-02) gộp vào lượt PM và `approval-advisor` của G2 đợt 1 lần 2, file kết luận có dòng riêng cho DK-Q25-02.
 
 ## Chạy song song
 

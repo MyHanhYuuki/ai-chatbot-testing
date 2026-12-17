@@ -69,6 +69,7 @@ Những việc không dùng agent:
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   (Q-37: vòng 1 gộp bug gọi tool cùng B-01, B-04, B-07; không tái hiện x/10, thay bằng kiểm môi trường so với j2 và biến thể ngoài golden sau sửa; 1 điểm soát gộp trước đo bot-v0.4; vòng cuối dùng đo golden đầy đủ làm đo xác nhận khi đủ điều kiện)
+  (giảm token 18/12/2026, DK-TK-02: bỏ lượt PM trước đo bot-v0.4; đổi rubric bảo mật DK-Q25-02 gộp vào lượt PM và approval-advisor của G2 đợt 1 lần 2; không có lượt PM riêng cuối đợt 2)
   (Q-38: giữ qwen2.5:3b; bot-v0.4 gồm cả B-05, đo golden đầy đủ 1 lần làm đo xác nhận, không có vòng sửa 2 ở đợt 1; bug do giới hạn model xét Deferred từng bug ở G2 lần 2, giữ x/N)
 
 Đợt 2 – BẢO MẬT
@@ -103,6 +104,8 @@ Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới thực hi�
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
 
 Từ 09/12/2026 (Q-24), các việc dưới đây được người dùng uỷ quyền thường trực: `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được. Ngoại lệ: việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người).
+
+Việc nhỏ (không đổi oracle, phạm vi, ngân sách; không hạ mức hay bác phát hiện; không dính bảo mật, pháp lý, công khai; không do `approval-advisor` tự đề xuất; không phải điều kiện quá hạn) bỏ lượt `project-manager` soát và file kết luận riêng: `approval-advisor` ghi 1 dòng vào `approvals/dieu-kien.md` hoặc `q-and-a.md`, nêu tiêu chí đã thoả; vẫn báo người dùng và vẫn vào tập `pick_review.py` (DK-TK-01).
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief, hoặc đổi quy tắc dự án và định nghĩa agent.
