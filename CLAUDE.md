@@ -44,6 +44,11 @@ Phần nào không có nội dung thì bỏ hẳn.
 - **Mở đầu file**: ngay sau `# Tiêu đề` là 1 câu nói file dùng để làm gì, tiếp theo là 3–6 dòng `- **Nhãn**: giá trị`. Chi tiết đặt trong các mục `##` bên dưới.
 - **Trình bày**: mỗi dòng một ý. Từ 3 ý trở lên thì dùng danh sách. Không dùng emoji hay icon.
 - **Cách viết**: chỉ mô tả nội dung. Không viết theo kiểu nhắm tới một đối tượng người đọc. Mục hỏi đáp đặt tên là "Câu hỏi liên quan".
+- **Giọng văn**: tài liệu lưu trữ chuyên nghiệp, đọc và chia sẻ được với nhóm và người ngoài dự án (người dùng yêu cầu 18/12/2026).
+  - Trình bày khách quan, câu hoàn chỉnh; nêu lý do bằng nguyên lý, khái niệm hoặc chuẩn, không bằng lời dặn hay câu mệnh lệnh.
+  - Không viết kiểu hội thoại hay ghi chú cá nhân: không xưng "tôi", "bạn", không "nhớ là", "lưu ý nhé", không kể lại diễn biến trao đổi.
+  - Mã nội bộ (Q-, DK-, PM-, ...) không thay cho nội dung: câu vẫn đọc hiểu được khi bỏ mã, mã đặt trong ngoặc làm nguồn tra cứu.
+  - Thuật ngữ chuyên môn giải thích ở lần xuất hiện đầu hoặc dẫn tới bảng thuật ngữ.
 - **Nguồn**: kiến thức về chuẩn, công cụ và giá phải có nguồn chính thức. Phần tự diễn giải phải ghi nhãn "diễn giải". Mọi con số phải được kiểm bằng lệnh.
 - **Nhật ký AI**: AI có sai sót hoặc có quyết định quan trọng về quy trình thì thêm mục vào `docs/ai-log.md`.
 - **Đồng bộ agent và quy trình**: đổi `.claude/agents/*.md` hoặc `.claude/commands/*.md` thì cập nhật mục 2–3 của quy trình trong cùng commit; file agent mới qua một lượt soát trước khi dùng.
