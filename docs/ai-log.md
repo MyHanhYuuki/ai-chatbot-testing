@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 14 (#1 đến #14).
+- **Số mục**: 15 (#1 đến #15).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -25,3 +25,4 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 12 | 09/12/2026 | Đưa `.env.example` lên `main` khi nhánh `fix/bot-v0-2` chưa gộp | Cherry-pick 2 commit `.env.example` của nhánh sang `main`, sau đó merge cả nhánh | Mỗi commit có 2 bản trên `main`, 2 tiêu đề trùng trong lịch sử (`approvals/dot-0/gop-y-20261209-evidence.md` mục 3); người đọc bên ngoài thấy lịch sử rối | Không viết lại lịch sử (CLAUDE.md); đề xuất quy tắc không cherry-pick commit của nhánh còn mở, gộp nhánh đã rẽ bằng `--no-ff` (PM-20261209-15, người dùng duyệt 09/12/2026 ở Q-21, ghi vào `CLAUDE.md` mục Git) |
 | 13 | 11/12/2026 | Đưa 20 mẫu kappa vào chat cho người dùng chấm | Diễn giải lại luật nhóm `claims-return-created` giữa chừng khi thấy ghi chú của người dùng nói về chính sách | Người dùng đổi mẫu 6, 13 từ FAIL sang PASS; kappa 0,604 với nhãn cuối, 0,394 với nhãn ban đầu; lời giải thích có thể đã kéo nhãn về phía rubric, tức làm phép đo người-giám khảo kém độc lập | `qa-reviewer` phát hiện (G10-1-04); ghi cả 2 số và trình tự vào `results/baseline-20261209-1442-j2/kappa-20.md`; sửa phiếu cho rõ chiều PASS/FAIL trước 30 mẫu còn lại; trong lúc người dùng chấm, orchestrator chỉ đưa nội dung phiếu, không diễn giải thêm |
 | 14 | 16/12/2026 | Sửa B-02a (bot không gọi `create_return_request`) và tối ưu đợt 1 | `bot-dev` thăm dò 9 biến thể prompt và tool × 5 lần; PM đề xuất gộp vòng, đổi model, song song | Sửa prompt và mô tả tool không giúp được: `qwen2.5:3b` gọi đúng 5/5 khi chỉ có tool tạo, 0/5 ở 8/9 biến thể còn lại; tiếp tục sửa prompt sẽ tốn vòng mà không có kết quả | Dừng sửa prompt gọi tool; thử model chat mới qua cổng khả thi (DK-Q37-01); bỏ tái hiện x/10, cho chạy song song tối đa 2 agent có điều kiện (Q-37, `approvals/dot-1/toi-uu-dot-1-20261216.md`) |
+| 15 | 16–18/12/2026 | Thử đổi model chat (`qwen3:4b`) để sửa B-02a | `bot-dev` đo cổng khả thi; orchestrator điều phối | Bước kéo dài vì không lường trước vướng của máy (Ollama app bật lại server chạy CPU, RAM trống khoảng 1,4 GB, lệnh bị chặn quyền) và giao việc không có quy tắc dừng sớm; model trượt độ trễ p50 133 giây; người dùng thấy đồ án phức tạp dần | Người dùng quyết dừng hướng đổi model (Q-38); giao việc có khung thời gian, dừng ở tiêu chí trượt đầu tiên, kiểm điều kiện máy trước khi chạy; PM rút gọn kế hoạch còn 19 bước |

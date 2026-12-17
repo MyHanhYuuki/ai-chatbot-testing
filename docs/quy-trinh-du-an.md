@@ -7,7 +7,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: cập nhật 16/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10), đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (13 bug), đang ở vòng sửa 1 gộp và thử model chat mới qua cổng khả thi (Q-37); quyết định của người dùng ghi ở `q-and-a.md`.
+- **Trạng thái**: cập nhật 18/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10), đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (13 bug), giữ `qwen2.5:3b` (Q-38, B-02a là giới hạn đã biết của model), đang đóng gói `bot-v0.4` theo kế hoạch `reviews/pm/20261218-ke-hoach-con-lai.md`; quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -69,6 +69,7 @@ Những việc không dùng agent:
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   (Q-37: vòng 1 gộp bug gọi tool cùng B-01, B-04, B-07; không tái hiện x/10, thay bằng kiểm môi trường so với j2 và biến thể ngoài golden sau sửa; 1 điểm soát gộp trước đo bot-v0.4; vòng cuối dùng đo golden đầy đủ làm đo xác nhận khi đủ điều kiện)
+  (Q-38: giữ qwen2.5:3b; bot-v0.4 gồm cả B-05, đo golden đầy đủ 1 lần làm đo xác nhận, không có vòng sửa 2 ở đợt 1; bug do giới hạn model xét Deferred từng bug ở G2 lần 2, giữ x/N)
 
 Đợt 2 – BẢO MẬT
   red-teamer → máy kiểm cấu hình (redteam generate --strict) → qa-reviewer → G2a (kế hoạch tấn công)
@@ -189,7 +190,7 @@ Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
 | Giám khảo LLM chấm sai | `test-impl`, người dùng (chấm) | Kappa dưới 0,6 ở lần chấm khoảng 20 mẫu đầu | Giám khảo khác họ model với bot, chấm nhị phân, rubric khoá ở G1, kappa bước đầu ở baseline (Q-08) |
 | Kết quả dao động nên khó kết luận | `executor` | Khoảng Wilson rộng hơn 30 điểm ở chỉ số chính | Chạy lặp, báo theo khoảng tin cậy; ngưỡng chính thức chốt sau baseline |
 | Thời gian chạy đo vượt lịch | Orchestrator | Một lần chạy golden đầy đủ quá 3 giờ | Đo độ trễ trước G1 (DK-G0-09), chọn N và cỡ tập theo số đo, chạy dài vào lúc máy rảnh |
-| Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, p50 lượt có ngữ cảnh quá 30 giây, hoặc lệnh đo chạy nền bị Claude Code dừng vì máy thiếu RAM (baseline 09/12/2026 bị dừng 2 lần, PM-20261209-30) | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ; model chat mới phải qua cổng khả thi (nạp cùng `bge-m3`, p50 ≤ 30 giây, DK-Q37-01) |
+| Máy không đủ RAM, model chậm | `bot-dev` | Model không nạp được, p50 lượt có ngữ cảnh quá 30 giây, hoặc lệnh đo chạy nền bị Claude Code dừng vì máy thiếu RAM (baseline 09/12/2026 bị dừng 2 lần, PM-20261209-30) | Đã chuyển `qwen2.5:3b`; chỉ giữ 1 model chat và `bge-m3` trong bộ nhớ; thử `qwen3:4b` 16/12/2026 trượt độ trễ (p50 133 giây) và đẩy `bge-m3` khỏi bộ nhớ, nên giữ model 3B (Q-38) |
 | Chạy song song lẫn commit hoặc thiếu RAM | Orchestrator | 2 agent ghi cùng file, commit lẫn việc của nhau, hoặc job Ollama bị dừng khi có agent khác chạy | Tối đa 2 agent, tập file ghi không giao nhau, agent thứ hai trong `git worktree` riêng, tối đa 1 việc dùng Ollama mỗi lúc (Q-37) |
 | Phiên làm việc đứt giữa chừng, mất công của agent | Orchestrator | Agent dừng trước khi ghi file (ai-log #5) | Agent ghi từng file ngay khi xong; lệnh điều phối có mục "Tiếp tục" suy trạng thái từ file |
 | Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
