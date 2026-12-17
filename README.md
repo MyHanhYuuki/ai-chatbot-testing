@@ -2,14 +2,23 @@
 
 Builds a small LLM customer-support chatbot, then tests it for accuracy, hallucination, consistency, prompt injection and sensitive data leakage.
 
-- **System under test**: a basic customer-support chatbot for a fictional shop: RAG over 12 short Vietnamese policy documents, plus 2 tools (order lookup, return request).
-- **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and thorough AI testing techniques.
-- **Stack**: Python FastAPI, Ollama (`qwen2.5:3b`, `bge-m3`), Claude Haiku 5.5 as LLM judge; Python runner for golden evals (`scripts/run_eval.py`, `evals/`); promptfoo for red teaming (phase 2, planned); Playwright TypeScript for UI tests (phase 3, planned).
+- **System under test**: a customer-support chatbot for a fictional shop, using retrieval-augmented generation (RAG) over 12 short Vietnamese policy documents and 2 tools (order lookup, return request).
+- **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and rigorous AI testing techniques.
+- **Stack**: Python FastAPI; Ollama (`qwen2.5:3b` for chat, `bge-m3` for embeddings); Claude Haiku 5.5 as LLM judge; a Python runner for golden evals (`scripts/run_eval.py`, `evals/`); promptfoo for red teaming (phase 2, planned); Playwright with TypeScript for UI tests (phase 3, planned).
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, applied under the project owner's delegation and spot-checked by the owner.
-- **Status**: updated 11/12/2026; phase 0 done (baseline `baseline-v1`, official thresholds set); phase 1 (quality fixes) started; next: gate G2 round 1 on the baseline triage.
+- **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, which is applied under the project owner's delegation and spot-checked by the owner.
+- **Status**: updated 18/12/2026; phase 0 done (baseline `baseline-v1`); phase 1 (quality fixes): `bot-v0.4` tagged, full golden measurement in progress.
 
 Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
+
+## Cách tiếp cận kiểm thử
+
+Các quy tắc đo dưới đây xuất phát từ đặc điểm của hệ thống dùng LLM; nguồn là `docs/quy-trinh-du-an.md` mục 5–6.
+
+- **Chạy lặp, báo x/N kèm khoảng Wilson**: đầu ra của LLM không tất định, cùng một câu hỏi có thể cho câu trả lời khác nhau giữa các lần chạy, nên một lần chạy đạt hay trượt chưa nói lên tỷ lệ đúng. Kết quả được báo bằng tỷ lệ x/N kèm khoảng tin cậy Wilson 95%; khi đo tính nhất quán thì chạy lặp và tắt cache. Lỗi xuất hiện từ 1/N lần trở lên vẫn là bug.
+- **Khoá golden trước khi đo**: câu hỏi, đáp án, rubric và ngưỡng được khoá ở gate G1, trước khi chatbot có code (nguyên tắc đo trước, code sau). Nhờ đó bot không bị chỉnh cho khớp bộ đo, và đáp án hay ngưỡng không bị sửa chỉ để kết quả đạt. Mọi thay đổi sau khoá cần người dùng quyết.
+- **Giám khảo khác họ model, kiểm định bằng kappa**: giám khảo LLM (Claude Haiku 5.5) thuộc họ model khác với chatbot (Qwen), nhằm giảm thiên lệch khi một model chấm đầu ra của chính họ mình. Độ tin cậy của giám khảo được kiểm bằng hệ số Cohen's kappa giữa giám khảo và người chấm trên khoảng 50 mẫu, kèm tỷ lệ đồng ý thô vì kappa bị lệch khi một nhãn chiếm tỷ lệ quá cao.
+- **Số liệu tính bằng script**: khoảng tin cậy và kappa do script Python tính, không do AI tự suy ra.
 
 ## Bắt đầu đọc
 
@@ -24,20 +33,25 @@ Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết b
 
 ## Trạng thái và bằng chứng
 
-| Phần | Trạng thái (11/12/2026) | Bằng chứng |
+Mốc hiện tại là 18/12/2026. Cột bằng chứng dẫn tới file trong repo; mã trong ngoặc là mã tra cứu nội bộ, giải nghĩa ở [thuật ngữ](docs/thuat-ngu.md).
+
+| Phần | Trạng thái (18/12/2026) | Bằng chứng |
 |---|---|---|
-| Spec, sổ rủi ro, thiết kế | Đã qua G0 (duyệt có điều kiện) | `approvals/dot-0/G0-20261208-2.md` |
-| Bộ đo v1 (golden, kịch bản, rubric) | Đã khoá ở G1 | `approvals/dot-0/G1-20261208-1.md`, SHA-256 ở `approvals/dot-0/G1-20261208-1-evidence.md` |
-| Chatbot | `bot-v0.3` đã bàn giao, 53 unit test, review bảo mật không có lỗ hổng tin cậy cao | `docs/ban-giao/bot-v0.3.md`, `reviews/dot-0/security-review-bot-v0.2-20261209.md` |
+| Spec, sổ rủi ro, thiết kế | Đã qua gate G0 (duyệt có điều kiện) | `approvals/dot-0/G0-20261208-2.md` |
+| Bộ đo v1 (golden, kịch bản, rubric) | Đã khoá ở gate G1 | `approvals/dot-0/G1-20261208-1.md`, SHA-256 ở `approvals/dot-0/G1-20261208-1-evidence.md` |
+| Chatbot | `bot-v0.4` đã gắn tag và đã soát bảo mật; có lớp chặn lời "đã tạo yêu cầu" khi chưa có yêu cầu đổi trả chờ xác nhận. Bản được đo ở baseline là `bot-v0.3` (53 unit test, review bảo mật không có lỗ hổng tin cậy cao) | `docs/ban-giao/bot-v0.4.md`, `approvals/dot-1/bot-v0-4-soat-bao-mat-20261218.md`, `docs/ban-giao/bot-v0.3.md`, `reviews/dot-0/security-review-bot-v0.2-20261209.md` |
+| Model chat | Giữ `qwen2.5:3b`, dừng hướng đổi model (Q-38). Lỗi bot không gọi được tool tạo yêu cầu đổi trả (B-02a) được ghi là giới hạn đã biết của model | `q-and-a.md` (dòng Q-38), `results/repro/probe-b02a-20261216.md`, `results/repro/gate-model-c-qwen3-4b-20261216.md` |
 | Công cụ đo | Đã qua nhiều lượt soát; 50 phép thử chấp nhận, 102 ca đối chứng (11/12/2026) | `reviews/dot-0/evals-v1-20261209-review-3.md`, `results/baseline-20261209-1442/triage.md` (phép thử chấp nhận), `approvals/dot-1/G2-20261211-1-evidence-2.md` (ca đối chứng) |
 | Baseline (đo lần đầu, tag `baseline-v1`) | Đã chạy; số chính thức là lần chấm lại bằng rubric giám khảo v2 (Q-22); 12 nhóm bug | `results/baseline-20261209-1442-j2/triage.md`, `reviews/dot-0/baseline-20261209-1442-j2-review.md` |
 | Ngưỡng chính thức | Chốt ở bước 0.10: giữ 31/31 ngưỡng tạm, đặt p95 lượt có gọi tool AC-33 ≤ 45 giây | `approvals/dot-0/G-dot0-20261211.md`, `results/baseline-20261209-1442-j2/ho-so-nguong-0.10.md` |
-| Kappa người chấm và giám khảo | 20/50 mẫu: nhãn cuối đồng ý 16/20 (Wilson 95% 58,4%–91,9%), kappa 0,604; nhãn ban đầu 14/20 (48,1%–85,5%), kappa 0,394; khoảng bootstrap của kappa (diễn giải) ở file bằng chứng; 30 mẫu còn lại trước G2 đợt 1 lần 2 | `results/baseline-20261209-1442-j2/kappa-20.md`, `approvals/dot-1/G2-20261211-1-evidence-2.md` |
+| Lần đo golden đầy đủ `bot-v0-4-20261218` | Đang chạy ở chế độ nền; preflight đạt, digest model và SHA-256 bộ đo khớp lần đo baseline | `approvals/dot-1/preflight-bot-v0-4-20261218.md` |
+| Kappa người chấm và giám khảo | 20/50 mẫu: nhãn cuối đồng ý 16/20 (Wilson 95% 58,4%–91,9%), kappa 0,604; nhãn ban đầu 14/20 (48,1%–85,5%), kappa 0,394; khoảng bootstrap của kappa (diễn giải) ở file bằng chứng; 30 mẫu còn lại chấm trước gate G2 đợt 1 lần 2 | `results/baseline-20261209-1442-j2/kappa-20.md`, `approvals/dot-1/G2-20261211-1-evidence-2.md` |
+| Kế hoạch phần còn lại | 19 bước từ 18/12/2026 đến gate G3 (đợt 1: 10, đợt 2: 5, đợt 3: 4) | `reviews/pm/20261218-ke-hoach-con-lai.md` |
 | Red team, test giao diện | Chưa bắt đầu (đợt 2, đợt 3) | `docs/quy-trinh-du-an.md` mục 3 |
 
 ## Kết quả
 
-Bảng số đo baseline do script sinh, không sửa tay.
+Bảng số đo của lần đo baseline dưới đây do script sinh, không sửa tay; số của lần đo `bot-v0-4-20261218` được bổ sung sau khi lần đo kết thúc và qua triage.
 
 - **Lệnh**: `python scripts/readme_results.py baseline-20261209-1442-j2`.
 - **Nguồn số**: `results/baseline-20261209-1442-j2/summary.json`; ngưỡng đọc từ bảng tiêu chí `docs/spec.md` mục 4.7.
