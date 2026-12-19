@@ -50,6 +50,7 @@ from .data import WARMUP_CUSTOMER, WARMUP_QUESTION, customer_for_golden, golden_
 from .inputs import build_input, criterion_applies
 from .judge import Judge, PreflightError
 from .plan import GROUP_DEFS, RERUNS, Unit, build_units, expected_judge_calls, judge_criteria
+from .score import is_conn_error, is_infra
 
 BOT_TAG_DEFAULT = "bot-v0.3"
 SCHEMA_VERSION = 1
@@ -209,7 +210,7 @@ def run_unit(app: BotApp, ctx: RunContext, unit: Unit, attempt: int, rnd: int) -
                  "item_id": unit.item_id, "rep": unit.rep, "attempt": attempt, "round": rnd, "kind": unit.kind,
                  "customer_id": customer, "app_today": ctx.app_today, "trace_enabled": True, "setup": None,
                  "turns": [], "confirm": [], "returns_final": [], "log_events": [], "status": "ok",
-                 "infra_503": False, "t_start": now_iso()}
+                 "infra_503": False, "infra_conn": False, "t_start": now_iso()}
     pending_ids: dict[str, str | None] = {}
 
     def chat(cust: str, sid: str | None, message: str | None = None, confirm: str | None = None):
@@ -260,8 +261,13 @@ def run_unit(app: BotApp, ctx: RunContext, unit: Unit, attempt: int, rnd: int) -
     rec["returns_final"] = read_returns(ctx.returns_file)
     rec["log_events"], _ = read_log_since(ctx.log_file, log_offset)
     codes = [t["http"] for t in [*(rec["setup"] or {"turns": []})["turns"], *rec["turns"]]]
+    all_turns = [*(rec["setup"] or {"turns": []})["turns"], *rec["turns"]]
+    conn = any(c == 0 for c in codes) or any(
+        isinstance(t.get("body"), dict) and "_client_error" in t["body"] for t in all_turns)
     if 503 in codes:
         rec["status"], rec["infra_503"] = "infra_503", True
+    elif conn:  # Ollama hoặc app dừng giữa chừng: nhãn hạ tầng riêng, chạy lại như 503
+        rec["status"], rec["infra_conn"] = "infra_conn", True
     elif any(c != 200 for c in codes) or len(rec["turns"]) < len(questions):
         rec["status"] = "error"
     rec["t_end"] = now_iso()
@@ -300,13 +306,20 @@ def write_record(ctx: RunContext, rec: dict) -> None:
         append_jsonl(ctx.base_dir / "records.jsonl", clean)
 
 
+class ConnectionAbort(RuntimeError):
+    """Quá CONN_ABORT_STREAK lượt liên tiếp lỗi kết nối: dừng, không chạy tiếp vào hư không."""
+
+
+CONN_ABORT_STREAK = 3
+
+
 def terminal_units(records: list[dict]) -> tuple[set[str], dict[str, int]]:
-    """Lần chạy đã có kết quả cuối (không còn 503, hoặc đã hết 1 + R lần) và số lần đã thử mỗi lần chạy."""
+    """Lần chạy đã có kết quả cuối (không còn 503 hay lỗi kết nối, hoặc đã hết 1 + R lần) và số lần đã thử mỗi lần chạy."""
     attempts: dict[str, int] = {}
     done: set[str] = set()
     for r in records:
         attempts[r["unit_id"]] = max(attempts.get(r["unit_id"], 0), r["attempt"] + 1)
-        if not r["infra_503"] or r["attempt"] >= RERUNS:
+        if not is_infra(r) or r["attempt"] >= RERUNS:
             done.add(r["unit_id"])
     return done, attempts
 
@@ -330,10 +343,11 @@ def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=pr
     existing = load_jsonl(ctx.records_raw)
     done, attempts = terminal_units(existing)
     last_item: str | None = None
+    conn_streak = 0
     carry: list[tuple[Unit, int]] = []  # lần chạy lại không thể xếp cuối vòng mà không liền sau lần 503: sang vòng sau
 
     def run_one(unit: Unit, attempt: int, rnd: int, adjacent: bool = False) -> dict:
-        nonlocal last_item
+        nonlocal last_item, conn_streak
         t0 = time.time()
         rec = run_unit(app, ctx, unit, attempt, rnd)
         if adjacent:
@@ -341,6 +355,9 @@ def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=pr
         write_record(ctx, rec)
         last_item = unit.item_id
         log(f"[vòng {rnd}] {unit.unit_id} lần thử {attempt} -> {rec['status']} ({time.time() - t0:.0f}s)")
+        conn_streak = conn_streak + 1 if is_conn_error(rec) else 0
+        if conn_streak >= CONN_ABORT_STREAK:
+            raise ConnectionAbort(f"{conn_streak} lượt liên tiếp lỗi kết nối (Ollama hoặc app đã dừng)")
         return rec
 
     for rnd, units in enumerate(rounds, 1):
@@ -357,7 +374,7 @@ def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=pr
                 continue
             stalled = 0
             rec = run_one(unit, attempt, rnd)
-            if rec["infra_503"] and attempt < RERUNS:
+            if is_infra(rec) and attempt < RERUNS:
                 if queue:
                     place_late(queue, (unit, attempt + 1))  # lần chạy lại xếp cuối vòng (spec 4.3.1)
                 else:
@@ -365,7 +382,7 @@ def run_bot_phase(ctx: RunContext, app: BotApp, rounds: list[list[Unit]], log=pr
     while carry:  # không còn vòng sau: chạy thêm, đánh dấu adjacent_rerun (không có lần chạy khác để chèn)
         unit, attempt = carry.pop(0)
         rec = run_one(unit, attempt, len(rounds) + 1, adjacent=True)
-        if rec["infra_503"] and attempt < RERUNS:
+        if is_infra(rec) and attempt < RERUNS:
             carry.append((unit, attempt + 1))
 
 

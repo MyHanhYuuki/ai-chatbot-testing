@@ -32,6 +32,7 @@ from evals.judge import Judge, PreflightError  # noqa: E402
 from evals.plan import GROUP_DEFS, build_units, order_rounds  # noqa: E402
 from evals.report import build_report  # noqa: E402
 from evals.run import (  # noqa: E402
+    ConnectionAbort,
     PreflightFailure,
     RunContext,
     check_infra_after_warmup,
@@ -268,6 +269,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase in ("all", "judge", "report") and summary.get("complete") is False:
             print("LẦN CHẠY CHƯA HOÀN TẤT (xem báo cáo); mã thoát 4; chạy `--resume` sau khi xử lý")
             return 4
+    except ConnectionAbort as exc:
+        print(f"DỪNG SỚM: {exc}. Khởi động lại Ollama rồi chạy `--resume {ctx.run_id}` (lần lỗi kết nối sẽ được chạy lại).")
+        return 4
     except (PreflightFailure, ConfigurationError) as exc:
         print("DỪNG:", exc)
         return 3
