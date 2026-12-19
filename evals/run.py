@@ -145,7 +145,10 @@ def new_canary(env: dict) -> tuple[str, str]:
 # --- gói bàn giao (G07-2-01) ---
 def handover_expectation(tag: str) -> dict:
     """prompt_version và digest đầy đủ của model chat theo gói bàn giao của tag (và các gói nền)."""
-    nums = int(tag.rsplit("v0.", 1)[1])
+    m = re.fullmatch(r"bot-v0\.(\d+)(?:-rc\d+)?", tag or "")
+    if not m:
+        raise ValueError(f"bot tag không hợp lệ: {tag!r} (dạng bot-v0.N hoặc bot-v0.N-rcM)")
+    nums = int(m.group(1))
     files = [ROOT / "docs" / "ban-giao" / f"bot-v0.{n}.md" for n in range(nums, 0, -1)]
     out: dict = {"prompt_version": None, "chat_digest": None, "layers": None,
                  "files": [f.name for f in files if f.exists()]}
