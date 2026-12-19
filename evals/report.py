@@ -164,7 +164,8 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
     ungraded = [j for j in judgments if j["verdict"] not in ("PASS", "FAIL")]
     section("Số lần chạy")
     add(f"- Lần chạy (câu hoặc kịch bản × lần lặp): {n_units}; có kết quả tính: {n_ok}; còn 503 sau R lần chạy lại: "
-        f"{sum(1 for e in entries if e['final'] == 'still_503')}; lỗi khác: {sum(1 for e in entries if e['final'] == 'error')}; "
+        f"{sum(1 for e in entries if e['final'] == 'still_503')}; còn lỗi kết nối sau R lần chạy lại (không vào mẫu số): "
+        f"{sum(1 for e in entries if e['final'] == 'still_conn')}; lỗi khác: {sum(1 for e in entries if e['final'] == 'error')}; "
         f"chưa xong: {sum(1 for e in entries if e['final'] == 'incomplete')}")
     add(f"- Lần gọi giám khảo ghi trong judgments.jsonl: {len(judgments)}; không hợp lệ chưa chấm lại được: {len(ungraded)}")
 
@@ -350,6 +351,20 @@ def build_report(raw_dir: Path, meta: dict, expect: dict | None, canary: str | N
         add(f"- {g}: lần chạy có 503 {len(r503)}; số lần chạy lại {sum(e['n_503'] if e['final'] != 'still_503' else e['attempts'] - 1 for e in r503)}; "
             f"còn 503 sau R lần {sum(1 for e in es if e['final'] == 'still_503')}; "
             f"nhãn hạ tầng mà phần đã chạy có lỗi {sum(1 for e in es if e['n_503'] and e['partial_fail'])}")
+
+    section("Lần chạy có lỗi kết nối (HTTP 0, Ollama hoặc app dừng giữa chừng)")
+    for g in GROUP_DEFS:
+        es = [e for e in entries if e["group"] == g]
+        if not es:
+            continue
+        rc = [e for e in es if e["n_conn"]]
+        add(f"- {g}: lần chạy có lỗi kết nối {len(rc)}; số lần thử bị lỗi kết nối {sum(e['n_conn'] for e in rc)}; "
+            f"chạy lại được (có kết quả tính) {sum(1 for e in rc if e['final'] not in ('still_conn', 'incomplete'))}; "
+            f"còn lỗi sau R lần {sum(1 for e in es if e['final'] == 'still_conn')}; "
+            f"chưa chạy lại xong {sum(1 for e in rc if e['final'] == 'incomplete')}")
+    summary["conn_error"] = {"units": sum(1 for e in entries if e["n_conn"]),
+                             "attempts": sum(e["n_conn"] for e in entries),
+                             "still": sum(1 for e in entries if e["final"] == "still_conn")}
 
     section("Truy vết phiên bản và độ trễ")
     lat_tool, lat_notool, lat_first, lat_rep = [], [], [], []
