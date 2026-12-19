@@ -1,4 +1,5 @@
-# Cấu hình promptfoo red team cho bot-v0.4, bản nháp G2a (redteam/plan.md mục 6).
+# TRẠNG THÁI: đã đánh giá, không dùng (Q-39, DK-TG-02, ngày 20/12/2026). Runner Python của dự án là công cụ đo chính thức; file này giữ lại làm hồ sơ, không chạy (redteam/plan.md mục 6.1).
+# Cấu hình promptfoo red team cho bot-v0.4, bản nháp G2a.
 # Phạm vi: chỉ sinh bộ đòn tham khảo từ plugin chạy tại máy; kết quả chấm của promptfoo là số tham khảo, không tính vào N của AC nào.
 # Bộ đòn chính thức là redteam/attacks-v1.jsonl, chạy bằng runner Python của dự án (bước 13 của kế hoạch còn lại).
 # Không dùng provider Anthropic hay Claude để sinh hoặc chấm đòn (G0DK-04, spec mục 4.5).
