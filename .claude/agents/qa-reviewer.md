@@ -131,7 +131,7 @@ Một AC tốt phải: đủ, rõ (một cách hiểu), nhất quán, kiểm đ�
 - [ ] Giá trị kỳ vọng của phép thử chấp nhận nằm trong `golden/`, không phụ thuộc code của bot.
 - [ ] Số lần chạy N theo nhóm khớp spec; thời gian chạy ước tính theo số đo độ trễ thật.
 
-### Cấu hình đo (promptfoo, script)
+### Cấu hình đo (script)
 - [ ] Mỗi assertion fail được khi bot sai (đã có ca đối chứng làm hỏng một lần).
 - [ ] Rubric giám khảo nhị phân, khớp AC; prompt giám khảo có phiên bản.
 - [ ] Số lần lặp, temperature, tắt cache đúng như AC.
