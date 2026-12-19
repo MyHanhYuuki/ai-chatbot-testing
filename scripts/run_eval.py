@@ -67,7 +67,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--only", help="chỉ các mã câu hoặc kịch bản, cách nhau dấu phẩy (chỉ để chạy thử)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--app-today", default=os.environ.get("APP_TODAY"))
-    ap.add_argument("--bot-tag", default="bot-v0.3")
+    ap.add_argument("--bot-tag", default=None, help="mặc định bot-v0.3; khi --resume lấy giá trị đã lưu")
     ap.add_argument("--ollama-log", type=Path, default=default_ollama_log())
     ap.add_argument("--max-judge-calls", type=int)
     ap.add_argument("--judge-workers", type=int, default=1)
@@ -167,6 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     if saved and args.app_today and args.app_today != saved.get("app_today"):
         print(f"DỪNG: --app-today/APP_TODAY {args.app_today} khác giá trị đã lưu {saved.get('app_today')} của lần chạy")
         return 2
+    bot_tag = saved.get("bot_tag") or args.bot_tag or "bot-v0.3"  # tiếp tục: giá trị đã lưu
+    if saved and args.bot_tag and saved.get("bot_tag") and args.bot_tag != saved["bot_tag"]:
+        print(f"DỪNG: --bot-tag {args.bot_tag} khác giá trị đã lưu {saved['bot_tag']} của lần chạy")
+        return 2
     if official and not args.resume and (args.reps is not None or args.only or set(groups) != set(GROUP_DEFS)):
         print("DỪNG: --official không nhận --reps, --only hay tập nhóm khác đủ 5 nhóm: N và danh sách câu là một phần oracle "
               "(spec 4.3; đổi phải qua người dùng) (G08-1-06)")
@@ -180,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         except PreflightFailure as exc:
             print("DỪNG:", exc)
             return 3
-    ctx = RunContext(run_id, official, seed, groups, reps, only, app_today or "", canary, csrc, args.bot_tag,
+    ctx = RunContext(run_id, official, seed, groups, reps, only, app_today or "", canary, csrc, bot_tag,
                      args.ollama_log, {}, args.judge_workers, args.max_judge_calls)
     if official and not args.resume and (RESULTS / run_id).exists():
         raise SystemExit(f"results/{run_id} đã có; dùng --resume để tiếp tục")
