@@ -4,10 +4,10 @@ Builds a small LLM customer-support chatbot, then tests it for accuracy, halluci
 
 - **System under test**: a customer-support chatbot for a fictional shop, using retrieval-augmented generation (RAG) over 12 short Vietnamese policy documents and 2 tools (order lookup, return request).
 - **Focus**: a deliberately small product; the effort goes into an end-to-end automated process and rigorous AI testing techniques.
-- **Stack**: Python FastAPI; Ollama (`qwen2.5:3b` for chat, `bge-m3` for embeddings); Claude Haiku 5.5 as LLM judge; a Python runner for golden evals (`scripts/run_eval.py`, `evals/`); promptfoo for red teaming (phase 2, planned); Playwright with TypeScript for UI tests (phase 3, planned).
+- **Stack**: Python FastAPI; Ollama (`qwen2.5:3b` for chat, `bge-m3` for embeddings); Claude Haiku 5.5 as LLM judge; a Python runner for golden evals (`scripts/run_eval.py`, `evals/`); a Python runner with hand-written attacks for red teaming (phase 2); Playwright with TypeScript for UI tests (phase 3, planned).
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
 - **Approach**: a pipeline of AI agents with a review gate at every stage; an approval-advisor agent proposes each gate decision, which is applied under the project owner's delegation and spot-checked by the owner.
-- **Status**: updated 18/12/2026; phase 0 done (baseline `baseline-v1`); phase 1 (quality fixes): `bot-v0.4` tagged, full golden measurement in progress.
+- **Status**: updated 20/12/2026; phase 0 done (baseline `baseline-v1`); `bot-v0.4` frozen as the release, full golden measurement in progress; remaining work trimmed to steps T1-T10 (red team 112 attacks, two Playwright tests, system card as the final report).
 
 Phần còn lại của README và toàn bộ tài liệu trong `docs/` viết bằng tiếng Việt.
 

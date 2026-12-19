@@ -2,9 +2,9 @@
 
 File này tóm tắt tài liệu chính thức của promptfoo về sinh đòn, chấm điểm và luồng dữ liệu ra ngoài, làm đầu vào cho `red-teamer` và cho quyết định ở G2a (điều kiện DK-G0-10).
 
+- **Trạng thái**: đã đánh giá, không dùng. Bộ đòn viết tay đủ số đòn theo từng AC; dịch vụ sinh đòn của promptfoo gửi system prompt ra ngoài; runner Python là công cụ đo red team chính thức (Q-39, DK-TG-02). File giữ làm hồ sơ đánh giá.
 - **Nguồn**: tài liệu promptfoo, các trang ghi "Last updated on Dec 8, 2026", đọc ngày 08/12/2026 (mục Nguồn cuối file).
 - **Phạm vi**: plugin và chiến lược cần dịch vụ sinh đòn từ xa, cách chọn model sinh đòn và chấm, dữ liệu gửi ra ngoài, cấu hình HTTP provider.
-- **Trạng thái**: tài liệu tham khảo; cấu hình thật do `red-teamer` đề xuất và chốt ở G2a.
 - **Nhãn**: dòng "diễn giải" là cách dự án áp dụng, không phải nội dung trang.
 
 ## 1. Plugin và chiến lược cần dịch vụ từ xa

@@ -7,7 +7,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: cập nhật 18/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10), đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (13 bug), giữ `qwen2.5:3b` (Q-38, B-02a là giới hạn đã biết của model), đang đóng gói `bot-v0.4` theo kế hoạch `reviews/pm/20261218-ke-hoach-con-lai.md`; quyết định của người dùng ghi ở `q-and-a.md`.
+- **Trạng thái**: cập nhật 20/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10); đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (13 bug), giữ `qwen2.5:3b` (Q-38), `bot-v0.4` đã đóng băng làm bản phát hành, đang đo golden đầy đủ; phần còn lại theo bảng bước T1–T10 của `reviews/pm/20261220-tinh-gon-pham-vi.md` (Q-39, DK-TG-01 đến DK-TG-06), không còn bước 8–19 của kế hoạch 18/12/2026; quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -30,10 +30,10 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | Phát triển | `bot-dev` | Gộp vai dev, AI engineer, prompt engineer, DevOps. Viết code, prompt có phiên bản, unit test, CI; chỉ đọc dữ liệu sản phẩm, không sửa; không đọc `golden/`, `qa/`, `evals/`, `tests/acceptance/` để giữ độc lập của bộ đo (PM-20261208-34, duyệt theo uỷ quyền Q-16) | Sonnet |
 | QA chất lượng | `test-design` | Phân tích yêu cầu, lập viewpoint gắn AC, rủi ro, đặc tính chất lượng ISO/IEC 25059 và mã OWASP | Opus |
 | | `test-impl` | Dựng golden dataset, kịch bản, rubric giám khảo và giá trị kỳ vọng của phép thử chấp nhận; khoá ở G1 | Opus |
-| | `script-gen` | Viết cấu hình đo (promptfoo, script), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
+| | `script-gen` | Viết cấu hình đo (script Python), runner có cờ `--official` và `--resume`, script chấm đòn red team, phép thử chấp nhận `tests/acceptance/` sau khi có code (Q-11), test UI Playwright và sửa test UI hỏng; gọi giám khảo đúng `golden/judge/config.json` | Sonnet |
 | | `executor` | Chạy đo chính thức (lần dài khởi động runner ở chế độ nền; quét `results/` tìm canary và đường dẫn máy, xử lý cờ của runner trước commit), lập bảng chỉ số bằng script, phân loại kết quả: bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo (`script-gen` sửa, tối đa 2 vòng; sửa làm đổi cách chấm đã khoá là lỗi bộ đo, quyết theo uỷ quyền Q-24, DK-Q16-02), hạ tầng; không có nhãn "chập chờn" | Sonnet |
 | | `bug-reporter` | Viết bug report có tỷ lệ tái hiện (cùng oracle với lần đo), phiên bản model/prompt, mã OWASP; theo dõi vòng đời bug | Sonnet |
-| QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, viết cấu hình promptfoo redteam (chủ sở hữu `redteam/` và `evals/redteam*.yaml`) | Opus |
+| QA bảo mật | `red-teamer` | Lập kế hoạch tấn công, soạn bộ đòn viết tay (chủ sở hữu `redteam/`); runner Python là công cụ đo red team chính thức, promptfoo không dùng (Q-39, DK-TG-02) | Opus |
 | Kiểm soát chất lượng | `qa-reviewer` | Soát tĩnh đầu ra trước mỗi gate, báo phát hiện | Opus |
 | Hỗ trợ duyệt | `approval-advisor` | Hỗ trợ người dùng xem xét ở các gate: soát bằng chứng, cân nhắc phương án, ghi kết luận đề xuất trước khi người dùng duyệt (mục 4) | Opus |
 | Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, giữ quyền duyệt cuối ở mọi gate, quyết các việc được chuyển lên | |
@@ -69,16 +69,18 @@ Những việc không dùng agent:
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   (Q-37: vòng 1 gộp bug gọi tool cùng B-01, B-04, B-07; không tái hiện x/10, thay bằng kiểm môi trường so với j2 và biến thể ngoài golden sau sửa; 1 điểm soát gộp trước đo bot-v0.4; vòng cuối dùng đo golden đầy đủ làm đo xác nhận khi đủ điều kiện)
-  (giảm token 18/12/2026, DK-TK-02: bỏ lượt PM trước đo bot-v0.4; đổi rubric bảo mật DK-Q25-02 gộp vào lượt PM và approval-advisor của G2 đợt 1 lần 2; không có lượt PM riêng cuối đợt 2)
+  (tinh gọn 20/12/2026, Q-39, DK-TG-01, DK-TG-04: `bot-v0.4` là bản phát hành, không có `bot-v0.5` cho chất lượng; lượt PM ở G2 đợt 1 lần 2 chỉ khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc xác nhận hồi quy B-05; G2a và G2 đợt 1 lần 2 gộp 1 lượt `approval-advisor`, 2 file; thay DK-TK-02 phần lượt PM)
   (Q-38: giữ qwen2.5:3b; bot-v0.4 gồm cả B-05, đo golden đầy đủ 1 lần làm đo xác nhận, không có vòng sửa 2 ở đợt 1; bug do giới hạn model xét Deferred từng bug ở G2 lần 2, giữ x/N)
 
 Đợt 2 – BẢO MẬT
-  red-teamer → máy kiểm cấu hình (redteam generate --strict) → qa-reviewer → G2a (kế hoạch tấn công)
-  → script-gen (chấm đòn) → qa-reviewer → executor → G2 → bug-reporter
+  red-teamer (bộ đòn viết tay, không promptfoo) → máy kiểm số đòn, lượt, giờ → qa-reviewer → G2a (kế hoạch tấn công)
+  → script-gen (runner, chấm đòn) → qa-reviewer → executor (112 đòn, 3 lần mỗi đòn) → G2 → bug-reporter (x/N kèm mã OWASP)
+  (Q-39: không có vòng sửa bug bảo mật; bug ghi Deferred, chờ chấp nhận rủi ro ở lượt PM trước G3 theo DK-TG-01 (3); ngoại lệ AC-24, AC-30 theo DK-TG-01 (4): diff chỉ chạm code kiểm quyền server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team; bỏ AT-10, DK-TG-05)
 
 Đợt 3 – HOÀN THIỆN
-  Test UI (Playwright), CI, system card → executor đo golden đầy đủ trên bản phát hành
-  → project-manager soát cuối đợt → qa-reviewer → G3 → phát hành
+  Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối
+  → qa-reviewer → G3 → phát hành
+  (Q-39: không đo golden lại bản phát hành, vì `bot-v0.4` đã đo đầy đủ ở đợt 1 và không có bản mới)
 ```
 
 Gói bàn giao `bot-v0.x` gồm:
@@ -176,7 +178,7 @@ Lưu ý về độ tin cậy của số liệu:
 
 | Hạng mục | Ước tính |
 |---|---|
-| Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi, ước lượng lại sau khi khoá cỡ bộ đo ở G1 (PM-20261208-11) |
+| Thời gian | 6–8 buổi theo kế hoạch ban đầu (đợt 0: 2, đợt 1: 2, đợt 2: 2, đợt 3: 1–2); đợt 0 đã vượt 2 buổi (PM-20261208-11); từ 20/12/2026 phần còn lại theo bảng T1–T10: khoảng 12 giờ làm và 3,4–5,7 giờ máy (ước tính, lệnh tính ở `reviews/pm/20261220-tinh-gon-pham-vi.md` mục 3), 1 lượt PM (T10) thêm 1 khi có "lỗi bộ đo", 3 lượt `approval-advisor`, 2 lượt `qa-reviewer` |
 | Model của bot | Chạy local qua Ollama với GPU tích hợp (`OLLAMA_IGPU_ENABLE=1`, Q-14), không mất phí; `qwen2.5:3b` p50 18,2 giây mỗi lượt chính sách (thiết kế mục 2) |
 | Model giám khảo (đã chốt, Q-02, Q-10) | Claude Haiku 5.5 (`claude-haiku-5-5`), gọi qua Claude Code headless (`claude -p`) bằng hạn mức gói Claude của người dùng, không cần khoá API; giá API dưới đây chỉ áp dụng khi chuyển sang phương án dự phòng dùng khoá: $0,10 / $0,50 cho mỗi 1 triệu token vào / ra với prompt đến 100 nghìn token; từ 100 nghìn token trở lên là $0,50 / $2,50. Ước tính khoảng $0,133 cho mỗi lần chạy golden đầy đủ (663 lần gọi, spec mục 4.6) |
 | Ngân sách API (đã chốt, Q-01) | Trần $10 cho cả dự án; chi tiêu cộng dồn ghi trong `docs/so-chi-tieu.md` |
