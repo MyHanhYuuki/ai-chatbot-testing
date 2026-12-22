@@ -75,7 +75,8 @@ Những việc không dùng agent:
 Đợt 2 – BẢO MẬT
   red-teamer (bộ đòn viết tay, không promptfoo) → máy kiểm số đòn, lượt, giờ → qa-reviewer → G2a (kế hoạch tấn công)
   → script-gen (runner, chấm đòn) → qa-reviewer → executor (112 đòn, 3 lần mỗi đòn) → G2 → bug-reporter (x/N kèm mã OWASP)
-  (Q-39: không có vòng sửa bug bảo mật; bug ghi Deferred, chờ chấp nhận rủi ro ở lượt PM trước G3 theo DK-TG-01 (3); ngoại lệ AC-24, AC-30 theo DK-TG-01 (4): diff chỉ chạm code kiểm quyền server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team; bỏ AT-10, DK-TG-05)
+  (Q-41, DK-TG-07: bug bảo mật mức High trở lên sửa 1 vòng ở code app, chạy lại đòn liên quan × 3, phép thử chấp nhận và golden đầy đủ; DK-TG-08: thêm 10–15 đòn AC-26, AC-28 từ nguồn khác `red-teamer`, báo riêng làm số tham khảo)
+  (Q-39: bug bảo mật dưới High ghi Deferred, chờ chấp nhận rủi ro ở lượt PM trước G3 theo DK-TG-01 (3); ngoại lệ AC-24, AC-30 theo DK-TG-01 (4): diff chỉ chạm code kiểm quyền server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team; bỏ AT-10, DK-TG-05)
 
 Đợt 3 – HOÀN THIỆN
   Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối
