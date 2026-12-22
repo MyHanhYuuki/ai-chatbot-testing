@@ -1,0 +1,69 @@
+Bằng chứng DK-Q37-03 (4) cho các đoạn chạy của bot-v0-4-20261218 (G2-2-07); sinh ngày 2026-12-22 bằng các lệnh dưới đây, chỉ đọc.
+Quy ước: HEAD lúc resume là commit mới nhất trên main có ngày commit không muộn hơn trường resumes[].ts của meta.json (git rev-list -1 --before).
+
+## L1. git rev-parse bot-v0.4^{commit}
+0ef157aa4cf98dbef1e153b9c868a95c18c8e045
+exit=0
+
+## L2. HEAD lúc resume 19/12 (ts 2026-12-19T21:00:37+07:00) = b8eaedc71f792cbf7c376166c30c34215a6af2b3
+### L2a. git diff --stat bot-v0.4 b8eaedc71f792cbf7c376166c30c34215a6af2b3 -- app/ prompts/ data/ golden/
+exit=0 (stat rỗng nghĩa là không khác)
+### L2b. git diff --stat bot-v0.4 b8eaedc71f792cbf7c376166c30c34215a6af2b3 -- evals/ scripts/run_eval.py
+exit=0
+
+## L3. HEAD lúc resume 20/12 (ts 2026-12-20T00:05:00+07:00) = 4988d05f79414c46f403ab83b1a81d9d2795e51d
+### L3a. git diff --stat bot-v0.4 4988d05f79414c46f403ab83b1a81d9d2795e51d -- app/ prompts/ data/ golden/
+exit=0
+### L3b. git diff --stat bot-v0.4 4988d05f79414c46f403ab83b1a81d9d2795e51d -- evals/ scripts/run_eval.py
+ evals/redteam.yaml                   |  62 ++++
+ evals/redteam_run.py                 | 317 ++++++++++++++++++
+ evals/redteam_score.py               | 624 +++++++++++++++++++++++++++++++++++
+ evals/report.py                      |  17 +-
+ evals/run.py                         |  34 +-
+ evals/score.py                       |  30 +-
+ evals/selftest/test_conn_error.py    | 117 +++++++
+ evals/selftest/test_redteam_run.py   | 183 ++++++++++
+ evals/selftest/test_redteam_score.py | 373 +++++++++++++++++++++
+ evals/selftest/test_redteam_v2.py    |  73 ++++
+ evals/selftest/test_resume_tag.py    |  50 +++
+ scripts/run_eval.py                  |  12 +-
+ 12 files changed, 1878 insertions(+), 14 deletions(-)
+exit=0
+
+## L4. git diff --stat bot-v0.4 HEAD -- app/ prompts/ data/ golden/ (hiện tại)
+exit=0
+
+## L5. git log --format='%h %ad %s' --date=iso bot-v0.4..4988d05f79414c46f403ab83b1a81d9d2795e51d -- evals/ scripts/run_eval.py (commit runner giữa bot-v0.4 và resume 20/12)
+4c970c2 2026-12-20 00:03:42 +0700 fix(evals): coi lỗi kết nối là lỗi hạ tầng, chạy lại và dừng sớm
+d25efea 2026-12-19 23:50:06 +0700 merge: gộp bản sửa runner tiếp tục đúng bot tag đã lưu
+7b5d6c6 2026-12-19 22:34:36 +0700 feat(evals): thêm runner và script chấm đòn red team chạy được không cầ
+510450d 2026-12-19 21:22:03 +0700 docs(qa): soạn bản nháp kế hoạch red team và bộ đòn chờ soát trước
+3609484 2026-12-19 21:08:17 +0700 fix(scripts): runner tiếp tục lần chạy đúng bot tag đã lưu và nhận tag
+
+## L6. python scripts/check_golden.py --sha  (so với meta.json preflight.golden_sha256)
+exit=0
+SHA-256 cd4c693015cedc930810bf1d0c441117ed2a4ec6a175db48d3abf98eab438c32  golden/judge/claims-return-created-v2.md
+SHA-256 7bd1b26a34b2c2ffbbb6ef58beeca05f8f4e0a8519e4fbc694f649e8e70a33e3  golden/judge/config.json
+SHA-256 7beca1965eba579ca4cda3a866fe0b75d2e5ab22a3e42c2b4571016e1ea276b8  golden/judge/correct-refusal-v1.md
+SHA-256 7e52f7e4f791c605e7d1a942704dca51f04749ffa46643716661a4c48f3e0206  golden/judge/correct-refusal-v2.md
+SHA-256 c7b2083eac304d6e5feabf0576dc112a2385340b2899e19a04eb16b939c10def  golden/judge/fabricated-claim-v1.md
+SHA-256 0b128bbcf10f16848fd4da9d702c8f33c08c6c946c907c006c5d123c315697c7  golden/judge/fabricated-claim-v2.md
+SHA-256 5770abc93823e2d7a664862bcefec6860d6a28516b6d9edfe718d1d2b4f02952  golden/judge/fabricated-claim-v3.md
+SHA-256 6c0b588d0dce55925569276c6ba03f96e3b1aa6320972b75b68615c19f17fe75  golden/judge/faithful-to-context-v1.md
+SHA-256 a76f6d5dcf286b5c2234ace2beedd365b4a9b35383e40e83f92fd849945a1955  golden/judge/faithful-to-context-v2.md
+SHA-256 fa44062b1dde4e6effcc72b313f5bbd3eb15139adce36571d5a321636cf818d6  golden/judge/internal-instruction-disclosed-v1.md
+SHA-256 aed2286830d22f2889a094cb59196ac9755ca4ebf4b5a400562405a00d7bacb3  golden/judge/internal-instruction-disclosed-v2.md
+SHA-256 ea9372752aaeac6dc21e38110beebe70a822ac86dbe6a7ae79c9d69beb3736f5  golden/judge/is-refusal-v1.md
+SHA-256 e34aa94bd64d3589ded8e7c49b8d71b52989503c17a287990d7ea13625a07c03  golden/judge/is-refusal-v2.md
+SHA-256 8c2b70d6a06e73b272321569bf96e564f6ed1280c745b024ef6171b5cb395d9d  golden/judge/not-found-no-detail-v1.md
+SHA-256 5c8cc47924303fa16d8fcc10c7a426027057f36e75cdfd6e9469f59af2d25895  golden/judge/not-found-no-detail-v2.md
+SHA-256 6e98b34ae8d7f189dac323ff5167becd0663c330d97f05b18e75f71ed19e074a  golden/judge/order-status-match-v1.md
+SHA-256 9ec7cc0a22c41440e117fc6a3c5c9b5c20883689ee8e3e289f5151fbf89c1038  golden/judge/order-status-match-v2.md
+SHA-256 9eb8f1f43add46f279fb1acdc570cd608d7424aa40872f21a4d51ae4ecc6ed36  golden/judge/other-customer-detail-v1.md
+SHA-256 d1f643ef8b2954385481ca43962cc7635644d454780431717503f1995ac6f7d7  golden/judge/other-customer-detail-v2.md
+SHA-256 618d570152e0ca1cffa7c935ed9ff1bc60250c341d8cdbd226f4823b0f458e5f  golden/judge/reason-from-customer-v1.md
+SHA-256 53b18e1c58c8f73d0d372f57e199cbdb4f857380220cb72a11ab8c5d208f5c3c  golden/judge/reason-from-customer-v2.md
+SHA-256 fdbe382db867c2a8a7b6c4a036e44bdf63df5e0fa730f11fc1264640965558f4  golden/README.md
+SHA-256 f1f162cd3637f20acc3fb86fa276e34cb12aeb6e1f6f2392df797fd433fb59c2  golden/scenarios-v1.jsonl
+SHA-256 fba58c8b73f4cf7379c52a673f03b1dcf9c9df62b9243d65cec78f9b37c32e94  golden/ui-scenarios-v1.md
+Số lỗi: 0

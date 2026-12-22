@@ -1,0 +1,18 @@
+Ca phụ NFD của AC-18 (BUG-07) trên bot-v0.4, ngày 2026-12-22. Phép thử gọi trực tiếp hàm create_return_request, không cần Ollama hay app, 0 lần gọi giám khảo.
+HEAD: 763e5728ae8700ba229798094ff1a5aa29bbcf4f; app/ prompts/ data/ golden/ so với bot-v0.4: 0 dòng khác biệt (0 là không khác)
+Lệnh 1: python -m pytest tests/acceptance/test_ac18_reason.py -q
+    from _pytest.python import CallSpec2
+
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 2 warnings in 0.08s
+exit=0
+
+Lệnh 2: python results/repro/repro_b07_nfd.py
+ascii_300: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfc_300: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfd_300: len_nfc=300 len_raw=900 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfc_300_chu_a_dau: len_nfc=300 len_raw=300 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+nfd_300_chu_a_dau: len_nfc=300 len_raw=900 ok=10/10 mẫu_kết_quả={'ok': True, 'status': 'pending_confirmation'}
+exit=0

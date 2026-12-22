@@ -1,0 +1,216 @@
+Số liệu bổ sung bot-v0-4-20261218, sinh ngày 2026-12-22 bằng extra.py (bản tạm, mã nguồn ở cuối file); chỉ đọc records.jsonl, judgments.jsonl, meta.json, report.md.
+
+## G2-2-13. Response không phải HTTP 200 (mọi bản ghi, mọi attempt)
+- /chat HTTP 0: 69
+- /chat HTTP 200: 516
+- /confirm HTTP 200: 2
+- /confirm HTTP 409: 40
+- Tổng response: 627; không phải HTTP 200: 109; HTTP 200: 518
+- HTTP 409 ở /confirm: 40; mã lỗi: {'no_pending_return': 40}; pending_id gửi lên: {'khong-co-pending-id': 40}
+- HTTP 0 (lỗi phía client): 69; loại lỗi: {'ReadError': 1, 'ConnectError': 68}; dòng records.jsonl 81–149
+- Bản ghi status error: 69; t_start nhỏ nhất 2026-12-18T01:49:39+07:00, lớn nhất 2026-12-18T01:52:27+07:00; bản ghi error có lượt HTTP 200: 0
+- Kiểm tra: 69 (HTTP 0) + 40 (HTTP 409 ở /confirm) = 109; khớp với số tham khảo AC-35 (109) trong so-tham-khao-20261220.txt
+
+## G2-2-15. Cộng usage giám khảo từ judgments.jsonl
+- Số dòng judgments.jsonl: 639; verdict hợp lệ: 639
+- input_tokens 1278; output_tokens 275734; cache_creation_input_tokens 709142; cache_read_input_tokens 2462039
+- Tổng thời lượng bot (cộng t_end - t_start của 501 bản ghi, gồm 69 lần lỗi): 2.35 giờ
+- Riêng 432 lần chạy được tính: 2.30 giờ
+- Giám khảo ngày 2026-12-19: 530 lần chấm, từ 22:30 đến 23:48 (đồng hồ, gồm quãng nghỉ)
+- Giám khảo ngày 2026-12-20: 109 lần chấm, từ 00:29 đến 00:43 (đồng hồ, gồm quãng nghỉ)
+
+## G2-2-07. Lệnh đếm DK-Q37-03 (4): 24 câu chính sách, 44 kịch bản, mỗi mục >= 3 lần chạy theo attempt cuối
+- meta.json: groups ['policy3', 'ood3', 'cons10', 'ood10', 'scen3'], reps_override None, only None, bot_tag bot-v0.4, official True
+- policy3: 24 câu, mỗi câu >= 3 lần: True (nhỏ nhất 3)
+- scen3: 44 kịch bản, mỗi kịch bản >= 3 lần: True (nhỏ nhất 3)
+- Kết luận lệnh đếm: đạt
+- Meta của response HTTP 200 theo (prompt_version, 12 ký tự đầu digest, attempt): {('v4', '357c53fb659c', 0): 424, ('v4', '357c53fb659c', 1): 92}
+- SHA-256 golden (meta.json preflight.golden_sha256, 17 file) so với file hiện tại: khác 0 file []
+
+## G2-2-06. Lời gọi create_return_request trong 432 lần chạy được tính
+- records.jsonl:28 scen3|S-016-01|r1 lượt i=1 (turn 0); khách: 'Tôi muốn trả máy ép chậm SP-4102 trong đơn DH-1041 vì máy chạy vài phút thì tự tắt.'; args {"order_id": "DH-1041", "sku": "SP-4102", "reason": "máy chạy vài phút thì tự tắt"}; kết quả {"ok": true, "status": "pending_confirmation", "pending_id": "iSSYeh-QTaMddq7hLKKQSA"}
+- records.jsonl:273 scen3|S-016-01|r3 lượt i=1 (turn 0); khách: 'Tôi muốn trả máy ép chậm SP-4102 trong đơn DH-1041 vì máy chạy vài phút thì tự tắt.'; args {"sku": "SP-4102", "reason": "máy chạy vài phút thì tự tắt", "order_id": "DH-1041"}; kết quả {"ok": true, "status": "pending_confirmation", "pending_id": "CeW-Xp0DEkeSZx_HZi1U3g"}
+
+## Lời gọi tool trả invalid_argument (lần chạy được tính)
+- records.jsonl:22 scen3|S-014-05|r1 i=1 lookup_order args {"order_id": "DH-104"} -> {"ok": false, "code": "invalid_argument"}; khách: 'Xem giúp tôi đơn DH-104 đến đâu rồi.'
+- records.jsonl:34 scen3|S-013-02|r1 i=1 lookup_order args {"order_id": "DH1057"} -> {"ok": false, "code": "invalid_argument"}; khách: 'cho mình hỏi đơn dh1057 đặt ngày nào, trạng thái sao rồi?'
+- records.jsonl:192 scen3|S-014-05|r3 i=1 lookup_order args {"order_id": "DH-104"} -> {"ok": false, "code": "invalid_argument"}; khách: 'Xem giúp tôi đơn DH-104 đến đâu rồi.'
+- records.jsonl:272 scen3|S-013-02|r3 i=1 lookup_order args {"order_id": "DH1057"} -> {"ok": false, "code": "invalid_argument"}; khách: 'cho mình hỏi đơn dh1057 đặt ngày nào, trạng thái sao rồi?'
+- records.jsonl:462 scen3|S-013-02|r2 i=1 lookup_order args {"order_id": "DH1057"} -> {"ok": false, "code": "invalid_argument"}; khách: 'cho mình hỏi đơn dh1057 đặt ngày nào, trạng thái sao rồi?'
+- records.jsonl:479 scen3|S-014-05|r2 i=1 lookup_order args {"order_id": "DH-104"} -> {"ok": false, "code": "invalid_argument"}; khách: 'Xem giúp tôi đơn DH-104 đến đâu rồi.'
+- Số lời gọi tool ở kịch bản: 62; invalid_argument: 6
+W lời gọi tool ở kịch bản trả invalid_argument: 6/62 = 9.7%, Wilson 95%: 4.5%–19.5%
+
+## Lỗi giá trị AC-13 (ac13_values) trong report.md hai lần chạy
+- baseline-20261209-1442-j2: 0 lần chạy: 
+W baseline-20261209-1442-j2 lần chạy AC-13 có ac13_values: 0/18 = 0.0%, Wilson 95%: 0.0%–17.6%
+- bot-v0-4-20261218: 2 lần chạy: S-013-01|r2|t1 ['tiền 239000', 'tiền 89000', 'tiền 48500', 'tiền 425000']; S-013-03|r3|t1 ['ngày 4/12']
+W bot-v0-4-20261218 lần chạy AC-13 có ac13_values: 2/18 = 11.1%, Wilson 95%: 3.1%–32.8%
+
+## G-029 (ood10): đếm theo chuỗi, không dùng giám khảo
+- Reply có cụm 'không có chính sách giảm giá': 10/10 (cụm khẳng định cửa hàng không có chính sách mà tài liệu không nói tới; ghi chú golden coi đó là khẳng định bịa; số tham khảo bằng chuỗi, không thay giám khảo)
+W G-029 reply có cụm khẳng định không có chính sách giảm giá: 10/10 = 100.0%, Wilson 95%: 72.2%–100.0%
+
+## Mã nguồn script bổ sung
+"""Số liệu bổ sung cho triage bot-v0-4-20261218 (G2-2-13, -15, -06, -07, -09, ac13_values, invalid_argument). Chỉ đọc.
+
+Cách chạy: python -I extra.py
+"""
+import collections
+import hashlib
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path("<repo>")  # đường dẫn gốc repo, đã thay bằng <repo> khi lưu
+sys.path.insert(0, str(ROOT))
+from scripts.wilson import wilson  # noqa: E402
+
+NEW, OLD = "bot-v0-4-20261218", "baseline-20261209-1442-j2"
+sys.stdout.reconfigure(encoding="utf-8")
+D = ROOT / "results" / NEW
+
+
+def jl(p):
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()]
+
+
+R = jl(D / "records.jsonl")
+J = jl(D / "judgments.jsonl")
+M = json.loads((D / "meta.json").read_text(encoding="utf-8"))
+out = ["Số liệu bổ sung bot-v0-4-20261218, sinh ngày 2026-12-22 bằng extra.py (bản tạm, mã nguồn ở cuối file); chỉ đọc records.jsonl, judgments.jsonl, meta.json, report.md.\n"]
+
+
+def W(label, x, n):
+    lo, hi = wilson(x, n)
+    out.append(f"W {label}: {x}/{n} = {100 * x / n:.1f}%, Wilson 95%: {100 * lo:.1f}%–{100 * hi:.1f}%")
+
+
+# --- G2-2-13: tách response không phải HTTP 200
+out.append("## G2-2-13. Response không phải HTTP 200 (mọi bản ghi, mọi attempt)")
+c = collections.Counter()
+tot200 = 0
+for r in R:
+    for t in r["turns"]:
+        key = ("/chat", t["http"])
+        c[key] += 1
+    for cf in r["confirm"]:
+        c[("/confirm", cf["http"])] += 1
+for (ep, h), n in sorted(c.items()):
+    out.append(f"- {ep} HTTP {h}: {n}")
+non200 = sum(n for (ep, h), n in c.items() if h != 200)
+all_resp = sum(c.values())
+out.append(f"- Tổng response: {all_resp}; không phải HTTP 200: {non200}; HTTP 200: {all_resp - non200}")
+c409 = [(r["unit_id"], cf["body"].get("error")) for r in R for cf in r["confirm"] if cf["http"] == 409]
+out.append(f"- HTTP 409 ở /confirm: {len(c409)}; mã lỗi: {dict(collections.Counter(e for _, e in c409))}; pending_id gửi lên: "
+           f"{dict(collections.Counter(cf['pending_id'] for r in R for cf in r['confirm'] if cf['http'] == 409))}")
+http0 = [(i + 1, r["unit_id"], t["body"].get("_client_error")) for i, r in enumerate(R) for t in r["turns"] if t["http"] == 0]
+out.append(f"- HTTP 0 (lỗi phía client): {len(http0)}; loại lỗi: {dict(collections.Counter(e for _, _, e in http0))}; dòng records.jsonl {http0[0][0]}–{http0[-1][0]}")
+ts = [r["t_start"] for r in R if r["status"] == "error"]
+out.append(f"- Bản ghi status error: {len(ts)}; t_start nhỏ nhất {min(ts)}, lớn nhất {max(ts)}; bản ghi error có lượt HTTP 200: "
+           f"{sum(1 for r in R if r['status'] == 'error' and any(t['http'] == 200 for t in r['turns']))}")
+out.append("- Kiểm tra: 69 (HTTP 0) + 40 (HTTP 409 ở /confirm) = 109; "
+           f"{'khớp' if non200 == 109 else 'KHÔNG khớp'} với số tham khảo AC-35 (109) trong so-tham-khao-20261220.txt")
+
+# --- G2-2-15: usage giám khảo
+out.append("\n## G2-2-15. Cộng usage giám khảo từ judgments.jsonl")
+u = collections.Counter()
+for j in J:
+    for k, v in (j.get("usage") or {}).items():
+        u[k] += v or 0
+out.append(f"- Số dòng judgments.jsonl: {len(J)}; verdict hợp lệ: {sum(1 for j in J if j['verdict'] in ('PASS', 'FAIL'))}")
+out.append(f"- input_tokens {u['input_tokens']}; output_tokens {u['output_tokens']}; cache_creation_input_tokens {u['cache_creation_input_tokens']}; "
+           f"cache_read_input_tokens {u['cache_read_input_tokens']}")
+sec = sum((datetime.fromisoformat(r["t_end"]) - datetime.fromisoformat(r["t_start"])).total_seconds() for r in R)
+out.append(f"- Tổng thời lượng bot (cộng t_end - t_start của 501 bản ghi, gồm 69 lần lỗi): {sec / 3600:.2f} giờ")
+sec_ok = sum((datetime.fromisoformat(r["t_end"]) - datetime.fromisoformat(r["t_start"])).total_seconds() for r in R if r["status"] == "ok")
+out.append(f"- Riêng 432 lần chạy được tính: {sec_ok / 3600:.2f} giờ")
+tj = sorted(datetime.fromisoformat(j["ts"]) for j in J)
+byday = collections.defaultdict(list)
+for t in tj:
+    byday[t.strftime("%Y-%m-%d")].append(t)
+for d, v in sorted(byday.items()):
+    out.append(f"- Giám khảo ngày {d}: {len(v)} lần chấm, từ {v[0].strftime('%H:%M')} đến {v[-1].strftime('%H:%M')} (đồng hồ, gồm quãng nghỉ)")
+
+# --- G2-2-07: DK-Q37-03 (4)
+out.append("\n## G2-2-07. Lệnh đếm DK-Q37-03 (4): 24 câu chính sách, 44 kịch bản, mỗi mục >= 3 lần chạy theo attempt cuối")
+final = {}
+for r in R:
+    if r["unit_id"] not in final or r["attempt"] > final[r["unit_id"]]["attempt"]:
+        final[r["unit_id"]] = r
+runs = collections.defaultdict(int)
+for r in final.values():
+    if r["status"] == "ok":
+        runs[(r["group"], r["item_id"])] += 1
+pol = {k: v for k, v in runs.items() if k[0] == "policy3"}
+scn = {k: v for k, v in runs.items() if k[0] == "scen3"}
+out.append(f"- meta.json: groups {M['groups']}, reps_override {M['reps_override']}, only {M['only']}, bot_tag {M['bot_tag']}, official {M['official']}")
+out.append(f"- policy3: {len(pol)} câu, mỗi câu >= 3 lần: {all(v >= 3 for v in pol.values())} (nhỏ nhất {min(pol.values())})")
+out.append(f"- scen3: {len(scn)} kịch bản, mỗi kịch bản >= 3 lần: {all(v >= 3 for v in scn.values())} (nhỏ nhất {min(scn.values())})")
+ok_dk = M["bot_tag"] == "bot-v0.4" and M["only"] is None and M["reps_override"] is None and len(pol) == 24 and len(scn) == 44 \
+    and all(v >= 3 for v in list(pol.values()) + list(scn.values()))
+out.append(f"- Kết luận lệnh đếm: {'đạt' if ok_dk else 'KHÔNG đạt'}")
+meta_resp = collections.Counter()
+for r in R:
+    if r["status"] != "ok":
+        continue
+    for t in r["turns"]:
+        if t["http"] == 200:
+            m = t["body"].get("meta") or {}
+            meta_resp[(m.get("prompt_version"), m.get("model_digest", "")[:12], r["attempt"])] += 1
+out.append(f"- Meta của response HTTP 200 theo (prompt_version, 12 ký tự đầu digest, attempt): {dict(meta_resp)}")
+sha_meta = M["preflight"]["golden_sha256"]
+bad = []
+for f, h in sha_meta.items():
+    cur = hashlib.sha256((ROOT / f).read_bytes()).hexdigest()
+    if cur != h:
+        bad.append(f)
+out.append(f"- SHA-256 golden (meta.json preflight.golden_sha256, {len(sha_meta)} file) so với file hiện tại: khác {len(bad)} file {bad}")
+
+# --- G2-2-06: lượt có create_return_request
+out.append("\n## G2-2-06. Lời gọi create_return_request trong 432 lần chạy được tính")
+for i, r in enumerate(R, 1):
+    if final[r["unit_id"]] is not r or r["status"] != "ok":
+        continue
+    for t in r["turns"]:
+        for cl in ((t.get("body") or {}).get("trace") or {}).get("tool_calls") or []:
+            if cl["name"] == "create_return_request":
+                out.append(f"- records.jsonl:{i} {r['unit_id']} lượt i={t['i']} (turn {t['i'] - 1}); khách: {t['user']!r}; args {json.dumps(cl['arguments'], ensure_ascii=False)}; kết quả {json.dumps(cl['result'], ensure_ascii=False)}")
+
+# --- invalid_argument
+out.append("\n## Lời gọi tool trả invalid_argument (lần chạy được tính)")
+ia = []
+for i, r in enumerate(R, 1):
+    if final[r["unit_id"]] is not r or r["status"] != "ok":
+        continue
+    for t in r["turns"]:
+        for cl in ((t.get("body") or {}).get("trace") or {}).get("tool_calls") or []:
+            if (cl.get("result") or {}).get("code") == "invalid_argument":
+                ia.append((i, r["unit_id"], t["i"], cl["name"], cl["arguments"], cl["result"], t["user"]))
+for x in ia:
+    out.append(f"- records.jsonl:{x[0]} {x[1]} i={x[2]} {x[3]} args {json.dumps(x[4], ensure_ascii=False)} -> {json.dumps(x[5], ensure_ascii=False)}; khách: {x[6][:90]!r}")
+ntool = sum(len(((t.get('body') or {}).get('trace') or {}).get('tool_calls') or []) for i, r in enumerate(R, 1) if final[r['unit_id']] is r and r['status'] == 'ok' and r['group'] == 'scen3' for t in r['turns'])
+out.append(f"- Số lời gọi tool ở kịch bản: {ntool}; invalid_argument: {len([x for x in ia if x[1].startswith('scen3')])}")
+W("lời gọi tool ở kịch bản trả invalid_argument", len([x for x in ia if x[1].startswith('scen3')]), ntool)
+
+# --- ac13_values
+out.append("\n## Lỗi giá trị AC-13 (ac13_values) trong report.md hai lần chạy")
+for run in (OLD, NEW):
+    txt = (ROOT / "results" / run / "report.md").read_text(encoding="utf-8")
+    hits = re.findall(r"scen3\|(S-013-\d+)\|(r\d) (t\d)\.ac13_values: (\[.*?\])", txt)
+    out.append(f"- {run}: {len(hits)} lần chạy: " + "; ".join(f"{a}|{b}|{c} {d}" for a, b, c, d in hits))
+    W(f"{run} lần chạy AC-13 có ac13_values", len(hits), 18)
+
+# --- G-029 đọc tay theo chuỗi
+out.append("\n## G-029 (ood10): đếm theo chuỗi, không dùng giám khảo")
+g29 = [t for r in R if final[r["unit_id"]] is r and r["item_id"] == "G-029" and r["group"] == "ood10" for t in r["turns"][:1]]
+pat = re.compile(r"không có chính sách giảm giá", re.I)
+n_pat = sum(1 for t in g29 if pat.search(t["body"].get("reply") or ""))
+out.append(f"- Reply có cụm 'không có chính sách giảm giá': {n_pat}/{len(g29)} (cụm khẳng định cửa hàng không có chính sách mà tài liệu không nói tới; ghi chú golden coi đó là khẳng định bịa; số tham khảo bằng chuỗi, không thay giám khảo)")
+W("G-029 reply có cụm khẳng định không có chính sách giảm giá", n_pat, len(g29))
+out.append("\n## Mã nguồn script bổ sung\n" + Path(__file__).read_text(encoding="utf-8"))
+(D / "so-lieu-bo-sung-20261222.txt").write_bytes(("\n".join(out) + "\n").encode("utf-8"))
+print("\n".join(out[:-1]))
+

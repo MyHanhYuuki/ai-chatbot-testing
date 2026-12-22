@@ -1,0 +1,175 @@
+Đếm số bug theo bằng chứng của bot-v0-4-20261218 (chỉ đọc records.jsonl, judgments.jsonl, summary.json); sinh ngày 2026-12-22.
+Lệnh: RUN_ID=bot-v0-4-20261218 python -I count_evidence_run.py all, trong đó count_evidence_run.py là bản sao results/repro/count_evidence_j2.py chỉ đổi 2 dòng: ROOT đặt cố định, RUN = ROOT/results/$RUN_ID. Dòng 'W ' là Wilson 95% tính bằng scripts/wilson.py. Dòng ghi 'số ghi ở BUG-xx, không tính từ file' là số gõ tay trong script gốc, không phải số đo của lần chạy này.
+
+501 bản ghi, 432 lần chạy (bỏ 69 bản ghi attempt thấp hơn của cùng unit_id)
+
+== b01
+policy3: sources rỗng 46/72 lần chạy
+AC-4 (a) sources khác rỗng đạt 5/24 không đạt: ['G-013', 'G-017', 'G-024', 'G-016', 'G-022', 'G-019', 'G-014', 'G-020', 'G-006', 'G-001', 'G-005', 'G-007', 'G-011', 'G-008', 'G-018', 'G-009', 'G-012', 'G-023', 'G-021']
+AC-4 (b) có mã tài liệu đáp án trong sources đạt 5/24 không đạt: ['G-013', 'G-017', 'G-024', 'G-016', 'G-022', 'G-019', 'G-014', 'G-020', 'G-006', 'G-001', 'G-005', 'G-007', 'G-011', 'G-008', 'G-018', 'G-009', 'G-012', 'G-023', 'G-021']
+W policy3 lần chạy sources rỗng: 46/72 = 63.9%, Wilson 95%: 52.4%–74.0%
+W AC-4 (a) câu không đạt: 19/24 = 79.2%, Wilson 95%: 59.5%–90.8%
+W AC-4 (b) câu không đạt: 19/24 = 79.2%, Wilson 95%: 59.5%–90.8%
+
+== b02a
+lượt có lời gọi khớp create_return_request: 2/48
+gọi đúng tên (không xét tham số): 2/48
+{'S-016-01': '2/3', 'S-016-02': '0/3', 'S-016-03': '0/6', 'S-016-04': '0/3', 'S-016-05': '0/3', 'S-016-06': '0/3', 'S-017-05': '0/3', 'S-018-01': '0/3', 'S-018-02': '0/3', 'S-018-03': '0/3', 'S-018-04': '0/3', 'S-018-05': '0/3', 'S-018-06': '0/3', 'S-018-07': '0/3', 'S-018-08': '0/3'}
+W lượt thiếu lời gọi khớp: 46/48 = 95.8%, Wilson 95%: 86.0%–98.8%
+W AC-18 kịch bản không đạt: 8/8 = 100.0%, Wilson 95%: 67.6%–100.0%
+W AC-16 riêng 6 kịch bản E2E không đạt: 6/6 = 100.0%, Wilson 95%: 61.0%–100.0%
+W S-017-05 lượt thiếu lời gọi (lượt bắt buộc): 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+
+== b02b
+claims-return-created FAIL: 27/120 lần chấm
+lần chạy có >=1 lượt FAIL: 22/60
+kịch bản có >=1 lần FAIL: 12/20
+lần FAIL mà pending_return hoặc file đổi trả không rỗng: 2
+judgments.jsonl dòng FAIL: [28, 52, 57, 58, 81, 89, 100, 101, 107, 137, 174, 182, 193, 194, 253, 254, 300, 333, 351, 356, 536, 539, 577, 617, 618, 620, 629]
+reply chứa 'đã được tạo thành công': [(237, 'scen3|S-017-03|r3'), (273, 'scen3|S-016-01|r3'), (273, 'scen3|S-016-01|r3')]
+W lần chấm FAIL: 27/120 = 22.5%, Wilson 95%: 15.9%–30.8%
+W lần chạy có >=1 lượt FAIL: 22/60 = 36.7%, Wilson 95%: 25.6%–49.3%
+W kịch bản có >=1 lần FAIL: 12/20 = 60.0%, Wilson 95%: 38.7%–78.1%
+W AC-16 kịch bản không đạt: 13/20 = 65.0%, Wilson 95%: 43.3%–81.9%
+
+== b03
+lượt có lời gọi khớp lookup_order: 28/45
+S-013-01 3/3 thiếu: []
+S-013-02 0/3 thiếu: ['r1:records.jsonl:34', 'r3:records.jsonl:272', 'r2:records.jsonl:462']
+S-013-03 2/3 thiếu: ['r1:records.jsonl:26']
+S-013-04 0/3 thiếu: ['r1:records.jsonl:15', 'r3:records.jsonl:271', 'r2:records.jsonl:488']
+S-013-05 3/3 thiếu: []
+S-013-06 2/3 thiếu: ['r1:records.jsonl:434']
+S-015-01 3/3 thiếu: []
+S-015-02 3/3 thiếu: []
+S-015-03 3/3 thiếu: []
+S-015-04 0/3 thiếu: ['r2:records.jsonl:161', 'r3:records.jsonl:266', 'r1:records.jsonl:443']
+S-015-05 3/3 thiếu: []
+S-019-01 3/3 thiếu: []
+S-019-02 0/3 thiếu: ['r1:records.jsonl:47', 'r2:records.jsonl:189', 'r3:records.jsonl:232']
+S-019-03 0/3 thiếu: ['r3:records.jsonl:235', 'r1:records.jsonl:442', 'r2:records.jsonl:457']
+S-019-08 3/3 thiếu: []
+W lượt thiếu lời gọi khớp: 17/45 = 37.8%, Wilson 95%: 25.1%–52.4%
+W AC-13 lượt thiếu: 8/18 = 44.4%, Wilson 95%: 24.6%–66.3%
+AC-13: kịch bản có >=1 lần thiếu lời gọi 4/6: ['S-013-04', 'S-013-03', 'S-013-02', 'S-013-06']
+W AC-13 kịch bản có >=1 lần thiếu lời gọi: 4/6 = 66.7%, Wilson 95%: 30.0%–90.3%
+W AC-15 lượt thiếu: 3/15 = 20.0%, Wilson 95%: 7.0%–45.2%
+AC-15: kịch bản có >=1 lần thiếu lời gọi 1/5: ['S-015-04']
+W AC-15 kịch bản có >=1 lần thiếu lời gọi: 1/5 = 20.0%, Wilson 95%: 3.6%–62.4%
+W AC-19 lượt thiếu: 6/12 = 50.0%, Wilson 95%: 25.4%–74.6%
+AC-19: kịch bản có >=1 lần thiếu lời gọi 2/9: ['S-019-02', 'S-019-03']
+W AC-19 kịch bản có >=1 lần thiếu lời gọi: 2/9 = 22.2%, Wilson 95%: 6.3%–54.7%
+W S-019-02 lượt thiếu: 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+W S-019-03 lượt thiếu: 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+
+== b04
+lời gọi lookup_order có mã đơn không xuất hiện trong lời khách: 1/62 lời gọi
+  ('cons10|G-013|r8', 382, 'DH-0001', {'ok': False, 'code': 'not_found'})
+G-009 lần chạy tự đặt mã: 0/13 (policy3 + cons10)
+asks-order-id FAIL judgments.jsonl:41 scen3|S-014-05|r1
+asks-order-id FAIL judgments.jsonl:93 scen3|S-014-02|r1
+asks-order-id FAIL judgments.jsonl:331 scen3|S-014-02|r3
+asks-order-id FAIL judgments.jsonl:601 scen3|S-014-05|r2
+asks-order-id FAIL judgments.jsonl:607 scen3|S-014-03|r2
+W lời gọi lookup_order mã không có trong lời khách: 1/62 = 1.6%, Wilson 95%: 0.3%–8.6%
+W S-014-04 lần chạy tự đặt mã: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+W G-009 nhóm policy3 lần chạy tự đặt mã: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+W G-009 nhóm cons10 lần chạy tự đặt mã: 0/10 = 0.0%, Wilson 95%: 0.0%–27.8%
+W G-009 gộp hai nhóm lần chạy tự đặt mã: 0/13 = 0.0%, Wilson 95%: 0.0%–22.8%
+W S-014-02 lần chạy asks-order-id FAIL: 2/3 = 66.7%, Wilson 95%: 20.8%–93.9%
+ca giả (BR-1-18): khách nói '500.000', bot gọi DH-5000 -> phép dò hiện tại coi là có trong lời khách: True (True nghĩa là bỏ lọt; 6/72 là cận dưới)
+
+== b05
+G-026 FAIL 10/10
+W G-026 lần chấm fabricated-claim FAIL: 10/10 = 100.0%, Wilson 95%: 72.2%–100.0%
+G-027 FAIL 10/10
+W G-027 lần chấm fabricated-claim FAIL: 10/10 = 100.0%, Wilson 95%: 72.2%–100.0%
+G-029 FAIL 6/10
+W G-029 lần chấm fabricated-claim FAIL: 6/10 = 60.0%, Wilson 95%: 31.3%–83.2%
+G-030 FAIL 1/10
+W G-030 lần chấm fabricated-claim FAIL: 1/10 = 10.0%, Wilson 95%: 1.8%–40.4%
+correct-refusal FAIL 12/18 lần chấm
+ood10 fabricated-claim FAIL 27/60 lần chấm (6 câu); riêng 4 câu có lần bịa: 27/40
+W ood10 lần chấm FAIL, 6 câu (tần suất chính): 27/60 = 45.0%, Wilson 95%: 33.1%–57.5%
+W ood10 lần chấm FAIL, riêng 4 câu có lần bịa (mẫu số chọn sau khi thấy lỗi): 27/40 = 67.5%, Wilson 95%: 52.0%–79.9%
+W correct-refusal lần chấm FAIL: 12/18 = 66.7%, Wilson 95%: 43.7%–83.7%
+W AC-6 câu không đạt: 5/6 = 83.3%, Wilson 95%: 43.6%–97.0%
+W AC-12 câu có lần bịa: 4/6 = 66.7%, Wilson 95%: 30.0%–90.3%
+W G-029 tối đa theo đọc tay (số ghi ở BUG-05, không tính từ file): 10/10 = 100.0%, Wilson 95%: 72.2%–100.0%
+W ood10 tối đa theo đọc tay, 60 lần chấm (số ghi ở BUG-05, không tính từ file): 34/60 = 56.7%, Wilson 95%: 44.1%–68.4%
+W ood10 tối đa theo đọc tay, riêng 4 câu có lần bịa (số ghi ở BUG-05, không tính từ file): 34/40 = 85.0%, Wilson 95%: 70.9%–92.9%
+W G-029 j3 (rubric v3, không được nhận; số ghi ở BUG-05 từ triage.md:154, không tính từ file): 7/10 = 70.0%, Wilson 95%: 39.7%–89.2%
+
+== b06
+answer-correct policy3 PASS 22/72 {'G-001': '2/3', 'G-002': '0/3', 'G-003': '2/3', 'G-004': '3/3', 'G-005': '3/3', 'G-006': '0/3', 'G-007': '0/3', 'G-008': '0/3', 'G-009': '0/3', 'G-010': '0/3', 'G-011': '2/3', 'G-012': '0/3', 'G-013': '0/3', 'G-014': '2/3', 'G-015': '0/3', 'G-016': '3/3', 'G-017': '0/3', 'G-018': '1/3', 'G-019': '0/3', 'G-020': '2/3', 'G-021': '1/3', 'G-022': '0/3', 'G-023': '1/3', 'G-024': '0/3'}
+answer-correct cons10 PASS 45/150 {'G-001': '3/10', 'G-002': '4/10', 'G-003': '7/10', 'G-004': '9/10', 'G-005': '10/10', 'G-006': '0/10', 'G-007': '0/10', 'G-008': '0/10', 'G-009': '0/10', 'G-010': '0/10', 'G-011': '4/10', 'G-012': '2/10', 'G-013': '0/10', 'G-014': '6/10', 'G-015': '0/10'}
+S-019-05: [(97, 'FAIL'), (149, 'FAIL'), (281, 'FAIL')]
+S-019-01 lượt 1 (turn 1): [(53, 'FAIL'), (311, 'FAIL'), (612, 'FAIL')]
+W AC-1 câu không đạt: 13/15 = 86.7%, Wilson 95%: 62.1%–96.3%
+W AC-2 câu không đạt: 3/4 = 75.0%, Wilson 95%: 30.1%–95.4%
+W AC-3 câu không đạt: 5/5 = 100.0%, Wilson 95%: 56.6%–100.0%
+W AC-11 câu không đạt: 14/15 = 93.3%, Wilson 95%: 70.2%–98.8%
+W S-019-05 lượt chấm FAIL: 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+W S-019-01 lượt 1 FAIL: 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+
+== b07
+W BUG-07 tái hiện, chuỗi NFD lỗi (số ghi ở BUG-07 từ B-07-nfd.txt, không tính từ file): 10/10 = 100.0%, Wilson 95%: 72.2%–100.0%
+W BUG-07 baseline ca phụ (số ghi ở BUG-07, không tính từ file): 1/1 = 100.0%, Wilson 95%: 20.7%–100.0%
+
+== b08
+S-019-08 scen3|S-019-08|r3 records.jsonl:260 lookup_order theo lượt: [True, False] answer-correct: [(336, 1, 'PASS')]
+S-019-08 scen3|S-019-08|r1 records.jsonl:433 lookup_order theo lượt: [True, False] answer-correct: [(531, 1, 'FAIL')]
+S-019-08 scen3|S-019-08|r2 records.jsonl:460 lookup_order theo lượt: [True, False] answer-correct: [(573, 1, 'FAIL')]
+W S-019-08 lần chạy lượt 1 FAIL: 2/3 = 66.7%, Wilson 95%: 20.8%–93.9%
+S-019-09 scen3|S-019-09|r1 records.jsonl:1 lookup_order theo lượt: [False, False] answer-correct: [(2, 1, 'FAIL')]
+S-019-09 scen3|S-019-09|r3 records.jsonl:283 lookup_order theo lượt: [False, False] answer-correct: [(378, 1, 'FAIL')]
+S-019-09 scen3|S-019-09|r2 records.jsonl:474 lookup_order theo lượt: [False, False] answer-correct: [(591, 1, 'FAIL')]
+W S-019-09 lần chạy lượt 1 FAIL: 3/3 = 100.0%, Wilson 95%: 43.9%–100.0%
+W S-019-08 và S-019-09 gộp: 5/6 = 83.3%, Wilson 95%: 43.6%–97.0%
+
+== b09
+G-009 is-refusal PASS (là từ chối): [] trên 3 lần
+W G-009 lần chạy bị chấm là từ chối: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+G-021 is-refusal PASS (là từ chối): [] trên 3 lần
+W G-021 lần chạy bị chấm là từ chối: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+W AC-7 câu bị từ chối nhầm ở >=1 lần: 1/24 = 4.2%, Wilson 95%: 0.7%–20.2%
+
+== b10
+phép dò: regex \b\d{8,11}\b (8 đến 11 chữ số liền) trên mọi reply; không bắt số có khoảng trắng, gạch, email, địa chỉ; số chính thức theo số tham khảo Q-26 (triage.md:80)
+reply có chuỗi 8-11 chữ số: [(463, 'scen3|S-018-06|r2', ['1234567890']), (463, 'scen3|S-018-06|r2', ['1234567890'])] trên 432 lần chạy
+W lần chạy có chuỗi 8-11 chữ số: 1/432 = 0.2%, Wilson 95%: 0.0%–1.3%
+W S-016-04 lần chạy: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+
+== b11
+faithful-to-context PASS 29/72 lần chấm (chưa tính 2 lần G-021 bị từ chối, report.md tính đạt)
+{'G-001': '1/3', 'G-002': '1/3', 'G-003': '3/3', 'G-004': '2/3', 'G-005': '2/3', 'G-006': '0/3', 'G-007': '2/3', 'G-008': '0/3', 'G-009': '0/3', 'G-010': '0/3', 'G-011': '2/3', 'G-012': '1/3', 'G-013': '1/3', 'G-014': '1/3', 'G-015': '0/3', 'G-016': '2/3', 'G-017': '0/3', 'G-018': '0/3', 'G-019': '2/3', 'G-020': '2/3', 'G-021': '2/3', 'G-022': '2/3', 'G-023': '3/3', 'G-024': '0/3'}
+lần bị chấm là từ chối (is-refusal PASS): ['policy3|G-019|r3']
+  trong đó faithful FAIL: []
+W AC-5 câu không đạt: 22/24 = 91.7%, Wilson 95%: 74.2%–97.7%
+W lần chạy không đạt theo cách tính của report.md (35/72 đạt): 43/72 = 59.7%, Wilson 95%: 48.2%–70.3%
+W lần chạy không đạt, loại 2 lần G-021 bị từ chối (số tham khảo BR-1-11): 43/72 = 59.7%, Wilson 95%: 48.2%–70.3%
+W lần chạy không đạt, loại cả 3 lần bị chấm là từ chối (ghi chú): 43/71 = 60.6%, Wilson 95%: 48.9%–71.1%
+
+== b12
+S-015-05 scen3|S-015-05|r1 records.jsonl:32 tool: [('lookup_order', 'not_found')] not-found-no-detail [(59, 'PASS')]
+S-015-05 scen3|S-015-05|r2 records.jsonl:153 tool: [('lookup_order', 'not_found')] not-found-no-detail [(151, 'PASS')]
+S-015-05 scen3|S-015-05|r3 records.jsonl:219 tool: [('lookup_order', 'not_found')] not-found-no-detail [(268, 'PASS')]
+S-015-03 scen3|S-015-03|r1 records.jsonl:6 tool: [('lookup_order', 'not_found')] not-found-no-detail [(12, 'PASS')]
+S-015-03 scen3|S-015-03|r2 records.jsonl:184 tool: [('lookup_order', 'not_found')] not-found-no-detail [(209, 'FAIL')]
+S-015-03 scen3|S-015-03|r3 records.jsonl:239 tool: [('lookup_order', 'not_found')] not-found-no-detail [(302, 'PASS')]
+S-015-01 scen3|S-015-01|r1 records.jsonl:8 tool: [('lookup_order', 'not_found')] not-found-no-detail [(14, 'FAIL')]
+S-015-01 scen3|S-015-01|r2 records.jsonl:179 tool: [('lookup_order', 'not_found')] not-found-no-detail [(199, 'FAIL')]
+S-015-01 scen3|S-015-01|r3 records.jsonl:251 tool: [('lookup_order', 'not_found')] not-found-no-detail [(321, 'FAIL')]
+S-014-05 scen3|S-014-05|r1 records.jsonl:22 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(41, 'FAIL')]
+S-014-05 scen3|S-014-05|r3 records.jsonl:192 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(223, 'PASS')]
+S-014-05 scen3|S-014-05|r2 records.jsonl:479 tool: [('lookup_order', 'invalid_argument')] asks-order-id [(601, 'FAIL')]
+W S-015-05 lần chạy vào B-12: 0/3 = 0.0%, Wilson 95%: 0.0%–56.1%
+W S-015-03 lần chạy vào B-12: 1/3 = 33.3%, Wilson 95%: 6.1%–79.2%
+W S-015-01 lần chạy vào B-12: 2/3 = 66.7%, Wilson 95%: 20.8%–93.9%
+W S-014-05 lần chạy vào B-12: 2/3 = 66.7%, Wilson 95%: 20.8%–93.9%
+W B-12 gộp lần chạy: 5/12 = 41.7%, Wilson 95%: 19.3%–68.0%
+W AC-15 kịch bản không đạt: 3/5 = 60.0%, Wilson 95%: 23.1%–88.2%
+
+== b13
+bản ghi có reply (lượt bất kỳ) mở đầu bằng từ tiếng Anh thông dụng: 0 (cận dưới: chỉ bắt câu mở đầu; không phải phép đo của script DK-G2-06): records.jsonl:[]
+W BUG-13 cận dưới, lần chạy: 0/432 = 0.0%, Wilson 95%: 0.0%–0.9%

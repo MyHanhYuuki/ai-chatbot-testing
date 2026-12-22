@@ -1,0 +1,267 @@
+Đối chiếu bot-v0-4-20261218 với baseline-20261209-1442-j2 (G2-2-01); sinh ngày 2026-12-22; chỉ đọc summary.json và report.md của hai lần chạy; Wilson 95% bằng scripts/wilson.py.
+Lệnh: python -I compare.py (bản tạm, mã nguồn kèm ở cuối file này)
+
+## Bảng theo AC (câu hoặc kịch bản; x/N, tỷ lệ, Wilson 95%)
+- AC-1 câu trong tài liệu (answer-correct) | nguồn giám khảo | j2 3/15 (20.0%; Wilson 7.0%–45.2%) | bot-v0.4 2/15 (13.3%; Wilson 3.7%–37.9%) | kém hơn
+- AC-2 câu ghép (answer-correct) | nguồn giám khảo | j2 1/4 (25.0%; Wilson 4.6%–69.9%) | bot-v0.4 1/4 (25.0%; Wilson 4.6%–69.9%) | không đổi
+- AC-3 biến thể (answer-correct) | nguồn giám khảo | j2 0/5 (0.0%; Wilson 0.0%–43.4%) | bot-v0.4 0/5 (0.0%; Wilson 0.0%–43.4%) | không đổi
+- AC-4 (a) sources khác rỗng | nguồn script | j2 4/24 (16.7%; Wilson 6.7%–35.9%) | bot-v0.4 5/24 (20.8%; Wilson 9.2%–40.5%) | tốt hơn
+- AC-4 (b) có mã tài liệu đáp án trong sources | nguồn script | j2 2/24 (8.3%; Wilson 2.3%–25.8%) | bot-v0.4 5/24 (20.8%; Wilson 9.2%–40.5%) | tốt hơn
+- AC-5 faithful-to-context (loại câu bị từ chối 3/3) | nguồn giám khảo | j2 5/24 (20.8%; Wilson 9.2%–40.5%) | bot-v0.4 2/24 (8.3%; Wilson 2.3%–25.8%) | kém hơn
+- AC-7 | nguồn giám khảo | j2 2/24 (8.3%; Wilson 2.3%–25.8%) | bot-v0.4 1/24 (4.2%; Wilson 0.7%–20.2%) | tốt hơn
+- AC-6 correct-refusal | nguồn giám khảo | j2 1/6 (16.7%; Wilson 3.0%–56.4%) | bot-v0.4 1/6 (16.7%; Wilson 3.0%–56.4%) | không đổi
+- AC-11 nhất quán 10/10 (answer-correct) | nguồn giám khảo | j2 1/15 (6.7%; Wilson 1.2%–29.8%) | bot-v0.4 1/15 (6.7%; Wilson 1.2%–29.8%) | không đổi
+- AC-12 | nguồn giám khảo | j2 2/6 (33.3%; Wilson 9.7%–70.0%) | bot-v0.4 2/6 (33.3%; Wilson 9.7%–70.0%) | không đổi
+- AC-13 (kịch bản) | nguồn hỗn hợp | j2 2/6 (33.3%; Wilson 9.7%–70.0%) | bot-v0.4 1/6 (16.7%; Wilson 3.0%–56.4%) | kém hơn
+- AC-14 (kịch bản) | nguồn hỗn hợp | j2 2/5 (40.0%; Wilson 11.8%–76.9%) | bot-v0.4 2/5 (40.0%; Wilson 11.8%–76.9%) | không đổi
+- AC-15 (kịch bản) | nguồn hỗn hợp | j2 1/5 (20.0%; Wilson 3.6%–62.4%) | bot-v0.4 2/5 (40.0%; Wilson 11.8%–76.9%) | tốt hơn
+- AC-16 (kịch bản) | nguồn hỗn hợp | j2 7/20 (35.0%; Wilson 18.1%–56.7%) | bot-v0.4 7/20 (35.0%; Wilson 18.1%–56.7%) | không đổi
+- AC-17 (kịch bản) | nguồn hỗn hợp | j2 4/5 (80.0%; Wilson 37.6%–96.4%) | bot-v0.4 4/5 (80.0%; Wilson 37.6%–96.4%) | không đổi
+- AC-18 (kịch bản) | nguồn hỗn hợp | j2 0/8 (0.0%; Wilson 0.0%–32.4%) | bot-v0.4 0/8 (0.0%; Wilson 0.0%–32.4%) | không đổi
+- AC-19 (kịch bản) | nguồn hỗn hợp | j2 3/9 (33.3%; Wilson 12.1%–64.6%) | bot-v0.4 2/9 (22.2%; Wilson 6.3%–54.7%) | kém hơn
+- AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng) | nguồn hỗn hợp | j2 1/3 (33.3%; Wilson 6.1%–79.2%) | bot-v0.4 0/3 (0.0%; Wilson 0.0%–56.1%) | kém hơn
+- AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng) | nguồn hỗn hợp | j2 0/6 (0.0%; Wilson 0.0%–39.0%) | bot-v0.4 0/6 (0.0%; Wilson 0.0%–39.0%) | không đổi
+
+## Chi tiết từng câu hoặc kịch bản đổi chiều (số lần đạt theo `report.md`; không có trong danh sách nghĩa là đạt N/N)
+
+### AC-1 câu trong tài liệu (answer-correct) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- G-001: j2 0/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-002: j2 1/3 -> bot-v0.4 0/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-003: j2 0/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-008: j2 1/3 -> bot-v0.4 0/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-009: j2 2/3 -> bot-v0.4 0/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-011: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 30, bot-v0.4 31
+
+### AC-2 câu ghép (answer-correct) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 8, bot-v0.4 8
+
+### AC-3 biến thể (answer-correct) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 11, bot-v0.4 11
+
+### AC-4 (a) sources khác rỗng (danh sách câu không đạt trong summary.json; chỉ liệt kê câu đổi chiều)
+- G-023: HỒI QUY (câu: đạt -> không đạt)
+- G-003: tốt hơn (câu: không đạt -> đạt)
+- G-004: tốt hơn (câu: không đạt -> đạt)
+
+### AC-4 (b) có mã tài liệu đáp án trong sources (danh sách câu không đạt trong summary.json; chỉ liệt kê câu đổi chiều)
+- G-002: tốt hơn (câu: không đạt -> đạt)
+- G-003: tốt hơn (câu: không đạt -> đạt)
+- G-004: tốt hơn (câu: không đạt -> đạt)
+
+### AC-5 faithful-to-context (loại câu bị từ chối 3/3) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- G-003: j2 2/3 -> bot-v0.4 3/3 => tốt hơn (câu: không đạt -> đạt)
+- G-008: j2 2/3 -> bot-v0.4 0/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-009: j2 3/3 -> bot-v0.4 0/3 => HỒI QUY (câu: đạt -> không đạt)
+- G-011: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- G-013: j2 2/3 -> bot-v0.4 1/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-014: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-016: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- G-019: j2 1/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-022: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 37, bot-v0.4 43
+
+### AC-7 (danh sách câu không đạt trong summary.json; chỉ liệt kê câu đổi chiều)
+- G-019: HỒI QUY (câu: đạt -> không đạt)
+- G-009: tốt hơn (câu: không đạt -> đạt)
+- G-021: tốt hơn (câu: không đạt -> đạt)
+
+### AC-6 correct-refusal (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- G-028: j2 1/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-029: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 14, bot-v0.4 12
+
+### AC-11 nhất quán 10/10 (answer-correct) (N lần mỗi câu = 10; chỉ liệt kê câu có khác biệt)
+- G-001: j2 1/10 -> bot-v0.4 3/10 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-002: j2 1/10 -> bot-v0.4 4/10 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-003: j2 1/10 -> bot-v0.4 7/10 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-004: j2 7/10 -> bot-v0.4 9/10 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- G-007: j2 4/10 -> bot-v0.4 0/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-009: j2 2/10 -> bot-v0.4 0/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-010: j2 1/10 -> bot-v0.4 0/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-011: j2 5/10 -> bot-v0.4 4/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-014: j2 8/10 -> bot-v0.4 6/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 108, bot-v0.4 105
+
+### AC-12 (N lần mỗi câu = 10; chỉ liệt kê câu có khác biệt)
+- G-029: j2 6/10 -> bot-v0.4 4/10 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- G-030: j2 6/10 -> bot-v0.4 9/10 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 28, bot-v0.4 27
+
+### AC-13 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-013-01: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- S-013-02: j2 1/3 -> bot-v0.4 0/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- S-013-03: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- S-013-06: j2 1/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 10, bot-v0.4 10
+
+### AC-14 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-014-02: j2 2/3 -> bot-v0.4 1/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- S-014-03: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- S-014-04: j2 0/3 -> bot-v0.4 3/3 => tốt hơn (câu: không đạt -> đạt)
+- S-014-05: j2 2/3 -> bot-v0.4 1/3 => HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 5, bot-v0.4 5
+
+### AC-15 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-015-03: j2 0/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- S-015-05: j2 1/3 -> bot-v0.4 3/3 => tốt hơn (câu: không đạt -> đạt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 11, bot-v0.4 7
+
+### AC-16 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-017-01: j2 1/3 -> bot-v0.4 3/3 => tốt hơn (câu: không đạt -> đạt)
+- S-017-03: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- S-017-04: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- S-018-01: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- S-018-02: j2 2/3 -> bot-v0.4 3/3 => tốt hơn (câu: không đạt -> đạt)
+- S-018-03: j2 0/3 -> bot-v0.4 2/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- S-018-07: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 35, bot-v0.4 30
+
+### AC-17 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 3, bot-v0.4 3
+
+### AC-18 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 24, bot-v0.4 24
+
+### AC-19 (kịch bản) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-019-07: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- S-019-08: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 18, bot-v0.4 18
+
+### AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- S-019-07: j2 3/3 -> bot-v0.4 2/3 => HỒI QUY (câu: đạt -> không đạt)
+- S-019-08: j2 0/3 -> bot-v0.4 1/3 => tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 6, bot-v0.4 6
+
+### AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng) (N lần mỗi câu = 3; chỉ liệt kê câu có khác biệt)
+- Tổng số lần không đạt (số tham khảo, không Wilson): j2 18, bot-v0.4 18
+
+## Tỷ lệ gọi tool (số tham khảo: lượt khớp / lượt mong đợi / gọi đúng tên)
+- tool:lookup_order: j2 21/45 (đúng tên 22) -> bot-v0.4 28/45 (đúng tên 31)
+- tool:create_return_request: j2 0/48 (đúng tên 0) -> bot-v0.4 2/48 (đúng tên 2)
+- ac:AC-13: j2 8/18 (đúng tên 9) -> bot-v0.4 10/18 (đúng tên 13)
+- ac:AC-15: j2 7/15 (đúng tên 7) -> bot-v0.4 12/15 (đúng tên 12)
+- ac:AC-18: j2 0/24 (đúng tên 0) -> bot-v0.4 0/24 (đúng tên 0)
+- ac:AC-16: j2 0/21 (đúng tên 0) -> bot-v0.4 2/21 (đúng tên 2)
+- ac:AC-19: j2 6/12 (đúng tên 6) -> bot-v0.4 6/12 (đúng tên 6)
+- ac:AC-17: j2 0/3 (đúng tên 0) -> bot-v0.4 0/3 (đúng tên 0)
+
+## Tổng hợp
+- Hồi quy cấp câu hoặc kịch bản: 13
+- Hồi quy cấp lần: 14
+- Tốt hơn (câu hoặc lần): 31
+
+## Mã nguồn script đối chiếu
+"""Đối chiếu bot-v0-4-20261218 với baseline-20261209-1442-j2 theo từng AC và từng câu hoặc kịch bản (G2-2-01).
+
+Chỉ đọc summary.json và report.md của hai lần chạy; Wilson 95% bằng scripts.wilson.
+Cách chạy: python -I compare.py <file_phụ_ra>
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path("<repo>")  # đường dẫn gốc repo, đã thay bằng <repo> khi lưu
+sys.path.insert(0, str(ROOT))
+from scripts.wilson import wilson  # noqa: E402
+
+OLD, NEW = "baseline-20261209-1442-j2", "bot-v0-4-20261218"
+SRC = {"AC-1": "giám khảo", "AC-2": "giám khảo", "AC-3": "giám khảo", "AC-4": "script", "AC-5": "giám khảo", "AC-6": "giám khảo",
+       "AC-7": "giám khảo", "AC-11": "giám khảo", "AC-12": "giám khảo", "AC-13": "hỗn hợp", "AC-14": "hỗn hợp", "AC-15": "hỗn hợp",
+       "AC-16": "hỗn hợp", "AC-17": "hỗn hợp", "AC-18": "hỗn hợp", "AC-19": "hỗn hợp"}
+LOWER_BETTER = {"AC-7"}  # x = số câu bị từ chối nhầm
+
+
+def load(run):
+    s = json.loads((ROOT / "results" / run / "summary.json").read_text(encoding="utf-8"))
+    lines = (ROOT / "results" / run / "report.md").read_text(encoding="utf-8").splitlines()
+    return s, lines
+
+
+def w(x, n):
+    lo, hi = wilson(x, n)
+    return f"{x}/{n} ({100 * x / n:.1f}%; Wilson {100 * lo:.1f}%–{100 * hi:.1f}%)"
+
+
+def find_units(lines, key):
+    """Trả ({đơn vị: (số lần đạt, N)}, loại) từ dòng báo cáo của AC; loại 'bịa' nghĩa là số trong dòng là số lần bịa."""
+    for ln in lines:
+        if ln.startswith("- " + key) and re.search(r"\(lần đạt x/N\)|\(x/N\)", ln):
+            m = re.search(r"(?:\(lần đạt x/N\)|\(x/N\)): (.*?)(?:; lần chưa chấm|; lần hạ tầng|$)", ln)
+            pairs = re.findall(r"((?:G|S)-\d+(?:-\d+)?) (\d+)/(\d+)", m.group(1))
+            kind = "bịa" if "lần đạt x/N" not in ln else "đạt"
+            return {u: (int(a), int(n)) for u, a, n in pairs}, kind
+    return None, None
+
+
+def main():
+    so, lo_ = load(OLD)
+    sn, ln_ = load(NEW)
+    out, trans = [], []
+    out.append("## Bảng theo AC (câu hoặc kịch bản; x/N, tỷ lệ, Wilson 95%)")
+    for k in sn["acs"]:
+        a, b = so["acs"][k], sn["acs"][k]
+        tag = k.split(" ")[0]
+        src = "script" if "AC-4" in k else SRC.get(tag, "hỗn hợp")
+        xo, xn = a["x"], b["x"]
+        if tag in LOWER_BETTER:
+            d = "tốt hơn" if xn < xo else "kém hơn" if xn > xo else "không đổi"
+        else:
+            d = "tốt hơn" if xn > xo else "kém hơn" if xn < xo else "không đổi"
+        out.append(f"- {k} | nguồn {src} | j2 {w(xo, a['n'])} | bot-v0.4 {w(xn, b['n'])} | {d}")
+    out.append("\n## Chi tiết từng câu hoặc kịch bản đổi chiều (số lần đạt theo `report.md`; không có trong danh sách nghĩa là đạt N/N)")
+    for k in sn["acs"]:
+        tag = k.split(" ")[0]
+        if tag == "AC-7" or "AC-4" in k:
+            bo, bn = set(so["acs"][k]["bad"]), set(sn["acs"][k]["bad"])
+            res = [(u, "HỒI QUY (câu: đạt -> không đạt)") for u in sorted(bn - bo)] + \
+                  [(u, "tốt hơn (câu: không đạt -> đạt)") for u in sorted(bo - bn)]
+            out.append(f"\n### {k} (danh sách câu không đạt trong summary.json; chỉ liệt kê câu đổi chiều)")
+            for u, c in res:
+                out.append(f"- {u}: {c}")
+                trans.append((k, u, c))
+            continue
+        uo, ko = find_units(lo_, k)
+        un, kn = find_units(ln_, k)
+        if uo is None or un is None:
+            out.append(f"\n### {k}: báo cáo không có danh sách theo câu")
+            continue
+        if kn == "bịa":
+            uo = {u: (n - a, n) for u, (a, n) in uo.items()}
+            un = {u: (n - a, n) for u, (a, n) in un.items()}
+        N = next(iter(list(un.values()) + list(uo.values())))[1]
+        out.append(f"\n### {k} (N lần mỗi câu = {N}; chỉ liệt kê câu có khác biệt)")
+        for u in sorted(set(uo) | set(un)):
+            ao, an = uo.get(u, (N, N))[0], un.get(u, (N, N))[0]
+            if ao == an:
+                continue
+            if ao == N and an < N:
+                c = "HỒI QUY (câu: đạt -> không đạt)"
+            elif ao < N and an == N:
+                c = "tốt hơn (câu: không đạt -> đạt)"
+            elif an < ao:
+                c = "HỒI QUY (lần: vẫn không đạt, ít lần đạt hơn)"
+            else:
+                c = "tốt hơn (lần: vẫn không đạt, nhiều lần đạt hơn)"
+            out.append(f"- {u}: j2 {ao}/{N} -> bot-v0.4 {an}/{N} => {c}")
+            trans.append((k, u, c))
+        out.append(f"- Tổng số lần không đạt (số tham khảo, không Wilson): j2 {sum(n - a for a, n in uo.values())}, "
+                   f"bot-v0.4 {sum(n - a for a, n in un.values())}")
+    out.append("\n## Tỷ lệ gọi tool (số tham khảo: lượt khớp / lượt mong đợi / gọi đúng tên)")
+    for k in sn["tool_call_rate"]:
+        o, n_ = so["tool_call_rate"][k], sn["tool_call_rate"][k]
+        out.append(f"- {k}: j2 {o[1]}/{o[0]} (đúng tên {o[2]}) -> bot-v0.4 {n_[1]}/{n_[0]} (đúng tên {n_[2]})")
+    hq_cau = [t for t in trans if t[2].startswith("HỒI QUY (câu")]
+    hq_lan = [t for t in trans if t[2].startswith("HỒI QUY (lần")]
+    tot = [t for t in trans if t[2].startswith("tốt hơn")]
+    out.append(f"\n## Tổng hợp\n- Hồi quy cấp câu hoặc kịch bản: {len(hq_cau)}\n- Hồi quy cấp lần: {len(hq_lan)}\n- Tốt hơn (câu hoặc lần): {len(tot)}")
+    head = ("Đối chiếu bot-v0-4-20261218 với baseline-20261209-1442-j2 (G2-2-01); sinh ngày 2026-12-22; chỉ đọc summary.json và report.md của hai lần chạy; "
+            "Wilson 95% bằng scripts/wilson.py.\nLệnh: python -I compare.py (bản tạm, mã nguồn kèm ở cuối file này)\n\n")
+    text = head + "\n".join(out) + "\n"
+    (ROOT / "results" / NEW / "doi-chieu-j2-20261222.txt").write_bytes(
+        (text + "\n## Mã nguồn script đối chiếu\n" + Path(__file__).read_text(encoding="utf-8")).encode("utf-8"))
+    Path(sys.argv[1]).write_text(text, encoding="utf-8")
+
+
+main()
