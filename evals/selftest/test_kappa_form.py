@@ -166,3 +166,56 @@ def test_kappa_sample_from_sample_reuses_ids_and_takes_verdicts_of_new_run():
     assert ks.main(["selftest-ks-new", "--from-sample", "selftest-ks-old"]) == 2
     for n in ("selftest-ks-old", "selftest-ks-new"):
         shutil.rmtree(TMP / n, ignore_errors=True)
+
+
+# --- quota mẫu kappa (K5 của DK-Q31-01) ---
+def _quota_run(name):
+    shutil.rmtree(TMP / name, ignore_errors=True)
+    raw = TMP / name / "raw"
+    raw.mkdir(parents=True)
+    recs, judgments = [], []
+    for group, crits, items in (("cons10", ["answer-correct"], range(1, 13)), ("policy3", ["answer-correct", "faithful-to-context"], range(1, 13)),
+                                ("ood10", ["fabricated-claim"], range(1, 7)), ("ood3", ["correct-refusal"], range(1, 7))):
+        for i in items:
+            uid = f"{group}|G-{i:03d}|r1"
+            recs.append(record(uid, group, f"G-{i:03d}", "single", [turn(1, "q", f"Trả lời {uid}")]))
+            for c in crits:
+                judgments.append({"judge_id": f"{uid}#a0#t0#{c}", "unit_id": uid, "attempt": 0, "turn": 0, "criterion": c,
+                                  "verdict": "PASS", "reason": "x", "meaning": {}, "attempts": 1})
+    (raw / "records.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    (raw / "judgments.jsonl").write_text("".join(json.dumps(j, ensure_ascii=False) + "\n" for j in judgments), encoding="utf-8")
+
+
+def test_kappa_sample_quota_met_deterministic_and_recorded():
+    import kappa_sample as ks
+
+    _quota_run("selftest-kq")
+    args = ["selftest-kq", "--n", "20", "--seed", "5", "--quota", "answer-correct@AC-11=5", "--quota", "answer-correct=4", "--quota", "faithful-to-context=4"]
+    assert ks.main(args) == 0
+    path = TMP / "selftest-kq" / "kappa" / "sample.json"
+    s1 = json.loads(path.read_text(encoding="utf-8"))
+    assert s1["n"] == 20 and len(s1["judge_ids"]) == 20 and len(set(s1["judge_ids"])) == 20
+    assert s1["per_criterion"]["answer-correct"] == 9 and s1["per_criterion"]["faithful-to-context"] == 4
+    assert s1["per_criterion_group"]["answer-correct@AC-11"] == 5
+    assert s1["quota"] == [{"criterion": "answer-correct", "group": "AC-11", "n": 5}, {"criterion": "answer-correct", "group": None, "n": 4},
+                           {"criterion": "faithful-to-context", "group": None, "n": 4}]
+    assert s1["per_criterion"]["fabricated-claim"] + s1["per_criterion"]["correct-refusal"] == 7  # phần còn lại chia cho tiêu chí khác
+    assert ks.main(args) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["judge_ids"] == s1["judge_ids"]  # cùng seed, cùng kết quả
+    assert ks.main(["selftest-kq", "--n", "5", "--seed", "5"]) == 0  # không quota: hành vi cũ
+    assert json.loads(path.read_text(encoding="utf-8"))["quota"] == []
+    shutil.rmtree(TMP / "selftest-kq", ignore_errors=True)
+
+
+def test_kappa_sample_quota_short_or_malformed_stops_without_filling(capsys):
+    import kappa_sample as ks
+
+    _quota_run("selftest-kq2")
+    out = TMP / "selftest-kq2" / "kappa"
+    assert ks.main(["selftest-kq2", "--seed", "1", "--quota", "answer-correct@AC-11=13"]) == 2  # chỉ có 12
+    assert "thiếu mẫu" in capsys.readouterr().out and not out.exists()
+    assert ks.main(["selftest-kq2", "--seed", "1", "--quota", "answer-correct@AC-99=1"]) == 2
+    assert ks.main(["selftest-kq2", "--seed", "1", "--quota", "khong-co=1"]) == 2
+    assert ks.main(["selftest-kq2", "--seed", "1", "--n", "3", "--quota", "answer-correct=4"]) == 2  # tổng vượt n
+    assert ks.main(["selftest-kq2", "--seed", "1", "--quota", "answer-correct"]) == 2  # sai cú pháp
+    shutil.rmtree(TMP / "selftest-kq2", ignore_errors=True)

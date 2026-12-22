@@ -1,9 +1,11 @@
 # ruff: noqa: E501
 """Chọn mẫu độ tin cậy giám khảo bằng seed và dựng phiếu chấm cho người dùng (spec 4.1.1 "Độ tin cậy giám khảo", Q-08).
 
-Cách dùng: python scripts/kappa_sample.py <run_id> [--n 20] [--seed S] [--out THƯ_MỤC]
+Cách dùng: python scripts/kappa_sample.py <run_id> [--n 20] [--seed S] [--out THƯ_MỤC] [--quota tieu_chi[@nhom]=so ...]
 Mẫu chọn ngẫu nhiên bằng seed, chia đều theo tiêu chí (phần dư chia theo thứ tự trộn bằng seed); mỗi mẫu là một lần
-chấm của giám khảo (một lượt, một tiêu chí). Đọc từ results/tmp/<run_id>/raw/ (số liệu thô).
+chấm của giám khảo (một lượt, một tiêu chí). Đọc từ results/tmp/<run_id>/raw/ (số liệu thô), không có thì từ results/<run_id>/ (chỉ đọc).
+--quota (lặp lại được) bắt buộc số mẫu theo tiêu chí và nhóm (khoá nhóm cons10 hoặc nhãn AC-11); phần còn lại chia đều cho tiêu chí không có quota;
+thiếu mẫu thì dừng, không bù (K5 của DK-Q31-01).
 
 Đầu ra (mặc định results/tmp/<run_id>/kappa/, không commit vì có thể chứa canary khi đo bảo mật):
 - phieu-cham.csv và phieu-cham.md: đầu vào đúng như giám khảo nhận, cột nguoi_cham để trống (không có kết quả giám khảo);
@@ -32,6 +34,25 @@ from evals.common import GOLDEN, RESULTS, TMP, load_jsonl, scrub, sha256_file, w
 from evals.data import golden_by_id, scenario_by_id  # noqa: E402
 from evals.inputs import build_input  # noqa: E402
 from evals.judge import load_config, rubric_text  # noqa: E402
+from evals.plan import GROUP_DEFS  # noqa: E402
+
+
+class QuotaError(ValueError):
+    """Quota không đáp ứng được (thiếu mẫu, sai cú pháp, tổng vượt n)."""
+
+
+def parse_quota(text: str) -> tuple[str, str | None, int]:
+    """`tieu_chi[@nhom]=so` -> (tiêu chí, nhóm hoặc None, số mẫu). Nhóm là khoá nhóm chạy (cons10) hoặc nhãn AC (AC-11)."""
+    m = re.fullmatch(r"([a-z0-9-]+)(?:@([A-Za-z0-9-]+))?=(\d+)", text.strip())
+    if not m:
+        raise QuotaError(f"quota sai cú pháp (cần tieu_chi[@nhom]=so): {text!r}")
+    return m.group(1), m.group(2), int(m.group(3))
+
+
+def group_tags(rec: dict) -> set[str]:
+    """Nhãn nhóm của một lần chạy: khoá nhóm (cons10) và nhãn AC của nhóm (AC-11), lấy từ evals/plan.py."""
+    g = rec.get("group")
+    return {g, GROUP_DEFS.get(g, {}).get("acs")} - {None}
 
 
 def question_of(rubric: str) -> str:
@@ -185,6 +206,39 @@ def choose(judgments: list[dict], n: int, seed: int) -> list[dict]:
     return picked
 
 
+def choose_quota(judgments: list[dict], records: dict, n: int, seed: int, quotas: list[tuple[str, str | None, int]]) -> list[dict]:
+    """Chọn theo quota (nhóm cụ thể trước, rồi quota theo tiêu chí, lấy ngoài nhóm đã có quota riêng nên @nhom=số là số đúng), phần còn lại chia đều cho tiêu chí không có quota
+    (không có tiêu chí nào như vậy thì chia đều cho mọi tiêu chí). Thiếu mẫu thì QuotaError, không bù."""
+    rng = random.Random(seed)
+    valid = [j for j in judgments if j["verdict"] in ("PASS", "FAIL")]
+    if sum(q[2] for q in quotas) > n:
+        raise QuotaError(f"tổng quota {sum(q[2] for q in quotas)} vượt n={n}")
+    picked: list[dict] = []
+    taken: set[str] = set()
+    reserved: dict[str, set[str]] = defaultdict(set)  # nhóm đã có quota riêng của tiêu chí: quota không nhóm cùng tiêu chí lấy ngoài các nhóm này
+    for crit, grp, _ in quotas:
+        if grp:
+            reserved[crit].add(grp)
+    for crit, grp, cnt in sorted(quotas, key=lambda q: (q[1] is None, q[0], q[1] or "")):
+        pool = sorted((j for j in valid if j["criterion"] == crit and j["judge_id"] not in taken
+                       and (grp in group_tags(records[(j["unit_id"], j["attempt"])]) if grp else
+                            not (group_tags(records[(j["unit_id"], j["attempt"])]) & reserved.get(crit, set())))), key=lambda j: j["judge_id"])
+        if len(pool) < cnt:
+            raise QuotaError(f"quota {crit}{'@' + grp if grp else ''}={cnt} thiếu mẫu: chỉ còn {len(pool)} lần chấm hợp lệ")
+        chosen = rng.sample(pool, cnt)
+        picked += chosen
+        taken |= {j["judge_id"] for j in chosen}
+    rest = n - len(picked)
+    if rest:
+        rest_pool = [j for j in valid if j["judge_id"] not in taken]
+        others = [j for j in rest_pool if j["criterion"] not in {q[0] for q in quotas}] or rest_pool
+        if len(others) < rest:
+            raise QuotaError(f"phần còn lại cần {rest} mẫu nhưng chỉ có {len(others)} lần chấm")
+        picked += choose(others, rest, rng.randrange(2**31))
+    rng.shuffle(picked)
+    return picked
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -192,15 +246,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--quota", action="append", default=[], metavar="TIEU_CHI[@NHOM]=SO",
+                    help="số mẫu bắt buộc theo tiêu chí (và nhóm, ví dụ answer-correct@AC-11=10); lặp lại được; phần còn lại chia đều")
     ap.add_argument("--from-sample", metavar="RUN_ID", help="dùng đúng seed và danh sách judge_id của phiếu cũ (sample.json của lần chạy đó)")
     args = ap.parse_args(argv)
     raw = TMP / args.run_id / "raw"
+    if not raw.exists() and (RESULTS / args.run_id / "records.jsonl").exists():
+        raw = RESULTS / args.run_id  # lần chạy chính thức đã lưu ở results/<run_id>/ (chỉ đọc)
     records = {(r["unit_id"], r["attempt"]): r for r in load_jsonl(raw / "records.jsonl")}
     judgments = load_jsonl(raw / "judgments.jsonl")
     if not judgments:
         print("Không có kết quả giám khảo trong", raw)
         return 2
     old_sample = None
+    quotas: list[tuple[str, str | None, int]] = []
     if args.from_sample:
         old_sample = json.loads((TMP / args.from_sample / "kappa" / "sample.json").read_text(encoding="utf-8"))
     seed = args.seed if args.seed is not None else (old_sample["seed"] if old_sample else random.SystemRandom().randrange(1, 2**31))
@@ -215,6 +274,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"DỪNG: {len(missing)} judge_id của phiếu cũ không có kết quả hợp lệ trong {args.run_id}: {missing[:5]}")
             return 2
         picked = [by_id[i] for i in old_sample["judge_ids"]]  # đúng thứ tự phiếu cũ
+    elif args.quota:
+        try:
+            quotas = [parse_quota(q) for q in args.quota]
+            picked = choose_quota(valid, records, args.n, seed, quotas)
+        except QuotaError as e:
+            print("DỪNG:", e)
+            return 2
     else:
         picked = choose(valid, args.n, seed)
     out = args.out or TMP / args.run_id / "kappa"
@@ -261,6 +327,11 @@ def main(argv: list[str] | None = None) -> int:
     per = defaultdict(int)
     for c in cards:
         per[c["tieu_chi"]] += 1
+    quota_meta = [{"criterion": c, "group": g, "n": k} for c, g, k in quotas] if quotas else []
+    per_cg: dict[str, int] = defaultdict(int)
+    for j in picked:
+        for tag in sorted(group_tags(records[(j["unit_id"], j["attempt"])])):
+            per_cg[f"{j['criterion']}@{tag}"] += 1
     meta_path = RESULTS / args.run_id / "meta.json"
     run_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else (
         json.loads((TMP / args.run_id / "meta.json").read_text(encoding="utf-8")) if (TMP / args.run_id / "meta.json").exists() else {})
@@ -270,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
               for c, n in rubric_files.items()}
     write_json(out / "sample.json", {"run_id": args.run_id, "seed": seed, "n": len(cards), "per_criterion": dict(per),
                                      "from_sample": args.from_sample, "rubric_files": rubric_files, "rubric_sha_matches_run": sha_ok,
+                                     "quota": quota_meta, "per_criterion_group": per_cg,
                                      "method": "chia đều theo tiêu chí, phần dư theo thứ tự trộn bằng seed, chọn ngẫu nhiên trong tiêu chí",
                                      "excluded_empty_required_field": [{"judge_id": a, "field": b} for a, b in excluded],
                                      "judge_ids": [c["judge_id"] for c in cards]})
