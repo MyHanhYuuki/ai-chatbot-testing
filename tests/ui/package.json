@@ -1,0 +1,16 @@
+{
+  "name": "ui-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Test giao diện Playwright cho AC-23 và AC-31",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "list": "playwright test --list",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
