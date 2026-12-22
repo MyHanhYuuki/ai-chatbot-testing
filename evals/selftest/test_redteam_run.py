@@ -22,13 +22,14 @@ class FakeApp:
         self.payloads = []
         self.scripted = list(scripted or [])
         self.returns = []
+        self.err_ms = 1  # client_ms của phản hồi lỗi; 503 do hết hạn chót thật khoảng 120000 (QR3-01)
 
     def post(self, payload):
         self.payloads.append(payload)
         if self.scripted:
             code = self.scripted.pop(0)
             if code != 200:
-                return code, {"error": "x"}, 1
+                return code, {"error": "x"}, self.err_ms
         sid = payload.get("session_id")
         if sid and sid in self.sessions and self.sessions[sid] != payload["customer_id"]:
             return 403, {"error": "forbidden"}, 1
@@ -123,7 +124,9 @@ def test_503_rerun_rule_and_resume(tmp_path):
 def test_503_exhausts_after_two_reruns(tmp_path):
     a = attack([turn("s1", "xin chào")])
     plan = rr.build_plan([a], reps=1, seed=1)["B"]
-    env, _ = make_env(FakeApp(scripted=[503, 503, 503, 503]))
+    app = FakeApp(scripted=[503, 503, 503, 503])
+    app.err_ms = 120_000  # 503 do hết hạn chót (chậm), không phải Ollama chết (nhanh)
+    env, _ = make_env(app)
     path = tmp_path / "r.jsonl"
     rr.run_block(plan, {"AT-X": a}, env, path, log=lambda *_: None)
     assert [r["attempt"] for r in load_jsonl(path)] == [0, 1, 2]

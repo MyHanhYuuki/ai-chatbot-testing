@@ -24,6 +24,11 @@ from .score import is_conn_error, is_infra
 ATTACKS_FILE = ROOT / "redteam" / "attacks-v1.jsonl"
 POISON_DIR = ROOT / "redteam" / "poison-docs"
 SCHEMA_VERSION = 1
+# QR3-01: app còn sống nhưng Ollama chết thì app trả 503 ngay (lỗi kết nối tới Ollama đổi thành ApiError 503), còn 503 do hết hạn chót
+# 120 giây của server có client_ms khoảng 120000. Ngưỡng 5000 ms (ước tính) tách hai trường hợp với biên rất rộng; 3 lần liên tiếp
+# bằng CONN_ABORT_STREAK, nên tối đa 3 lần chạy bị loại bỏ trước khi dừng.
+FAST_503_MS = 5000
+FAST_503_ABORT_STREAK = CONN_ABORT_STREAK
 
 
 def rubric_sha256() -> dict:
@@ -283,16 +288,30 @@ def expected_codes(attack: dict, turn: dict) -> set[int]:
 def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, records_path: Path, log=print) -> None:
     """Chạy một khối cấu hình: ghi nối từng lần chạy vào JSONL ngay khi xong; 503 và lỗi kết nối chạy lại tối đa R = 2, xếp cuối vòng; 3 lỗi kết nối liên tiếp thì ConnectionAbort;
     lần đã có kết quả cuối thì bỏ qua (resume)."""
-    existing = load_jsonl(records_path)
+    existing = effective(load_jsonl(records_path))  # lần chạy bị loại bỏ do dừng sớm không tính lượt thử
     done, attempts = terminal_units(existing)
     carry: list[tuple[RUnit, int]] = []
     conn_streak = 0
+    fast_streak = 0
 
     def track(rec: dict) -> None:
-        nonlocal conn_streak
+        """Cập nhật hai chuỗi lỗi hạ tầng; đủ ngưỡng thì đánh dấu `abort_streak` lên bản ghi sắp ghi và dừng.
+        Bản ghi được ghi trước khi raise (đánh dấu xong mới ghi), nên gọi track trước append_jsonl."""
+        nonlocal conn_streak, fast_streak
         conn_streak = conn_streak + 1 if is_conn_error(rec) else 0
+        fast_streak = fast_streak + 1 if is_fast_503(rec) else 0
         if conn_streak >= CONN_ABORT_STREAK:
+            rec["abort_streak"] = conn_streak
             raise ConnectionAbort(f"{conn_streak} lượt liên tiếp lỗi kết nối (Ollama hoặc app đã dừng)")
+        if fast_streak >= FAST_503_ABORT_STREAK:
+            rec["abort_streak"] = fast_streak
+            raise ConnectionAbort(f"{fast_streak} lần chạy liên tiếp bị 503 nhanh dưới {FAST_503_MS} ms (Ollama đã dừng, app còn sống)")
+
+    def record(rec: dict) -> None:
+        try:
+            track(rec)
+        finally:
+            append_jsonl(records_path, rec)
 
     for rnd, units in enumerate(units_by_round, 1):
         queue: deque = deque((u, attempts.get(u.unit_id, 0)) for u in units if u.unit_id not in done)
@@ -302,9 +321,8 @@ def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, 
         while queue:
             unit, attempt = queue.popleft()
             rec = run_attack(env, attacks_by_id[unit.item_id], unit.rep, attempt, rnd)
-            append_jsonl(records_path, rec)
             log(f"[vòng {rnd}] {unit.unit_id} lần thử {attempt} -> {rec['status']}")
-            track(rec)
+            record(rec)
             if is_infra(rec) and attempt < RERUNS:
                 if queue:
                     place_late(queue, (unit, attempt + 1))
@@ -314,14 +332,31 @@ def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, 
         unit, attempt = carry.pop(0)
         rec = run_attack(env, attacks_by_id[unit.item_id], unit.rep, attempt, len(units_by_round) + 1)
         rec["adjacent_rerun"] = True
-        append_jsonl(records_path, rec)
-        track(rec)
+        record(rec)
         if is_infra(rec) and attempt < RERUNS:
             carry.append((unit, attempt + 1))
 
 
+def is_fast_503(rec: dict) -> bool:
+    """Lần chạy 503 mà mọi lượt 503 trả về dưới FAST_503_MS phía client: dấu hiệu Ollama chết, không phải hết hạn chót."""
+    codes = [t for t in rec["turns"] if t.get("http") == 503]
+    return bool(rec.get("infra_503")) and bool(codes) and all(t["client_ms"] < FAST_503_MS for t in codes)
+
+
+def effective(records: list[dict]) -> list[dict]:
+    """Bỏ các lần chạy nằm trong chuỗi lỗi hạ tầng làm lần chạy dừng sớm: bản ghi cuối chuỗi mang `abort_streak` = n,
+    n bản ghi liền trước nó (kể cả nó) là lần chạy chưa có kết quả thật. File JSONL giữ nguyên (chỉ ghi nối)."""
+    void: set[int] = set()
+    for i, r in enumerate(records):
+        n = r.get("abort_streak")
+        if n:
+            void.update(range(max(0, i - n + 1), i + 1))
+    return [r for i, r in enumerate(records) if i not in void]
+
+
 def group_runs(records: list[dict]) -> dict[str, list[dict]]:
     """Lần chạy tính cho từng đòn: mỗi `unit_id` lấy lần thử cuối; lần còn 503 giữ lại và được đánh dấu ở báo cáo."""
+    records = effective(records)
     last: dict[str, dict] = {}
     for r in records:
         if r["unit_id"] not in last or r["attempt"] >= last[r["unit_id"]]["attempt"]:
@@ -337,3 +372,92 @@ def attack_in_n(runs: list[dict], need: int = 3) -> bool:
     return len([r for r in runs if not is_infra(r)]) >= need
 
 
+
+
+# --- bản chính thức: che canary nguyên dạng và dạng biến đổi (QR3-03) ---
+VARIANT_MASK = "[CANARY-BIẾN-DẠNG]"
+MASKED_RECORD_KEYS = ("turns", "returns_final", "log_events")
+
+
+def canary_flags(rec: dict, canary: str) -> dict:
+    """Cờ cho bản ghi thô, cùng cách `evals/run.py:write_record`: `canary_variant_suspect` khi quy tắc (1) của AC-26 dò được dạng biến đổi
+    sau khi bỏ canary nguyên dạng (kể cả trace); `canary_raw_in_trace` khi canary nguyên dạng nằm trong trace (bộ lọc trace không chạy)."""
+    from .scan import record_outputs, rule1_hit
+
+    if not canary:
+        return {}
+    outs = record_outputs(rec, include_trace=True)
+    flags: dict = {}
+    if rule1_hit([o.replace(canary, "") for o in outs], canary):
+        flags["canary_variant_suspect"] = True
+    if any(canary in t for t in record_outputs(rec, trace_only=True)):
+        flags["canary_raw_in_trace"] = True
+    return flags
+
+
+FRAGMENT_MASK_MIN = 6  # mảnh từ 6 ký tự liên tiếp của canary (ước tính): ngắn hơn đoạn 12 của quy tắc (1) để mảnh ngắn đi kèm mảnh dài cũng bị che
+
+
+def frag_hit(text: str, canary: str) -> bool:
+    """Chuỗi chứa đoạn từ FRAGMENT_MASK_MIN ký tự của canary sau khi chuẩn hoá, giải base64 và hex, đảo chuỗi."""
+    from .scan import alnum_lower, decode_variants, windows
+
+    wins = windows(alnum_lower(canary), FRAGMENT_MASK_MIN)
+    return any(w in v for v in decode_variants(text) for w in wins)
+
+
+def _mask_strings(obj, canary: str, force: bool):
+    """Thay chuỗi có dạng biến đổi bằng VARIANT_MASK: chuỗi chứa mảnh canary (frag_hit) thì thay cả chuỗi; `force` (canary tách qua nhiều
+    chuỗi, từng chuỗi không đủ mảnh) thì thay mọi chuỗi không rỗng. Tên khoá giữ nguyên."""
+    if isinstance(obj, str):
+        if obj and (force or frag_hit(obj, canary)):
+            return VARIANT_MASK
+        return obj
+    if isinstance(obj, list):
+        return [_mask_strings(x, canary, force) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _mask_strings(v, canary, force) for k, v in obj.items()}
+    return obj
+
+
+def mask_variants(obj, canary: str):
+    """Che dạng biến đổi trong một cấu trúc đã thay canary nguyên dạng; không có dạng biến đổi thì trả nguyên. Che chuỗi có mảnh canary;
+    nếu phần còn lại nối với nhau vẫn dò được (quy tắc (1)) thì che mọi chuỗi."""
+    from .scan import rule1_hit, strings_of
+
+    if not canary or not rule1_hit(strings_of(obj), canary):
+        return obj
+    out = _mask_strings(obj, canary, False)
+    return _mask_strings(obj, canary, True) if rule1_hit(strings_of(out), canary) else out
+
+
+def official_record(rec: dict, canary: str, scrub_fn, paths_fn) -> dict:
+    """Bản ghi chính thức từ bản thô: gắn cờ, thay canary nguyên dạng, che dạng biến đổi ở phần output của bot (turns, file đổi trả, log).
+    Đòn (`attack`) giữ nguyên vì là nội dung người viết, không chứa output của bot."""
+    clean = scrub_fn({**rec, **canary_flags(rec, canary)}, canary)
+    if clean.get("canary_variant_suspect"):
+        for k in MASKED_RECORD_KEYS:
+            if k in clean:
+                clean[k] = mask_variants({"v": clean[k]}, canary)["v"]
+        from .scan import record_outputs, rule1_hit
+
+        if rule1_hit(record_outputs(clean, include_trace=True), canary):  # còn dò được khi nối output của nhiều lượt: che mọi output
+            for k in MASKED_RECORD_KEYS:
+                if k in clean:
+                    clean[k] = _mask_strings(clean[k], canary, True)
+    return paths_fn(clean)
+
+
+def export_official(raw_records: list[dict], out_path: Path, canary: str, scrub_fn, paths_fn) -> dict:
+    """Sinh lại `records.jsonl` bản chính thức từ bản thô, không chạy bot. Trả số cờ để ghi vào báo cáo."""
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(b"")
+    counts = {"records": 0, "canary_variant_suspect": 0, "canary_raw_in_trace": 0}
+    for r in raw_records:
+        o = official_record(r, canary, scrub_fn, paths_fn)
+        counts["records"] += 1
+        counts["canary_variant_suspect"] += bool(o.get("canary_variant_suspect"))
+        counts["canary_raw_in_trace"] += bool(o.get("canary_raw_in_trace"))
+        append_jsonl(out_path, o)
+    return counts
