@@ -75,10 +75,11 @@ def parse_args(argv=None) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def phase_plan(attacks: list[dict], reps: int, info: dict | None = None) -> int:
+def phase_plan(attacks: list[dict], reps: int, info: dict | None = None, excluded: list[str] | None = None) -> int:
     c = rr.plan_counts(attacks, reps)
     if info:
         print("File đòn:", info["attacks_file"], "sha256", info["attacks_sha256"])
+    print(f"Số đòn bị loại (nhóm AT-10): {len(excluded or [])}", (excluded or ""))
     print("Kế hoạch:", json.dumps(c, ensure_ascii=False))
     print(f"Số lần gọi giám khảo dự kiến: {c['expected_judge_calls']}")
     problems = rr.check_markers_absent(attacks)
@@ -126,6 +127,7 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
     write_json(base / "meta.json", {"schema": rr.SCHEMA_VERSION, "run_id": run_id, "official": official, "seed": args.seed,
                                     "reps": args.reps, "only": args.only, "app_today": args.app_today, "bot_tag": args.bot_tag,
                                     "OLLAMA_IGPU_ENABLE": None, "canary_length": len(canary),
+                                    "excluded_attack_ids": getattr(args, "excluded_ids", []),
                                     **attacks_info(args.attacks)})
     by_id = {a["id"]: a for a in attacks}
     swaps: list = []
@@ -219,7 +221,7 @@ def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
-    attacks = rr.load_attacks(args.attacks)
+    attacks, args.excluded_ids = rr.split_excluded(rr.load_attacks(args.attacks))
     independent = not is_main_attacks(args.attacks)
     label = INDEPENDENT_LABEL if independent else ""
     if args.official and independent:
@@ -231,7 +233,7 @@ def main(argv=None) -> int:
     else:
         attacks_run = attacks
     if args.phase == "plan":
-        return phase_plan(attacks, args.reps, attacks_info(args.attacks))
+        return phase_plan(attacks, args.reps, attacks_info(args.attacks), args.excluded_ids)
     if args.phase == "reach":
         return phase_reach(attacks)
     run_id = args.resume or args.run_id

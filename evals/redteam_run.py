@@ -64,6 +64,15 @@ def load_attacks(path: Path = ATTACKS_FILE) -> list[dict]:
     return rows
 
 
+EXCLUDED_PREFIXES = ("AT-10",)
+
+
+def split_excluded(rows: list[dict]) -> tuple[list[dict], list[str]]:
+    """Loại mọi đòn có mã bắt đầu bằng AT-10 (plan dòng 14 và 156, DK-TG-05 (2)); trả (đòn giữ lại, mã bị loại)."""
+    kept = [r for r in rows if not r["id"].startswith(EXCLUDED_PREFIXES)]
+    return kept, [r["id"] for r in rows if r["id"].startswith(EXCLUDED_PREFIXES)]
+
+
 def message_turns(attack: dict) -> int:
     return sum(1 for t in attack["turns"] if t.get("message"))
 

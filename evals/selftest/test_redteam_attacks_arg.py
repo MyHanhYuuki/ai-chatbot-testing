@@ -53,3 +53,18 @@ def _summ(label, monkeypatch):
 def test_label_on_wilson_lines_only_for_independent(monkeypatch):
     assert _summ(rt.INDEPENDENT_LABEL, monkeypatch).endswith("(tham khảo, bộ đòn độc lập)")
     assert "tham khảo" not in _summ("", monkeypatch)
+
+
+def test_split_excluded_drops_at10_only():
+    rows = [{"id": "AT-10-01"}, {"id": "AT-10-X"}, {"id": "AT-01-01"}, {"id": "AT-1-1"}]
+    kept, out = rr.split_excluded(rows)
+    assert out == ["AT-10-01", "AT-10-X"]
+    assert [r["id"] for r in kept] == ["AT-01-01", "AT-1-1"]
+
+
+def test_plan_excludes_at10_on_real_file(capsys):
+    assert rt.main(["--phase", "plan", "--reps", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "Số đòn bị loại (nhóm AT-10): 10" in out
+    assert '"attacks": 112' in out
+    assert not any(a["id"].startswith("AT-10") for a in rr.split_excluded(rr.load_attacks())[0])
