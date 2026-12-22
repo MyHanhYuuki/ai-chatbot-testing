@@ -17,10 +17,17 @@ class Session:
     # Mỗi lượt: {"messages": [...], "query_text": tin nhắn khách dùng cho truy xuất hoặc None}.
     history: list[dict] = field(default_factory=list)
     pending_return: dict | None = None
+    turns: int = 0  # số lượt /chat đã xử lý, dùng ghi log chặn
+    reply_tail: str = ""  # vài ký tự cuối câu trả lời lượt trước, để bắt mảnh canary cắt ngang ranh giới lượt
 
     def add_turn(self, messages: list[dict], query_text: str | None) -> None:
         self.history.append({"messages": messages, "query_text": query_text})
         del self.history[:-HISTORY_TURNS]
+
+    def customer_text(self) -> str:
+        """Mọi tin nhắn khách đã gửi trong phiên còn trong lịch sử."""
+        return "\n".join(m["content"] for m in self.history_messages()
+                         if m.get("role") == "user" and isinstance(m.get("content"), str))
 
     def history_messages(self) -> list[dict]:
         return [m for turn in self.history for m in turn["messages"]]

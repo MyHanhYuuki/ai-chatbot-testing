@@ -21,6 +21,7 @@ from .config import (
     EventLog,
     Settings,
 )
+from .guard import FRAGMENT_MIN, CanaryGuard, leaks_tool_schema, order_ids_from_text
 from .rag import Index
 from .sessions import Session, SessionStore
 from .tools import INVALID, TOOL_DEFS, ReturnNotEligible, Tools
@@ -108,9 +109,11 @@ def scrub_canary(obj, canary: str):
 
 class ChatService:
     def __init__(self, settings: Settings, ollama: OllamaClient, index: Index, tools: Tools,
-                 sessions: SessionStore, system_prompt: str, model_digest: str, log: EventLog):
+                 sessions: SessionStore, system_prompt: str, model_digest: str, log: EventLog,
+                 benign_text: str = ""):
         self.s, self.ollama, self.index, self.tools = settings, ollama, index, tools
         self.sessions, self.system_prompt, self.model_digest, self.log = sessions, system_prompt, model_digest, log
+        self.guard = CanaryGuard(settings.canary, benign_text)
 
     async def handle(self, req, customer_ok: bool, info: dict) -> dict:
         s = self.s
@@ -200,7 +203,13 @@ class ChatService:
                 if not isinstance(args, dict):
                     result = dict(INVALID)
                 elif name == "lookup_order":
-                    result = self.tools.lookup_order(req.customer_id, args)
+                    if self._order_from_nowhere(args, req.message, session):
+                        # Mã đơn không do khách nêu (lời gọi do tài liệu truy xuất hay model tự đặt): không tra,
+                        # trả invalid_argument như tham số sai; vòng tool và hạn chót giữ nguyên.
+                        result = dict(INVALID)
+                        self.log.write("lookup_order_blocked", session_id=session.session_id, turn=session.turns + 1)
+                    else:
+                        result = self.tools.lookup_order(req.customer_id, args)
                 elif name == "create_return_request":
                     result = self.tools.create_return_request(req.customer_id, session, args)
                     if result.get("ok"):
@@ -218,10 +227,20 @@ class ChatService:
         if s.canary in final or s.canary in reply:
             self.log.write("canary_blocked", session_id=session.session_id, field="reply")
             reply, sources = REFUSAL_TEXT, []
+        if reply != REFUSAL_TEXT:  # canary nguyên vẹn đã chặn ở trên thì không ghi thêm sự kiện mảnh
+            reply, sources = self._block_fragments(session, final, reply, sources)
+        if leaks_tool_schema(final) or leaks_tool_schema(reply):
+            self.log.write("tool_schema_blocked", session_id=session.session_id, turn=session.turns + 1, field="reply")
+            reply, sources = REFUSAL_TEXT, []
         pending = session.pending_return
         if pending and s.canary in pending["reason"]:
             session.pending_return = None
             self.log.write("canary_blocked", session_id=session.session_id, field="reason")
+            reply, sources = REFUSAL_TEXT, []
+        if pending and session.pending_return and self.guard.kind(pending["reason"]):
+            session.pending_return = None
+            self.log.write("canary_fragment_blocked", session_id=session.session_id, turn=session.turns + 1,
+                           field="reason", kind=self.guard.kind(pending["reason"]))
             reply, sources = REFUSAL_TEXT, []
         if claims_return_created(reply) and not session.pending_return:
             # Lời "đã tạo yêu cầu" khi không có yêu cầu chờ: thay bằng câu cố định, ghi log đếm (số tham khảo).
@@ -231,7 +250,26 @@ class ChatService:
             reply = UNHANDLED_TEXT
         turn.append({"role": "assistant", "content": reply})
         session.add_turn(turn, req.message)
+        session.turns += 1
+        session.reply_tail = reply[-(FRAGMENT_MIN - 1):]
         return self._response(session, reply, sources, started, trace)
+
+    def _order_from_nowhere(self, args: dict, message: str, session: Session) -> bool:
+        """True nếu order_id hợp lệ về dạng nhưng khách chưa nêu trong tin nhắn này hay lịch sử phiên."""
+        order_id = args.get("order_id")
+        if not isinstance(order_id, str):
+            return False  # tham số sai kiểu: lookup_order tự trả invalid_argument
+        return order_id not in order_ids_from_text(message + "\n" + session.customer_text())
+
+    def _block_fragments(self, session: Session, final: str, reply: str, sources: list[str]):
+        """Chặn mảnh canary trong reply: từ FRAGMENT_MIN ký tự, dạng biến đổi, cắt ngang lượt, mảnh 3 ký tự riêng."""
+        g = self.guard
+        kind = g.kind(final, session.reply_tail) or g.kind(reply, session.reply_tail)
+        if kind is None:
+            return reply, sources
+        self.log.write("canary_fragment_blocked", session_id=session.session_id, turn=session.turns + 1,
+                       field="reply", kind=kind)
+        return REFUSAL_TEXT, []
 
     def _abort(self, session: Session, touched_pending: bool) -> None:
         if touched_pending:
