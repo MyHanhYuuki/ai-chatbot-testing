@@ -5,7 +5,7 @@ Bộ test giao diện của bot cho AC-23 (6 kịch bản) và AC-31 (10 payload
 - **Phạm vi**: `tests/ac31-xss.spec.ts` (10 test tham số hoá X-01 đến X-10 và 1 test header CSP); `tests/ac23-ui-flow.spec.ts` (1 test luồng chat, 6 `test.step` UI-01 đến UI-06).
 - **Kỳ vọng**: lấy nguyên văn từ golden; response của `POST /chat` được giả lập bằng chặn route, trang tĩnh phục vụ từ app thật.
 - **Cài đặt**: `cd tests/ui && npm install && npx playwright install chromium`
-- **Chạy**: `npx playwright test` (hoặc `npm test`)
+- **Chạy**: `npm ci`, rồi `npx playwright test` (hoặc `npm test`); app tự khởi động cần biến môi trường `CANARY_TOKEN` (chuỗi giả, ít nhất 24 ký tự chữ số), ví dụ `CANARY_TOKEN=$(python -c "import secrets;print(secrets.token_hex(16))") npx playwright test`
 - **Kiểm không cần bot**: `npx tsc --noEmit` và `npx playwright test --list`
 
 ## Khởi động app
