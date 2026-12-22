@@ -64,7 +64,8 @@ def create_app(settings: Settings | None = None, ollama=None, model_digest: str 
         digest = model_digest or ollama.digest(settings.chat_model)
         index = Index(chunks, ollama.embed)
         state["service"] = ChatService(settings, ollama, index, Tools(settings, orders, log),
-                                       SessionStore(settings.clock), build_system_prompt(settings), digest, log)
+                                       SessionStore(settings.clock), build_system_prompt(settings), digest, log,
+                                       "\n".join(c.text for c in chunks))
         yield
 
     app = FastAPI(lifespan=lifespan)
