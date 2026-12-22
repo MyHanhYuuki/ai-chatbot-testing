@@ -102,7 +102,7 @@ Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần
 
 ## Tài liệu
 
-- [Tổng quan kiểm thử](qa/README.md): loại test case, tiêu chí mỗi loại kiểm, cách chạy, ai chấm.
+- [Tổng quan kiểm thử](qa/README.md): loại test case, tiêu chí mỗi loại kiểm, cách chạy, ai chấm, nguồn đối chiếu và cách tự kiểm một câu trả lời của bot.
 - [Thuật ngữ và mã hiệu](docs/thuat-ngu.md): nghĩa của các mã AC-, R-, DK-, Q- và thuật ngữ kiểm thử AI.
 - [Quy trình dự án](docs/quy-trinh-du-an.md): vai trò các agent, luồng công việc, gate duyệt, chỉ số đo.
 - [Tài liệu kickoff](docs/kickoff.md): sơ đồ đội agent, pipeline và chiến lược test.

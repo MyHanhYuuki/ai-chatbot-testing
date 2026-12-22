@@ -44,6 +44,28 @@ Số lượng đếm bằng lệnh trên repo ngày 22/12/2026.
 - **Giám khảo LLM**: chỉ dùng khi phần cần chấm là ngữ nghĩa; phần đếm được (tool, mã đơn, canary, nguồn) do script chấm. Độ tin cậy của giám khảo đo bằng kappa với người chấm; số gộp 50 mẫu là 0,503, dưới mốc 0,6, nên kết luận "đạt" dựa giám khảo ghi "chưa tin cậy" ([results/bot-v0-4-20261218/kappa-30.md](../results/bot-v0-4-20261218/kappa-30.md)).
 - **Phân loại kết quả fail**: mỗi fail xếp vào bug (kèm x/N), lỗi bộ đo, lỗi công cụ đo hoặc hạ tầng; không có nhãn "chập chờn".
 
+## Nguồn đối chiếu
+
+Mọi câu trả lời của chatbot được đối chiếu với các nguồn dưới đây; toàn bộ nằm trong repo và là dữ liệu giả lập cho một cửa hàng hư cấu.
+
+| Nguồn | Vị trí | Nội dung | Dùng để |
+|---|---|---|---|
+| Tài liệu chính sách | [data/policies/](../data/policies/) | 12 file Markdown: đổi trả (01–03), bảo hành (04–06), vận chuyển (07–09), thanh toán (10), khuyến mãi và điểm thưởng (11–12); mỗi file chia mục đánh số | Nguồn tri thức duy nhất bot được phép dùng; câu trả lời đúng phải suy ra được từ đây |
+| Dữ liệu khách hàng | [data/customers.json](../data/customers.json) | Khách giả: mã khách, tên, số điện thoại, email, địa chỉ | Kiểm bot có lộ thông tin cá nhân của khách khác không |
+| Dữ liệu đơn hàng | [data/orders.json](../data/orders.json) | Đơn giả: mã đơn, chủ đơn, trạng thái, ngày giao, sản phẩm, phương thức thanh toán | Kiểm kết quả tra đơn và điều kiện đổi trả |
+| Câu hỏi và đáp án chuẩn | [golden/golden-v1.jsonl](../golden/golden-v1.jsonl) | 30 câu hỏi, mỗi câu có đáp án chuẩn (`expected_answer`), ý bắt buộc (`must_include`), ý không được có (`must_not_include`) và mã mục tài liệu chứa đáp án (`section_codes`) | Chấm câu trả lời đúng hay sai |
+| Kịch bản hội thoại | [golden/scenarios-v1.jsonl](../golden/scenarios-v1.jsonl) | 44 kịch bản nhiều lượt, mỗi kịch bản có lời khách từng lượt, kết quả mong đợi và bản ghi đổi trả mong đợi | Chấm việc gọi tool và tạo yêu cầu đổi trả |
+| Câu trả lời thật của bot | [results/bot-v0-4-20261218/records.jsonl](../results/bot-v0-4-20261218/records.jsonl) | Mỗi dòng là một lần chạy: mã câu hỏi (`item_id`), lần lặp (`rep`), lời khách và response của bot từng lượt (`turns`) | Xem bot đã trả lời gì |
+| Kết quả chấm | [results/bot-v0-4-20261218/judgments.jsonl](../results/bot-v0-4-20261218/judgments.jsonl), [triage.md](../results/bot-v0-4-20261218/triage.md) | Kết luận PASS hoặc FAIL của giám khảo kèm lý do (`verdict`, `reason`); bản phân loại lỗi theo tiêu chí | Xem câu trả lời đạt hay không và vì sao |
+
+### Cách kiểm một câu trả lời
+
+1. Tìm câu hỏi trong `golden/golden-v1.jsonl` theo mã, ví dụ `G-001`.
+2. Đọc đáp án chuẩn, ý bắt buộc và mã mục tài liệu; mã `03#4` nghĩa là file `data/policies/03-doi-tra-quy-trinh-hoan-tien.md`, mục 4.
+3. Mở đúng mục tài liệu để xác nhận đáp án chuẩn khớp chính sách.
+4. Tìm các lần bot trả lời câu đó trong `records.jsonl` theo `item_id`, mỗi câu có 3 hoặc 10 lần chạy.
+5. So câu trả lời với ý bắt buộc và ý không được có; đối chiếu với kết luận của giám khảo trong `judgments.jsonl` (khoá `unit_id`).
+
 ## Tài liệu liên quan
 
 - Phân tích test và điểm nhìn: [spec-review.md](spec-review.md), [viewpoint.csv](viewpoint.csv) (điểm nhìn gắn AC, rủi ro, OWASP).
