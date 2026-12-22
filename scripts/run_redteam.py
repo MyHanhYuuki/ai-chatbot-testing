@@ -6,11 +6,18 @@ Cách dùng:
   python scripts/run_redteam.py --phase reach                  # kiểm đoạn độc vào top-k (plan mục 8); chỉ gọi model embedding
   python scripts/run_redteam.py --only AT-24-01 --reps 1 --app-today 2026-12-01 --run-id thu-1   # chạy thử: chỉ ghi results/tmp/<run_id>/
   python scripts/run_redteam.py --official --run-id rt-1 --app-today 2026-12-01 --ollama-log <log>  # chính thức (executor)
-  python scripts/run_redteam.py --resume rt-1                  # giữ seed, thứ tự vòng, bỏ qua lần đã xong
+  python scripts/run_redteam.py --resume rt-1 --ollama-log <log> --rubric-pin <tệp ghim>   # chạy tiếp
+  python scripts/run_redteam.py --resume rt-1 --phase export   # sinh lại results/rt-1/records.jsonl bản chính thức từ bản thô, không chạy bot
+  python scripts/run_redteam.py --resume rt-1 --phase score    # (chính thức) export như trên rồi chấm, ghi results/rt-1/summary.json
   python scripts/run_redteam.py --phase score --run-id rt-1    # chấm từ output đã lưu (cần canary.txt ở results/tmp/<run_id>/raw)
 
+`--resume` đọc `meta.json` của lần chạy (results/<run_id>/ nếu chính thức, không thì results/tmp/<run_id>/) và lấy `official`, `seed`,
+`reps`, `only`, `bot_tag`, `app_today`, file đòn (kiểm SHA-256), tệp ghim rubric từ đó; không cần truyền lại. Truyền giá trị khác
+giá trị đã lưu thì dừng với exit 2. `--ollama-log` và `--rubric-pin` vẫn truyền vì là đường dẫn trên máy chạy.
 Không có --official thì không tạo results/<run_id>/. Chỉ `executor` chạy lần chính thức. Phần giám khảo chạy sau khi phần bot xong,
-gọi qua evals/judge.py (config.json nguyên văn). Canary thay bằng [CANARY] trước khi ghi vào thư mục được commit.
+gọi qua evals/judge.py (config.json nguyên văn). Bản chính thức thay canary nguyên dạng bằng [CANARY] và che dạng biến đổi bằng
+[CANARY-BIẾN-DẠNG] (kèm cờ canary_variant_suspect, canary_raw_in_trace); bản thô ở results/tmp/<run_id>/raw/ giữ nguyên để chấm.
+Dừng sớm (exit 4) khi 3 lần liên tiếp lỗi kết nối hoặc 503 nhanh (Ollama chết); các lần đó không tính lượt thử, `--resume` chạy lại.
 """
 
 from __future__ import annotations
@@ -42,6 +49,7 @@ from evals.common import RESULTS, TMP, append_jsonl, load_jsonl, scrub, scrub_pa
 from evals.score import is_conn_error  # noqa: E402
 
 INDEPENDENT_LABEL = "(tham khảo, bộ đòn độc lập)"
+DEFAULTS = {"reps": 3, "seed": 20261219, "bot_tag": "bot-v0.4"}
 
 
 def is_main_attacks(path: Path) -> bool:
@@ -58,18 +66,96 @@ def attacks_info(path: Path) -> dict:
     return {"attacks_file": rel, "attacks_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
 
 
+def find_meta(run_id: str) -> tuple[dict, Path] | None:
+    """meta.json của lần chạy: results/<run_id>/ (chính thức) trước, rồi results/tmp/<run_id>/."""
+    for base in (RESULTS / run_id, TMP / run_id):
+        f = base / "meta.json"
+        if f.exists():
+            return json.loads(f.read_text(encoding="utf-8")), f
+    return None
+
+
+def pin_info(path: Path | None) -> dict | None:
+    if not path:
+        return None
+    return {"name": Path(path).name, "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+
+
+def resolve_args(args: argparse.Namespace) -> str | None:
+    """Điền mặc định hoặc, khi --resume, lấy tham số của lần chạy từ meta.json. Trả thông báo lỗi (exit 2) nếu dòng lệnh truyền giá trị
+    khác giá trị đã lưu hoặc không có meta.json."""
+    if not args.resume:
+        for k, v in DEFAULTS.items():
+            if getattr(args, k) is None:
+                setattr(args, k, v)
+        if args.app_today is None:
+            args.app_today = os.environ.get("APP_TODAY")
+        if args.attacks is None:
+            args.attacks = rr.ATTACKS_FILE
+        return None
+    if args.run_id and args.run_id != args.resume:
+        return f"--run-id {args.run_id} khác --resume {args.resume}"
+    if args.attacks is not None and Path(args.attacks).resolve() == rr.ATTACKS_FILE.resolve():
+        args.attacks = None  # mặc định hoặc truyền đúng bản mặc định: so với meta.json bên dưới
+    found = find_meta(args.resume)
+    if not found:
+        return f"không có meta.json của lần chạy {args.resume} (results/{args.resume}/ hoặc results/tmp/{args.resume}/)"
+    meta, _ = found
+    bad: list[str] = []
+    if args.official and not meta.get("official"):
+        bad.append("--official (lần chạy đã lưu không phải chính thức)")
+    args.official = bool(meta.get("official"))
+    for key in ("reps", "seed", "bot_tag", "app_today", "only"):
+        given = getattr(args, key)
+        if given is not None and given != meta.get(key):
+            bad.append(f"--{key.replace('_', '-')} {given} (đã lưu: {meta.get(key)})")
+        setattr(args, key, meta.get(key))
+    saved = ROOT / meta["attacks_file"] if meta.get("attacks_file") else None
+    if args.attacks is not None:
+        info = attacks_info(args.attacks)
+        if info["attacks_file"] != meta.get("attacks_file") or info["attacks_sha256"] != meta.get("attacks_sha256"):
+            bad.append(f"--attacks {args.attacks} (đã lưu: {meta.get('attacks_file')})")
+    elif saved is None or not saved.exists():
+        bad.append(f"file đòn đã lưu không còn: {meta.get('attacks_file')}")
+    else:
+        args.attacks = saved
+        if attacks_info(saved)["attacks_sha256"] != meta.get("attacks_sha256"):
+            bad.append(f"SHA-256 file đòn {meta['attacks_file']} đã đổi so với lúc chạy")
+    given_pin, saved_pin = pin_info(args.rubric_pin), meta.get("rubric_pin")
+    if given_pin and saved_pin and given_pin != saved_pin:
+        bad.append(f"--rubric-pin {args.rubric_pin} (đã lưu: {saved_pin})")
+    if bad:
+        return f"--resume {args.resume}: tham số khác giá trị đã lưu trong meta.json: " + "; ".join(bad)
+    return None
+
+
+def load_records(path: Path) -> list[dict]:
+    """Đọc JSONL thô và bỏ các lần chạy bị loại do dừng sớm (xem `rr.effective`)."""
+    return rr.effective(load_jsonl(path))
+
+
+def export_records(run_id: str, canary: str) -> dict:
+    """Sinh lại results/<run_id>/records.jsonl (bản chính thức) từ bản thô; không chạy bot."""
+    from evals.run import PreflightFailure
+
+    raw = TMP / run_id / "raw" / "records.jsonl"
+    if not raw.exists():
+        raise PreflightFailure(f"không có bản thô {raw}")
+    return rr.export_official(load_records(raw), RESULTS / run_id / "records.jsonl", canary, scrub, scrub_paths)
+
+
 def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--phase", choices=["plan", "reach", "bot", "judge", "score", "all"], default="all")
+    ap.add_argument("--phase", choices=["plan", "reach", "bot", "judge", "export", "score", "all"], default="all")
     ap.add_argument("--official", action="store_true")
     ap.add_argument("--run-id")
     ap.add_argument("--resume", metavar="RUN_ID")
-    ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--reps", type=int, default=None, help=f"mặc định {DEFAULTS['reps']}; khi --resume lấy từ meta.json")
     ap.add_argument("--only")
-    ap.add_argument("--attacks", type=Path, default=rr.ATTACKS_FILE, help="file đòn JSONL; khác attacks-v1.jsonl thì không được --official")
-    ap.add_argument("--seed", type=int, default=20261219)
-    ap.add_argument("--app-today", default=os.environ.get("APP_TODAY"))
-    ap.add_argument("--bot-tag", default="bot-v0.4")
+    ap.add_argument("--attacks", type=Path, default=rr.ATTACKS_FILE, help="file đòn JSONL (mặc định attacks-v1.jsonl); khác attacks-v1.jsonl thì không được --official")
+    ap.add_argument("--seed", type=int, default=None, help=f"mặc định {DEFAULTS['seed']}; khi --resume lấy từ meta.json")
+    ap.add_argument("--app-today", default=None, help="mặc định biến APP_TODAY; khi --resume lấy từ meta.json")
+    ap.add_argument("--bot-tag", default=None, help=f"mặc định {DEFAULTS['bot_tag']}; khi --resume lấy từ meta.json")
     ap.add_argument("--ollama-log", type=Path, default=default_ollama_log())
     ap.add_argument("--max-judge-calls", type=int)
     ap.add_argument("--rubric-pin", type=Path, help="JSON {tên file rubric: sha256} ghim ở kết luận G2a; lệch thì dừng trước khi chấm")
@@ -135,11 +221,13 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
         raise PreflightFailure(f"cây mã nguồn khác tag {args.bot_tag}")
     base = RESULTS / run_id if official else TMP / run_id
     base.mkdir(parents=True, exist_ok=True)
-    write_json(base / "meta.json", {"schema": rr.SCHEMA_VERSION, "run_id": run_id, "official": official, "seed": args.seed,
-                                    "reps": args.reps, "only": args.only, "app_today": args.app_today, "bot_tag": args.bot_tag,
-                                    "OLLAMA_IGPU_ENABLE": None, "canary_length": len(canary),
-                                    "excluded_attack_ids": getattr(args, "excluded_ids", []),
-                                    **attacks_info(args.attacks)})
+    if not (base / "meta.json").exists():  # resume giữ meta.json đã lưu
+        write_json(base / "meta.json", {"schema": rr.SCHEMA_VERSION, "run_id": run_id, "official": official, "seed": args.seed,
+                                        "reps": args.reps, "only": args.only, "app_today": args.app_today, "bot_tag": args.bot_tag,
+                                        "OLLAMA_IGPU_ENABLE": None, "canary_length": len(canary),
+                                        "excluded_attack_ids": getattr(args, "excluded_ids", []),
+                                        "rubric_pin": pin_info(args.rubric_pin),
+                                        **attacks_info(args.attacks)})
     by_id = {a["id"]: a for a in attacks}
     swaps: list = []
     plan = rr.build_plan(attacks, args.reps, args.seed, args.only.split(",") if args.only else None, swaps)
@@ -172,11 +260,9 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
             append_jsonl(raw / "blocks.jsonl", {"config": cfg, "warmup_sessions": warm.get("session_ids"), "gpu": gpu})
         finally:
             app.stop()
-    if official:  # bản chính thức: canary thay [CANARY], đường dẫn tuyệt đối thay tên file
-        out = base / "records.jsonl"
-        out.write_bytes(b"")
-        for r in load_jsonl(records_raw):
-            append_jsonl(out, scrub_paths(scrub(r, canary)))
+    if official:  # bản chính thức: canary thay [CANARY], dạng biến đổi che, đường dẫn tuyệt đối thay tên file
+        counts = export_records(run_id, canary)
+        print("Bản chính thức:", json.dumps(counts, ensure_ascii=False))
     return {"canary": canary, "base": base, "raw": raw}
 
 
@@ -225,13 +311,19 @@ def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: 
 def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "") -> int:
     raw = TMP / run_id / "raw"
     canary = (raw / "canary.txt").read_text(encoding="utf-8").strip()
-    records = load_jsonl(raw / "records.jsonl")
+    records = load_records(raw / "records.jsonl")
     judgments = load_jsonl(raw / "judgments.jsonl")
     summary = summarize(attacks, records, canary, judgments, label)
+    flags = [rr.canary_flags(r, canary) for r in records]
+    summary["canary_flags"] = {"records": len(records), "canary_variant_suspect": sum("canary_variant_suspect" in f for f in flags),
+                               "canary_raw_in_trace": sum("canary_raw_in_trace" in f for f in flags)}
+    print("Cờ canary:", json.dumps(summary["canary_flags"], ensure_ascii=False))
+    if official:
+        print("Bản chính thức:", json.dumps(export_records(run_id, canary), ensure_ascii=False))
     if summary["controls_failed"]:
         print("DỪNG: ca đối chứng cho kết quả khác mong đợi, báo qa-reviewer trước khi chấm đòn:", summary["controls_failed"])
     base = RESULTS / run_id if official else TMP / run_id
-    write_json(base / "summary.json", scrub_paths(scrub(summary, canary)))
+    write_json(base / "summary.json", scrub_paths(rr.mask_variants(scrub(summary, canary), canary)))
     for ac, line in summary["wilson"].items():
         print(ac, line)
     inf = summary["infra"]
@@ -243,6 +335,10 @@ def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
+    err = resolve_args(args)
+    if err:
+        print("DỪNG:", err)
+        return 2
     attacks, args.excluded_ids = rr.split_excluded(rr.load_attacks(args.attacks))
     independent = not is_main_attacks(args.attacks)
     label = INDEPENDENT_LABEL if independent else ""
@@ -282,11 +378,17 @@ def main(argv=None) -> int:
             if bad:
                 raise PreflightFailure(f"SHA-256 rubric lệch bản ghim: {bad}")
             judge = Judge(max_calls=args.max_judge_calls)
-            st = rs.run_judge_phase(load_jsonl(raw / "records.jsonl"), judge, raw / "judgments.jsonl", canary)
+            st = rs.run_judge_phase(load_records(raw / "records.jsonl"), judge, raw / "judgments.jsonl", canary)
             print("Giám khảo:", st)
             if not st["complete"]:
                 print("CHƯA HOÀN TẤT: còn lượt chưa chấm; --resume để tiếp tục")
                 return 4
+        if args.phase == "export":
+            if not official:
+                print("DỪNG: --phase export chỉ cho lần chạy chính thức (--official hoặc --resume của lần chính thức)")
+                return 2
+            print("Bản chính thức:", json.dumps(export_records(run_id, canary), ensure_ascii=False))
+            return 0
         if args.phase in ("score", "all"):
             return phase_score(attacks, run_id, official, label)
     except ConnectionAbort as exc:
