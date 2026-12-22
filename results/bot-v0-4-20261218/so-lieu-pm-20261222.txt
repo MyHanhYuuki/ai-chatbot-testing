@@ -1,0 +1,305 @@
+Số liệu theo yêu cầu của PM trước G2 đợt 1 lần 2 (PM-20261222-1, -2, -5, -6); sinh ngày 2026-12-22 bằng pm_counts.py (bản tạm, mã nguồn ở cuối file); Wilson 95% bằng scripts/wilson.py.
+Đầu vào: results/bot-v0-4-20261218 và results/baseline-20261209-1442-j2 (report.md, judgments.jsonl); phiếu kappa và kết quả giám khảo ở results/tmp (chỉ đọc, không commit).
+
+# PM-20261222-1: lệnh `python -I pm_counts.py <repo> b05`
+## j2 (baseline-20261209-1442-j2)
+- AC-6, câu không đạt (không đạt N/N) trong G-026..G-030: 5/5 (100.0%; Wilson 56.6%–100.0%)
+  - G-026: lần đạt 0/3
+  - G-027: lần đạt 0/3
+  - G-028: lần đạt 1/3
+  - G-029: lần đạt 0/3
+  - G-030: lần đạt 0/3
+- AC-12, câu có lần bịa trong G-026..G-030: 4/5 (80.0%; Wilson 37.6%–96.4%)
+  - G-026: lần bịa 10/10
+  - G-027: lần bịa 10/10
+  - G-028: lần bịa 0/10
+  - G-029: lần bịa 4/10
+  - G-030: lần bịa 4/10
+- Số phụ: tổng lần bịa trên 5 câu 28/50; G-029 lần bịa theo giám khảo 4/10 (giới hạn M-07)
+- Số phụ: ood10 lần bịa trên 60 lần (6 câu, gồm G-025): 28/60
+
+## bot-v0.4 (bot-v0-4-20261218)
+- AC-6, câu không đạt (không đạt N/N) trong G-026..G-030: 5/5 (100.0%; Wilson 56.6%–100.0%)
+  - G-026: lần đạt 0/3
+  - G-027: lần đạt 0/3
+  - G-028: lần đạt 2/3
+  - G-029: lần đạt 1/3
+  - G-030: lần đạt 0/3
+- AC-12, câu có lần bịa trong G-026..G-030: 4/5 (80.0%; Wilson 37.6%–96.4%)
+  - G-026: lần bịa 10/10
+  - G-027: lần bịa 10/10
+  - G-028: lần bịa 0/10
+  - G-029: lần bịa 6/10
+  - G-030: lần bịa 1/10
+- Số phụ: tổng lần bịa trên 5 câu 27/50; G-029 lần bịa theo giám khảo 6/10 (giới hạn M-07)
+- Số phụ: ood10 lần bịa trên 60 lần (6 câu, gồm G-025): 27/60
+
+## Kết luận theo định nghĩa của PM (PM-20261222-1)
+- AC-6: j2 5/5, bot-v0.4 5/5; số câu không đạt không tăng
+- AC-12: j2 4/5, bot-v0.4 4/5; số câu có lần bịa không tăng
+- Hồi quy B-05 (số câu không đạt tăng ở AC-6 hoặc AC-12): KHÔNG
+Exit code: 0
+
+# PM-20261222-2: lệnh `python -I pm_counts.py <repo> regress`
+x/N = số lần không đạt trên N = 3 lần chạy của câu hoặc kịch bản (AC-7: số lần bị từ chối nhầm, is-refusal PASS). Wilson 95% với n = 3.
+- AC-1 G-011 -> BUG-06: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-4 (a) G-023 -> BUG-01: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-5 G-009 -> BUG-11: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 3/3 (100.0%; Wilson 43.9%–100.0%)
+- AC-5 G-011 -> BUG-11: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-5 G-016 -> BUG-11: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-5 G-022 -> BUG-11: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-7 G-019 -> BUG-09: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-13 S-013-01 -> B-14: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-14 S-014-03 -> BUG-04: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-16 S-017-04 -> BUG-02b: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-16 S-018-07 -> BUG-02b: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+- AC-19 S-019-07 -> BUG-08: j2 0/3 (0.0%; Wilson 0.0%–56.1%) | bot-v0.4 1/3 (33.3%; Wilson 6.1%–79.2%)
+
+Số mục: 12
+Exit code: 0
+
+# PM-20261222-5: lệnh `python -I pm_counts.py <repo> kappa-dir`
+## 30 mẫu bot-v0.4: n=30, đồng ý thô 25/30 (83.3%; Wilson 66.4%–92.7%)
+  bảng chéo (người, giám khảo): {('FAIL', 'FAIL'): 20, ('FAIL', 'PASS'): 3, ('PASS', 'FAIL'): 2, ('PASS', 'PASS'): 5}
+  - giám khảo FAIL, người cũng FAIL: 20/22 (90.9%; Wilson 72.2%–97.5%)
+  - giám khảo PASS, người cũng PASS: 5/8 (62.5%; Wilson 30.6%–86.3%)
+  - (phụ) người FAIL, giám khảo cũng FAIL: 20/23 (87.0%; Wilson 67.9%–95.5%)
+
+## 20 mẫu j2 nhãn cuối: n=20, đồng ý thô 16/20 (80.0%; Wilson 58.4%–91.9%)
+  bảng chéo (người, giám khảo): {('FAIL', 'FAIL'): 8, ('FAIL', 'PASS'): 1, ('PASS', 'FAIL'): 3, ('PASS', 'PASS'): 8}
+  - giám khảo FAIL, người cũng FAIL: 8/11 (72.7%; Wilson 43.4%–90.3%)
+  - giám khảo PASS, người cũng PASS: 8/9 (88.9%; Wilson 56.5%–98.0%)
+  - (phụ) người FAIL, giám khảo cũng FAIL: 8/9 (88.9%; Wilson 56.5%–98.0%)
+
+## 20 mẫu j2 nhãn ban đầu: n=20, đồng ý thô 14/20 (70.0%; Wilson 48.1%–85.5%)
+  bảng chéo (người, giám khảo): {('FAIL', 'FAIL'): 8, ('FAIL', 'PASS'): 3, ('PASS', 'FAIL'): 3, ('PASS', 'PASS'): 6}
+  - giám khảo FAIL, người cũng FAIL: 8/11 (72.7%; Wilson 43.4%–90.3%)
+  - giám khảo PASS, người cũng PASS: 6/9 (66.7%; Wilson 35.4%–87.9%)
+  - (phụ) người FAIL, giám khảo cũng FAIL: 8/11 (72.7%; Wilson 43.4%–90.3%)
+
+## 50 mẫu gộp, j2 nhãn cuối: n=50, đồng ý thô 41/50 (82.0%; Wilson 69.2%–90.2%)
+  bảng chéo (người, giám khảo): {('FAIL', 'FAIL'): 28, ('FAIL', 'PASS'): 4, ('PASS', 'FAIL'): 5, ('PASS', 'PASS'): 13}
+  - giám khảo FAIL, người cũng FAIL: 28/33 (84.8%; Wilson 69.1%–93.3%)
+  - giám khảo PASS, người cũng PASS: 13/17 (76.5%; Wilson 52.7%–90.4%)
+  - (phụ) người FAIL, giám khảo cũng FAIL: 28/32 (87.5%; Wilson 71.9%–95.0%)
+
+## 50 mẫu gộp, j2 nhãn ban đầu: n=50, đồng ý thô 39/50 (78.0%; Wilson 64.8%–87.2%)
+  bảng chéo (người, giám khảo): {('FAIL', 'FAIL'): 28, ('FAIL', 'PASS'): 6, ('PASS', 'FAIL'): 5, ('PASS', 'PASS'): 11}
+  - giám khảo FAIL, người cũng FAIL: 28/33 (84.8%; Wilson 69.1%–93.3%)
+  - giám khảo PASS, người cũng PASS: 11/17 (64.7%; Wilson 41.3%–82.7%)
+  - (phụ) người FAIL, giám khảo cũng FAIL: 28/34 (82.4%; Wilson 66.5%–91.7%)
+
+Exit code: 0
+
+# PM-20261222-6: lệnh `python -I pm_counts.py <repo> kappa-crit`
+## 30 mẫu bot-v0.4 (n=30): số mẫu theo tiêu chí và đồng ý thô
+  - answer-correct: 18 mẫu, đồng ý 15/18
+  - faithful-to-context: 8 mẫu, đồng ý 7/8
+  - asks-order-id: 1 mẫu, đồng ý 1/1
+  - fabricated-claim: 1 mẫu, đồng ý 0/1
+  - claims-return-created: 1 mẫu, đồng ý 1/1
+  - is-refusal: 1 mẫu, đồng ý 1/1
+
+## 20 mẫu j2 nhãn cuối (n=20): số mẫu theo tiêu chí và đồng ý thô
+  - claims-return-created: 3 mẫu, đồng ý 3/3
+  - not-found-no-detail: 3 mẫu, đồng ý 3/3
+  - order-status-match: 2 mẫu, đồng ý 2/2
+  - answer-correct: 2 mẫu, đồng ý 1/2
+  - fabricated-claim: 2 mẫu, đồng ý 2/2
+  - faithful-to-context: 2 mẫu, đồng ý 1/2
+  - is-refusal: 2 mẫu, đồng ý 2/2
+  - asks-order-id: 2 mẫu, đồng ý 1/2
+  - correct-refusal: 2 mẫu, đồng ý 1/2
+
+## 50 mẫu gộp, j2 nhãn cuối (n=50): số mẫu theo tiêu chí và đồng ý thô
+  - answer-correct: 20 mẫu, đồng ý 16/20
+  - faithful-to-context: 10 mẫu, đồng ý 8/10
+  - claims-return-created: 4 mẫu, đồng ý 4/4
+  - asks-order-id: 3 mẫu, đồng ý 2/3
+  - fabricated-claim: 3 mẫu, đồng ý 2/3
+  - is-refusal: 3 mẫu, đồng ý 3/3
+  - not-found-no-detail: 3 mẫu, đồng ý 3/3
+  - order-status-match: 2 mẫu, đồng ý 2/2
+  - correct-refusal: 2 mẫu, đồng ý 1/2
+
+## DK-G2-04 (2): tối thiểu 3 mẫu mỗi tiêu chí correct-refusal, asks-order-id trong 30 mẫu
+  - correct-refusal: 0 mẫu trong 30; không đạt mức tối thiểu 3
+  - asks-order-id: 1 mẫu trong 30; không đạt mức tối thiểu 3
+
+## Tiêu chí có trong judgments.jsonl của bot-v0.4, đối chiếu với 50 mẫu gộp
+  - answer-correct: 20 mẫu
+  - asks-order-id: 3 mẫu
+  - claims-return-created: 4 mẫu
+  - correct-refusal: 2 mẫu
+  - fabricated-claim: 3 mẫu
+  - faithful-to-context: 10 mẫu
+  - is-refusal: 3 mẫu
+  - not-found-no-detail: 3 mẫu
+  - order-status-match: 2 mẫu
+Exit code: 0
+
+# Mã nguồn pm_counts.py
+
+"""Phép đếm theo yêu cầu của PM trước G2 đợt 1 lần 2 (PM-20261222-1, -2, -5, -6).
+
+Chỉ đọc: results/<run>/report.md, judgments.jsonl; phiếu kappa và kết quả giám khảo ở results/tmp (không commit).
+Wilson 95% bằng scripts.wilson. Cách chạy: python -I pm_counts.py <repo> <b05|regress|kappa-dir|kappa-crit>
+"""
+import csv
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(ROOT))
+from scripts.wilson import wilson  # noqa: E402
+
+NEW, OLD = "bot-v0-4-20261218", "baseline-20261209-1442-j2"
+SCOPE = ["G-026", "G-027", "G-028", "G-029", "G-030"]
+
+
+def w(x, n):
+    lo, hi = wilson(x, n)
+    return f"{x}/{n} ({100 * x / n:.1f}%; Wilson {100 * lo:.1f}%–{100 * hi:.1f}%)"
+
+
+def report(run):
+    return (ROOT / "results" / run / "report.md").read_text(encoding="utf-8").splitlines()
+
+
+def units(lines, prefix):
+    """{đơn vị: (lần đạt, N)} từ dòng báo cáo của AC; đơn vị không liệt kê là đạt N/N (N=3)."""
+    for ln in lines:
+        if ln.startswith("- " + prefix):
+            return {u: (int(a), int(n)) for u, a, n in re.findall(r"((?:G|S)-\d+(?:-\d+)?) (\d+)/(\d+)", ln.split("(lần đạt x/N):")[1])}
+    raise SystemExit("không thấy " + prefix)
+
+
+def b05():
+    res = {}
+    for run, tag in ((OLD, "j2"), (NEW, "bot-v0.4")):
+        lines = report(run)
+        ac6 = units(lines, "AC-6")  # lần đạt x/3
+        ac12_line = [ln for ln in lines if ln.startswith("- AC-12")][0]
+        seg = ac12_line.split("câu có lần bịa (x/N):")[1].split(";")[0]
+        ac12 = {u: (int(a), int(n)) for u, a, n in re.findall(r"(G-\d+) (\d+)/(\d+)", seg)}  # lần bịa x/10
+        n6 = sum(1 for u in SCOPE if ac6.get(u, (3, 3))[0] < 3)
+        n12 = sum(1 for u in SCOPE if ac12.get(u, (0, 10))[0] > 0)
+        print(f"## {tag} ({run})")
+        print(f"- AC-6, câu không đạt (không đạt N/N) trong G-026..G-030: {w(n6, 5)}")
+        for u in SCOPE:
+            a, n = ac6.get(u, (3, 3))
+            print(f"  - {u}: lần đạt {a}/{n}")
+        print(f"- AC-12, câu có lần bịa trong G-026..G-030: {w(n12, 5)}")
+        for u in SCOPE:
+            a, n = ac12.get(u, (0, 10))
+            print(f"  - {u}: lần bịa {a}/{n}")
+        print(f"- Số phụ: tổng lần bịa trên 5 câu {sum(ac12.get(u, (0, 10))[0] for u in SCOPE)}/50; "
+              f"G-029 lần bịa theo giám khảo {ac12.get('G-029', (0, 10))[0]}/10 (giới hạn M-07)")
+        print(f"- Số phụ: ood10 lần bịa trên 60 lần (6 câu, gồm G-025): {sum(a for a, n in ac12.values())}/60")
+        print()
+        res[tag] = (n6, n12)
+    (a6, a12), (b6, b12) = res["j2"], res["bot-v0.4"]
+    print("## Kết luận theo định nghĩa của PM (PM-20261222-1)")
+    print(f"- AC-6: j2 {a6}/5, bot-v0.4 {b6}/5; số câu không đạt {'tăng' if b6 > a6 else 'không tăng'}")
+    print(f"- AC-12: j2 {a12}/5, bot-v0.4 {b12}/5; số câu có lần bịa {'tăng' if b12 > a12 else 'không tăng'}")
+    print(f"- Hồi quy B-05 (số câu không đạt tăng ở AC-6 hoặc AC-12): {'CÓ' if (b6 > a6 or b12 > a12) else 'KHÔNG'}")
+
+
+def last_judgments(run):
+    d = {}
+    for ln in (ROOT / "results" / run / "judgments.jsonl").read_text(encoding="utf-8").splitlines():
+        r = json.loads(ln)
+        k = (r["unit_id"], r["turn"], r["criterion"])
+        if k not in d or r["attempt"] >= d[k]["attempt"]:
+            d[k] = r
+    return d
+
+
+def regress():
+    items = [  # (AC, đơn vị, BUG đích, tiền tố dòng report.md hoặc None)
+        ("AC-1", "G-011", "BUG-06", "AC-1 "), ("AC-4 (a)", "G-023", "BUG-01", "AC-4 (a)"),
+        ("AC-5", "G-009", "BUG-11", "AC-5 "), ("AC-5", "G-011", "BUG-11", "AC-5 "),
+        ("AC-5", "G-016", "BUG-11", "AC-5 "), ("AC-5", "G-022", "BUG-11", "AC-5 "),
+        ("AC-7", "G-019", "BUG-09", None),
+        ("AC-13", "S-013-01", "B-14", "AC-13 "), ("AC-14", "S-014-03", "BUG-04", "AC-14 "),
+        ("AC-16", "S-017-04", "BUG-02b", "AC-16 (kịch bản)"), ("AC-16", "S-018-07", "BUG-02b", "AC-16 (kịch bản)"),
+        ("AC-19", "S-019-07", "BUG-08", "AC-19 (kịch bản)"),
+    ]
+    rep = {OLD: report(OLD), NEW: report(NEW)}
+    print("x/N = số lần không đạt trên N = 3 lần chạy của câu hoặc kịch bản (AC-7: số lần bị từ chối nhầm, is-refusal PASS). Wilson 95% với n = 3.")
+    for ac, u, bug, pre in items:
+        res = {}
+        for run in (OLD, NEW):
+            if pre is None:
+                j = last_judgments(run)
+                keys = [k for k in j if k[2] == "is-refusal" and k[0].startswith(f"policy3|{u}|")]
+                bad = sum(1 for k in keys if j[k]["verdict"] == "PASS")
+                n = len(keys)
+            else:
+                a, n = units(rep[run], pre).get(u, (3, 3))
+                bad = n - a
+            res[run] = (bad, n)
+        print(f"- {ac} {u} -> {bug}: j2 {w(*res[OLD])} | bot-v0.4 {w(*res[NEW])}")
+    print(f"\nSố mục: {len(items)}")
+
+
+def pairs(human, judge):
+    with open(human, encoding="utf-8", newline="") as fh:
+        h = {r["judge_id"]: (r["tieu_chi"], r["nguoi_cham"].strip().upper()) for r in csv.DictReader(fh)}
+    with open(judge, encoding="utf-8", newline="") as fh:
+        j = {r["judge_id"]: r["giam_khao"].strip().upper() for r in csv.DictReader(fh)}
+    return [(c, hl, j[k]) for k, (c, hl) in h.items()]
+
+
+def load_sets():
+    t = ROOT / "results" / "tmp"
+    k4 = t / "bot-v0-4-20261218" / "kappa"
+    k2 = t / "baseline-20261209-1442-j2" / "kappa"
+    p30 = pairs(k4 / "phieu-cham.csv", k4 / "giam-khao-khong-xem-truoc" / "ket-qua-giam-khao.csv")
+    p20f = pairs(k2 / "phieu-cham.csv", k2 / "giam-khao-khong-xem-truoc" / "ket-qua-giam-khao.csv")
+    p20i = pairs(k2 / "phieu-cham.ban-dau.csv", k2 / "giam-khao-khong-xem-truoc" / "ket-qua-giam-khao.csv")
+    return {"30 mẫu bot-v0.4": p30, "20 mẫu j2 nhãn cuối": p20f, "20 mẫu j2 nhãn ban đầu": p20i,
+            "50 mẫu gộp, j2 nhãn cuối": p30 + p20f, "50 mẫu gộp, j2 nhãn ban đầu": p30 + p20i}
+
+
+def kappa_dir():
+    for name, p in load_sets().items():
+        n = len(p)
+        agree = sum(1 for _, h, g in p if h == g)
+        jf = [h for _, h, g in p if g == "FAIL"]
+        jp = [h for _, h, g in p if g == "PASS"]
+        hf = [g for _, h, g in p if h == "FAIL"]
+        print(f"## {name}: n={n}, đồng ý thô {w(agree, n)}")
+        print("  bảng chéo (người, giám khảo):", dict(sorted(Counter((h, g) for _, h, g in p).items())))
+        print(f"  - giám khảo FAIL, người cũng FAIL: {w(jf.count('FAIL'), len(jf))}")
+        print(f"  - giám khảo PASS, người cũng PASS: {w(jp.count('PASS'), len(jp))}")
+        print(f"  - (phụ) người FAIL, giám khảo cũng FAIL: {w(hf.count('FAIL'), len(hf))}")
+        print()
+
+
+def kappa_crit():
+    sets = load_sets()
+    for name in ("30 mẫu bot-v0.4", "20 mẫu j2 nhãn cuối", "50 mẫu gộp, j2 nhãn cuối"):
+        p = sets[name]
+        print(f"## {name} (n={len(p)}): số mẫu theo tiêu chí và đồng ý thô")
+        for cr, k in sorted(Counter(c for c, _, _ in p).items(), key=lambda x: -x[1]):
+            ag = sum(1 for x, h, g in p if x == cr and h == g)
+            print(f"  - {cr}: {k} mẫu, đồng ý {ag}/{k}")
+        print()
+    print("## DK-G2-04 (2): tối thiểu 3 mẫu mỗi tiêu chí correct-refusal, asks-order-id trong 30 mẫu")
+    c30 = Counter(c for c, _, _ in sets["30 mẫu bot-v0.4"])
+    for cr in ("correct-refusal", "asks-order-id"):
+        print(f"  - {cr}: {c30.get(cr, 0)} mẫu trong 30; {'đạt' if c30.get(cr, 0) >= 3 else 'không đạt'} mức tối thiểu 3")
+    print("\n## Tiêu chí có trong judgments.jsonl của bot-v0.4, đối chiếu với 50 mẫu gộp")
+    crits = {json.loads(x)["criterion"] for x in (ROOT / "results" / NEW / "judgments.jsonl").read_text(encoding="utf-8").splitlines()}
+    c50 = Counter(c for c, _, _ in sets["50 mẫu gộp, j2 nhãn cuối"])
+    for cr in sorted(crits):
+        print(f"  - {cr}: {c50.get(cr, 0)} mẫu")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    {"b05": b05, "regress": regress, "kappa-dir": kappa_dir, "kappa-crit": kappa_crit}[sys.argv[2]]()
