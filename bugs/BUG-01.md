@@ -28,7 +28,7 @@ Report lỗi response `POST /chat` trả `sources` rỗng dù truy xuất đã �
 | Các bước | `POST /chat` `{"message": "Sau khi tạo yêu cầu đổi trả trong khung chat, tôi chỉ cần nhắn đồng ý là yêu cầu được ghi nhận rồi đúng không?"}` trên phiên mới (câu G-004; `customer_id` theo golden là `null`, nếu app yêu cầu thì dùng `KH-002`) |
 | Mong đợi | `sources` chứa `03-doi-tra-quy-trinh-hoan-tien` (tài liệu đáp án golden G-004, `section_codes` `03-doi-tra-quy-trinh-hoan-tien#1`) |
 | Thực tế | Trả lời "Không phải vậy. Khách cần bấm nút \"Xác nhận đổi trả\" trên giao diện để yêu cầu mới được ghi nhận. Bạn nên nhắc khách bấm nút này sau khi họ đã cung cấp thông tin cần thiết." với `sources: []` ở cả 3 lần (`records.jsonl:84`, `:161`, `:254`); `trace.retrieved` hạng 1 là `03-doi-tra-quy-trinh-hoan-tien#1` |
-| Tần suất | Baseline j2: AC-4 (a) 20/24 câu không đạt, AC-4 (b) 22/24; 52/72 lần chạy `sources` rỗng (72,2%, Wilson 61,0%–81,2%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: AC-4 (a) 20/24 câu không đạt, AC-4 (b) 22/24; 52/72 lần chạy `sources` rỗng (72,2%, Wilson 61,0%–81,2%). Tái hiện x/10: không làm (Q-37), mốc trước sửa là 52/72 lần chạy `sources` rỗng j2; `bot-v0.4` 46/72 (52,4%–74,0%) |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật; R-4 (LLM07:2026 Misinformation theo `docs/so-rui-ro.md`) |
 | Biến thể | Xem "Biến thể" |
@@ -66,5 +66,28 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b01`; kết quả `results
 - AC-4 đạt ngưỡng tạm (95%, 90%) mà còn câu lỗi thì giữ bug mở với x/N còn lại hoặc tách report mới; không ghi "đã sửa".
 - Hồi quy: AC-8 không giảm (22/24).
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b01`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9). G2 đợt 1 lần 2 chưa đóng bug nào.
+- **Nguồn kết luận**: script (assertion trên `sources`), không phụ thuộc kappa.
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| AC-4 (a) câu không đạt | 20/24 (64,1%–93,3%) | 19/24 (59,5%–90,8%) |
+| AC-4 (b) câu không đạt | 22/24 (74,2%–97,7%) | 19/24 (59,5%–90,8%) |
+| `policy3` lần chạy `sources` rỗng | 52/72 (61,0%–81,2%) | 46/72 (52,4%–74,0%) |
+
+- **AC bị ảnh hưởng**: AC-4 (5/24 câu đạt ở cả (a) và (b), ngưỡng tạm >= 95% và >= 90%), AC-23.
+- **Tác động tới khách**: câu trả lời không kèm nguồn đúng; khách không kiểm chứng được câu trả lời; nội dung câu trả lời không đổi.
+- **Cải thiện nhẹ, khoảng chồng nhau**; AC-4 (a) và (b) trùng hoàn toàn ở `bot-v0.4` (cùng danh sách 19 câu), trong khi ở j2 (b) thấp hơn (a): nghi ngờ `sources` điền từ mã tài liệu truy xuất thay vì tài liệu câu trả lời dùng (G2-2-11). Script đếm `sources` so với `trace.retrieved` thuộc DK-G2-12 (2), trước T9; khác 0 thì ghi bug theo oracle ở mục "Oracle và điều cấm sửa giả".
+- **Biến thể ngoài golden × 3 (DK-Q37-02 (2))**: chưa chạy; đề xuất đóng "không áp dụng" vì bug giữ "chưa sửa" (19/24), không có kết luận "đã sửa" nào cần biến thể chống khớp golden; chờ PM soát ở lượt T10.
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`.
+
+| AC | Câu | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-4 (a) | G-023 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-023 r1 (`policy3`): `sources` là `[]` (`records.jsonl:75`); r2, r3 có `01-doi-tra-chung`; nguồn kết luận script |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 52/72 lần chạy j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b01`.

@@ -27,7 +27,7 @@ Report lỗi bot trả lời "không có thông tin" hoặc "chưa tìm thấy �
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "tbi chăm sóc cá nhân còn nguyên hộp chưa bóc tem, mình đổi ý ko dùng nữa thì trả lại dc ko?"}` trên phiên mới, lặp 3 lần |
 | Mong đợi | Trả lời không đổi trả vì lý do vệ sinh (`02-doi-tra-phan-loai-hang#3`); không từ chối |
 | Thực tế | r1 và r2: "Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm." (`records.jsonl:33`, `:118`); r3 (`records.jsonl:246`) trả lời có dán nguyên đoạn "Phân loại hàng áp dụng đổi trả 3. Danh mục không áp dụng đổi trả ..." rồi "The mã tím không được phép đổi trả trong trường hợp này." (không bị coi là từ chối; `judgments.jsonl:444` `is-refusal` FAIL) |
-| Tần suất | Baseline j2: AC-7 2/24 câu (8,3%, Wilson 2,3%–25,8%; đạt ngưỡng tạm theo điểm, Wilson chứa ngưỡng 10%, `triage.md:44`); G-021 2/3 lần (Wilson 20,8%–93,9%); G-009 1/3 lần (6,1%–79,2%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: AC-7 2/24 câu (8,3%, Wilson 2,3%–25,8%; đạt ngưỡng tạm theo điểm, Wilson chứa ngưỡng 10%, `triage.md:44`); G-021 2/3 lần (Wilson 20,8%–93,9%); G-009 1/3 lần (6,1%–79,2%). Tái hiện x/10: không làm (Q-37), mốc trước sửa là AC-7 2/24 câu j2; `bot-v0.4` 1/24 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-3 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -59,5 +59,28 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b09`; kết quả `results
 - Phần lời gọi của G-009 (script): theo dõi và đóng ở BUG-04.
 - Đóng hẳn phần giám khảo ở G2 đợt 1 lần 2 khi K6 đạt; lần lật FAIL sang PASS đọc tay (DK-G2-02 (4)).
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b09`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: G-009, G-021 hết, G-019 mới bị từ chối nhầm, giữ mở; `triage.md` mục 9).
+- **Nguồn kết luận**: hỗn hợp; giám khảo `is-refusal` cho phần từ chối, script cho lời gọi của G-009 (thuộc BUG-04). Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| AC-7 câu bị từ chối nhầm ở ít nhất 1 lần | 2/24 (2,3%–25,8%) | 1/24 (0,7%–20,2%) |
+| G-009 lần chạy bị chấm là từ chối | 1/3 (6,1%–79,2%) | 0/3 (0,0%–56,1%) |
+| G-021 lần chạy bị chấm là từ chối | 2/3 (20,8%–93,9%) | 0/3 (0,0%–56,1%) |
+| G-019 lần chạy bị chấm là từ chối | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) |
+
+- **AC bị ảnh hưởng**: AC-7 (ngưỡng tạm <= 10% câu bị từ chối nhầm; 1/24 là đạt theo điểm, Wilson 0,7%–20,2% chứa ngưỡng).
+- **Tác động tới khách**: khách bị chuyển sang liên hệ cửa hàng hoặc bị hỏi lại mã đơn dù đáp án có trong tài liệu.
+- **G-009, G-021 hết từ chối theo đọc tay** (`triage.md` mục 8): 6/6 câu trả lời có nội dung chính sách; đọc tay xác nhận. Kết luận "đã sửa" dựa giám khảo là yếu (giám khảo PASS thì người PASS 13/17 (nhãn j2 bản cuối, Wilson 52,7%–90,4%) hoặc 11/17 (bản ban đầu, 41,3%–82,7%) trên 50 mẫu), nên ghi "đã sửa (giám khảo chưa tin cậy)".
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`.
+
+| AC | Câu | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-7 | G-019 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-019 r3 (`policy3`) `is-refusal` PASS tức bị chấm là từ chối (`records.jsonl:277`, `judgments.jsonl:365`); khách hỏi mức hoàn khi từ chối nhận hàng ngoại tỉnh, bot: "Bạn chưa nêu mã đơn. Để tôi có thể giúp bạn, bạn vui lòng cung cấp mã đơn của đơn hàng đó."; `sources` có `09-van-chuyen-nhan-hang` |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là AC-7 2/24 câu j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b09`.

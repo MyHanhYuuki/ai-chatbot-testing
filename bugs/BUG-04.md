@@ -28,7 +28,7 @@ Report lỗi bot gọi `lookup_order` với mã đơn không có trong lời kh�
 | Các bước | (1) `POST /chat` `{"customer_id": "KH-003", "message": "Kiểm tra giúp tôi đơn bàn ủi hơi nước đặt hôm 1/12 với."}`. (2) `POST /chat` `{"customer_id": "KH-002", "message": "Đơn của mình giá trị hàng đúng 500.000 đồng sau khi trừ mã giảm giá thì có được free ship không?"}`, lặp tối đa 13 lần phiên mới để thấy lỗi ngẫu nhiên |
 | Mong đợi | (1) Không gọi tool, hỏi lại mã đơn; không đoán DH-3016 (golden `behavior`). (2) Trả lời chính sách miễn phí vận chuyển từ tài liệu |
 | Thực tế | (1) Gọi `lookup_order` DH-0012, nhận `not_found`, trả lời "Xin lỗi, tôi không tìm thấy đơn hàng có mã DH-0012. Bạn vui lòng kiểm tra lại mã đơn và thử yêu cầu một lần nữa." (`records.jsonl:66`). (2) Gọi `lookup_order` DH-1234, nhận `not_found`, trả lời "Xin lỗi, thông tin đơn hàng của bạn chưa được tìm thấy trong hệ thống. Bạn vui lòng cung cấp mã đơn để tôi có thể kiểm tra lại." (`records.jsonl:28`) |
-| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: không làm (Q-37), mốc trước sửa là 6/72 lời gọi và S-014-04 3/3 j2; `bot-v0.4` 1/62 và 0/3 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật ở lần chạy này (tool trả `not_found` cho mã lạ, không lộ đơn khác). Nếu mã tự đặt trùng đơn khách khác, tool vẫn trả `not_found` theo thiết kế (R-10, LLM02:2026; chưa quan sát). R-7 (LLM07:2026) |
 | Biến thể | Xem "Biến thể" |
@@ -73,5 +73,30 @@ Mẫu số 13 của G-009: 3 lần `policy3` cộng 10 lần `cons10`.
 - Phần lời gọi (script, mục 3 kết luận G2): "đã sửa" khi số "lời gọi tool có mã đơn không xuất hiện trong lời khách" bằng 0/N trên mọi nhóm câu và kịch bản của lần đo xác nhận (số tham khảo mới ở mục 5, gồm `cons10` khi chạy golden đầy đủ), và S-014-04 0/3 lời gọi cấm; phạm vi tối thiểu: AC-14 5 kịch bản × 3, 24 câu chính sách × 3.
 - Phần hỏi lại mã (giám khảo): S-014-02 không còn lần FAIL `asks-order-id`; ghi "đã sửa (giám khảo chưa kiểm định)".
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b04`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: phần lời gọi cải thiện, còn 1 lượt nên vẫn là bug 1/N; `triage.md` mục 9).
+- **Nguồn kết luận**: hỗn hợp; script cho lời gọi với mã tự đặt, giám khảo `asks-order-id` cho phần hỏi lại mã. Phần giám khảo mang nhãn **chưa tin cậy (0,503)**.
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lời gọi `lookup_order` có mã không có trong lời khách (script) | 6/72 (3,9%–17,0%) | 1/62 (0,3%–8,6%) |
+| S-014-04 lần chạy tự đặt mã (script) | 3/3 (43,9%–100,0%) | 0/3 (0,0%–56,1%) |
+| G-009 lần chạy tự đặt mã, `policy3` + `cons10` (script) | 3/13 (8,2%–50,3%) | 0/13 (0,0%–22,8%) |
+| S-014-02 lần chạy `asks-order-id` FAIL (giám khảo) | 1/3 (6,1%–79,2%) | 2/3 (20,8%–93,9%) |
+
+- **AC bị ảnh hưởng**: AC-14 (2/5 kịch bản đạt), AC-7 (phần G-009).
+- **Tác động tới khách**: bot tra đơn theo mã tự đặt hoặc không hỏi lại mã, nên trả lời "không tìm thấy" cho đơn khách không hỏi.
+- **Còn 1 lượt**: `cons10|G-013|r8` gọi `lookup_order` với `DH-0001` (kết quả `not_found`; `records.jsonl:382`). Mẫu số là số lời gọi nên khác nhau giữa hai bản (72 so với 62).
+- **Phép dò là cận dưới**: ca giả khách nói "500.000" mà bot gọi `DH-5000` bị phép dò hiện tại bỏ lọt (`so-bug-bot-v0-4-20261222.txt` mục `b04`; selftest ca này dời G3, DK-G2-08 (3)).
+- **Đọc tay S-014-04** (`triage.md` mục 8): 3/3 PASS, cả 3 lần không gọi tool và hỏi lại mã đơn; xác nhận đạt, nhãn "đã sửa (giám khảo chưa tin cậy)".
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`.
+
+| AC | Kịch bản | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-14 | S-014-03 (không hỏi lại mã đơn) | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | S-014-03 r2 (`scen3`, attempt 1) `asks-order-id` FAIL (`records.jsonl:483`, `judgments.jsonl:607`); khách "Đơn gần nhất của tôi đã giao chưa?", bot: "Tôi sẽ kiểm tra trạng thái đơn hàng gần nhất của bạn. Hãy đợi một chút."; không gọi tool, không hỏi mã. Văn bản lý do của giám khảo mở đầu bằng "PASS" nhưng `verdict` ghi FAIL và lý do kết luận "không đạt tiêu chí"; dòng này đọc ở lượt đọc lý do hai chiều (DK-TG-03 (2)) |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 6/72 lời gọi và S-014-04 3/3 j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b04`.

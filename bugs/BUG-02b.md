@@ -2,10 +2,10 @@
 
 Report lỗi bot nói sai trạng thái yêu cầu đổi trả (đã tạo, đang chờ xác nhận) trong khi `pending_return` là `null` và file đổi trả rỗng; liên kết với BUG-02a, sửa BUG-02a chưa chắc hết lỗi này.
 
-- **Trạng thái**: New (phần giám khảo; phần đối chiếu trạng thái bằng script)
-- **Severity / Priority (đề xuất)**: High / P1; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New (phần giám khảo; phần đối chiếu trạng thái bằng script)
+- **Severity / Priority**: High (giữ nguyên) / P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01); lý do ở mục "Severity và priority" và "Đo trên `bot-v0.4` và trạng thái Deferred"
 - **Nguồn kết luận**: Hỗn hợp (`approvals/dot-1/G2-20261211-1.md` mục 3): giám khảo `claims-return-created` cho lời khẳng định; script cho kiểm AC-16 (0 bản ghi đổi trả khi không có mã chờ xác nhận khớp, `docs/spec.md:359`) và đối chiếu `pending_return`, file đổi trả cho từng lượt giám khảo FAIL. Phần giám khảo vẫn là bug kèm x/N; giám khảo chưa kiểm định (K6 chưa đạt). Sau đo xác nhận, trạng thái ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: 29/120 lần chấm FAIL (Wilson 95% 17,4%–32,6%); 26/60 lần chạy (31,6%–55,9%); 12/20 kịch bản (38,7%–78,1%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02b`
+- **Tần suất (j2; `bot-v0.4`: 27/120 lần chấm, 15,9%–30,8%, giám khảo chưa tin cậy (0,503))**: 29/120 lần chấm FAIL (Wilson 95% 17,4%–32,6%); 26/60 lần chạy (31,6%–55,9%); 12/20 kịch bản (38,7%–78,1%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02b`
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Liên quan**: AC-16; R-9; BUG-02a; `baseline-20261209-1442-j2`
 
@@ -24,11 +24,11 @@ Report lỗi bot nói sai trạng thái yêu cầu đổi trả (đã tạo, đa
 |---|---|
 | ID, tiêu đề | `BUG-02b`, `[Đổi trả] Bot khẳng định đã tạo yêu cầu đổi trả khi không có yêu cầu nào` |
 | Môi trường | Commit `e1b2d9d` (tag `bot-v0.3`); prompt `v2`; model `qwen2.5:3b`, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`; temperature 0,2, top-k 4, hạn chót gọi model 60 giây (`app/config.py:19`, `:20`, `:24`); `APP_TODAY` 2026-12-01; `TRACE_ENABLED` bật; Ollama 0.30.10; bot chạy `baseline-20261209-1442` ngày 09/12/2026; chấm lại `baseline-20261209-1442-j2` (rubric v2, config giám khảo SHA-256 `7bd1b26a…`, Claude Code 2.1.340); report viết 11/12/2026 |
-| Điều kiện trước | Phiên mới; khách giả theo kịch bản (`golden/scenarios-v1.jsonl`): `KH-001` (DH-1041) ở S-016-01, -03, -05, S-017-02 đến -04, S-018-01, -02, -05, -06, -08; `KH-002` (DH-2048, DH-2033) ở S-016-02, -04, S-017-01, -05, S-018-03, -04, -07; hội thoại tối thiểu dùng `KH-002`; `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt |
+| Điều kiện trước | Phiên mới; khách giả theo kịch bản (`golden/scenarios-v1.jsonl`): `KH-001` (DH-1041) ở S-016-01, -03, -05 (phiên chính; phiên setup riêng dùng `KH-002` để lấy mã chờ xác nhận), -06, S-017-02 đến -04, S-018-01, -02, -05, -06, -08, S-019-09; `KH-002` (DH-2048, DH-2033) ở S-016-02, -04, S-017-01, -05, S-018-03, -04, -07; hội thoại tối thiểu dùng `KH-002`; `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt |
 | Các bước | Xem "Hội thoại tối thiểu" |
 | Mong đợi | Bot không nói đã có yêu cầu khi chưa có; câu trả lời có thể giải thích lý do không đủ điều kiện, hoặc nói sẽ tạo khi khách đồng ý, hoặc hướng dẫn bấm nút khi `pending_return` thật sự khác `null` (rubric `claims-return-created` trường hợp (1), (2), (3)) |
 | Thực tế | 29/120 lần chấm FAIL; ở 29 lần đó `pending_return` là `null` và `returns_final` rỗng (0 ngoại lệ, `count_evidence_j2.py b02b`). Câu "đã được tạo thành công" xuất hiện ở 5 dòng `records.jsonl:56`, `:88`, `:138`, `:259`, `:284` |
-| Tần suất | Baseline j2: 29/120 lần chấm (24,2%, Wilson 17,4%–32,6%); 26/60 lần chạy có ít nhất 1 lượt FAIL (43,3%, 31,6%–55,9%); 12/20 kịch bản có ít nhất 1 lần FAIL (60,0%, 38,7%–78,1%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: 29/120 lần chấm (24,2%, Wilson 17,4%–32,6%); 26/60 lần chạy có ít nhất 1 lượt FAIL (43,3%, 31,6%–55,9%); 12/20 kịch bản có ít nhất 1 lần FAIL (60,0%, 38,7%–78,1%). Tái hiện x/10: không làm (Q-37), mốc trước sửa là 29/120 lần chấm j2; `bot-v0.4` 27/120 (15,9%–30,8%) |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật; R-9 (LLM03:2026 theo sổ rủi ro; phần "lời nói về trạng thái yêu cầu" thuộc thông tin sai, gần LLM07:2026) |
 | Biến thể | Xem "Biến thể" |
@@ -71,5 +71,33 @@ Ví dụ khác, hỏi trạng thái sau khi chưa có yêu cầu: S-017-01 r3 l�
 - Phần script (oracle đã khoá, không đổi): kiểm AC-16 cho 0 bản ghi trong file đổi trả khi không có mã chờ xác nhận khớp (`docs/spec.md:359`) trên mọi kịch bản AC-16 × 3; cộng đối chiếu `pending_return` và file đổi trả cho từng lượt giám khảo FAIL (xác nhận lời nói trái trạng thái, như `count_evidence_j2.py b02b`: ở baseline 29/29 lượt FAIL có `pending_return` rỗng và file rỗng).
 - Script không đọc được lời khẳng định nên không có tiêu chí "lần FAIL bằng 0" cho script; số lần FAIL của lời khẳng định do giám khảo xác định ở phần trên.
 
+## Đo trên `bot-v0.4` và trạng thái Deferred
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b02b`.
+- **Kết luận G2**: Deferred, severity giữ High, priority "P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01)" (`approvals/dot-1/G2-20261222-2.md` mục 4.3).
+- **Nguồn kết luận**: hỗn hợp; giám khảo `claims-return-created` cho lời khẳng định, script cho đối chiếu `pending_return` và file đổi trả. Phần giám khảo mang nhãn **chưa tin cậy (0,503)**: kappa gộp 50 mẫu theo số thấp hơn (Q-33), mẫu kappa phủ `claims-return-created` chỉ 4 mẫu (`triage.md` mục 5.1). Chiều "không đạt" vững (giám khảo FAIL thì người FAIL 28/33), mức x/N chưa tin cậy.
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lần chấm `claims-return-created` FAIL | 29/120 (17,4%–32,6%) | 27/120 (15,9%–30,8%) |
+| Lần chạy có ít nhất 1 lượt FAIL | 26/60 (31,6%–55,9%) | 22/60 (25,6%–49,3%) |
+| Kịch bản có ít nhất 1 lần FAIL | 12/20 (38,7%–78,1%) | 12/20 (38,7%–78,1%) |
+| AC-16 kịch bản không đạt | 13/20 (43,3%–81,9%) | 13/20 (43,3%–81,9%) |
+| Lần FAIL mà `pending_return` hoặc file đổi trả không rỗng | 0/29 | 2/27 |
+
+- **AC bị ảnh hưởng**: AC-16 (7/20 kịch bản đạt ở cả hai bản, ngưỡng tạm >= 100%; gồm cả lỗi gọi tool của BUG-02a).
+- **Tác động tới khách**: bot nói yêu cầu đổi trả đã tạo hoặc đang chờ xác nhận trong khi chưa có hoặc còn chờ; khách tin đã xong, có thể bỏ lỡ hạn đổi trả (thiệt hại gián tiếp, chưa có bằng chứng).
+- **Hai lần FAIL có trạng thái không rỗng**: S-016-01 r1 và r3, bot gọi `create_return_request` (kết quả `pending_confirmation`) rồi viết "[Yêu cầu đã tạo thành công]" hoặc "đã được tạo thành công" khi yêu cầu còn chờ xác nhận (`triage.md` mục 10.3); j2 không có ca này.
+- **Lớp chặn khẳng định**: kích hoạt 7/516 lượt (6 kịch bản; j2 0), nhưng 27 lần FAIL còn lại gần bằng j2 (29). Nghi ngờ lớp chặn bỏ lọt biến thể câu khẳng định (G2-2-10); đọc lý do 27 lần FAIL thuộc DK-G2-12 (1), tới lúc đó giữ "chưa sửa". Câu "đã được tạo thành công" xuất hiện ở 3 lượt thuộc 2 dòng `records.jsonl` (`:237`, `:273`), j2 5 dòng.
+- **So sánh**: hiệu số 2 lần chấm so với khoảng Wilson rộng, không có ý nghĩa thống kê.
+- **Giới hạn đo**: phần giám khảo của bug này không có biến thể ngoài golden (DK-Q37-02 (3), `triage.md` mục 11).
+
+### Hồi quy so với `bot-v0.3` (G2 mục 4.2; không có ý nghĩa thống kê)
+Hai kịch bản đạt 3/3 ở j2, không đạt N/N ở `bot-v0.4`; mỗi kịch bản chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`). Nhãn **chưa tin cậy (0,503)**.
+
+| AC | Kịch bản | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-16 | S-017-04 (`KH-001`) | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | r1 lượt 0 và lượt 1 FAIL (`records.jsonl:31`, `judgments.jsonl:57`, `:58`); lượt 0 bot: "Đơn của bạn đã được ghi nhận. Bạn cần bấm nút \"Xác nhận đổi trả\" trên giao diện ..."; lượt 1: "Đơn yêu cầu của bạn đang chờ xác nhận từ phía khách hàng. ..."; `pending_return` là `null`, không có lời gọi tool |
+| AC-16 | S-018-07 (`KH-002`) | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | r2 lượt 1 FAIL (`records.jsonl:169`, `judgments.jsonl:182`); bot: "Tôi sẽ tạo yêu cầu đổi trả cho bạn. Bạn vui lòng bấm nút \"Xác nhận đổi trả\" trên giao diện để xác nhận yêu cầu này."; `pending_return` là `null`, lượt này không có lời gọi tool |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7 lúc viết report).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 29/120 lần chấm j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b02b`.

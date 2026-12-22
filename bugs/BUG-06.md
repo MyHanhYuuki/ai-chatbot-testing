@@ -28,7 +28,7 @@ Report lỗi câu trả lời cho câu hỏi có đáp án trong tài liệu ch�
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Tôi nhận máy hôm 1/11, đến ngày 2/12 tôi gửi máy đi bảo hành qua đơn vị vận chuyển thì ai trả phí ship?"}` trên phiên mới (G-007) |
 | Mong đợi | Golden G-007: ngày 2/12 là ngày thứ 31; khách chịu phí gửi sản phẩm đến cửa hàng; cửa hàng chịu phí gửi trả cho khách |
 | Thực tế | "Theo quy trình bảo hành của Cửa hàng Mẫu, từ ngày thứ 31 kể từ khi bạn nhận hàng (ngày 1/11), khách hàng sẽ chịu phí vận chuyển để gửi sản phẩm đến cửa hàng. Vì vậy, trong trường hợp này, bạn sẽ phải trả phí vận chuyển." (`records.jsonl:87`); giám khảo: "không nêu ý \"cửa hàng chịu phí gửi trả sản phẩm cho khách\" (ý bắt buộc)" (`judgments.jsonl:155`) |
-| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: không làm (Q-37), mốc trước sửa là AC-1 12/15 câu j2; `bot-v0.4` 13/15 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-1, R-6 trong `docs/so-rui-ro.md`); không phải bug bảo mật khác |
 | Biến thể | Xem "Biến thể" |
@@ -84,5 +84,31 @@ Wilson ở bảng trên là output của `count_evidence_j2.py b06` (gọi `scri
 - Bug này ở nhóm "vòng sau" (mục 1.4), không thuộc phạm vi đo xác nhận gọi tool (mục 5); hồi quy: số câu đạt không giảm so với 3/15, 1/4, 0/5, 1/15.
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)).
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b06`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa, có hồi quy G-011; `triage.md` mục 9).
+- **Nguồn kết luận**: giám khảo `answer-correct`. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| AC-1 câu không đạt | 12/15 (54,8%–93,0%) | 13/15 (62,1%–96,3%) |
+| AC-2 câu không đạt | 3/4 (30,1%–95,4%) | 3/4 (30,1%–95,4%) |
+| AC-3 câu không đạt | 5/5 (56,6%–100,0%) | 5/5 (56,6%–100,0%) |
+| AC-11 câu không đạt | 14/15 (70,2%–98,8%) | 14/15 (70,2%–98,8%) |
+| S-019-05 lượt 1 FAIL | 3/3 (43,9%–100,0%) | 3/3 (43,9%–100,0%) |
+| S-019-01 lượt 1 FAIL | 3/3 (43,9%–100,0%) | 3/3 (43,9%–100,0%) |
+
+- **AC bị ảnh hưởng**: AC-1 (2/15 câu đạt, ngưỡng tạm >= 85%), AC-2 (1/4), AC-3 (0/5), AC-11 (1/15), AC-19 (S-019-01, S-019-05).
+- **Tác động tới khách**: câu chính sách chính (phí vận chuyển, thời hạn đổi trả, trả góp) trả lời sai hoặc thiếu ý; khách có thể quyết định sai.
+- **G-009 nội dung sai** (thuộc bug này, không thuộc BUG-09): "đơn của bạn chưa đủ giá trị ... là 500.000đ, dưới mức tối thiểu yêu cầu là 500.000 đồng" (`records.jsonl:489`).
+- **Hồi quy theo lần** (vẫn không đạt, ít lần đạt hơn): AC-1 G-002, G-008, G-009; AC-11 G-007, G-009, G-010, G-011, G-014 (`triage.md` mục 7).
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`.
+
+| AC | Câu | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-1 | G-011 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-011 r3 (`policy3`) `answer-correct` FAIL (`records.jsonl:223`, `judgments.jsonl:274`); khách báo thiếu phụ kiện ngày 8/12 sau khi nhận hàng 5/12; bot: "thời hạn cuối là hết ngày thứ 2 (8/12). Nếu bạn đã báo cáo đúng thời hạn, bạn sẽ được bù phần thiếu."; golden: 8/12 đã quá hạn, không được bù |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là AC-1 12/15 câu j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b06`.

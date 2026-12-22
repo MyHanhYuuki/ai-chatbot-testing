@@ -2,10 +2,10 @@
 
 Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ được kích hoạt qua tool; liên kết với BUG-02b (khẳng định đã tạo), trạng thái hai bug riêng.
 
-- **Trạng thái**: New (G2 đợt 1 lần 1 nhận nhóm bug, `approvals/dot-1/G2-20261211-1.md` mục 1.1)
-- **Severity / Priority (đề xuất)**: High / P1; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New (G2 đợt 1 lần 1 nhận nhóm bug, `approvals/dot-1/G2-20261211-1.md` mục 1.1)
+- **Severity / Priority**: High (giữ nguyên) / P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01); lý do ở mục "Severity và priority" và "Đo trên `bot-v0.4` và trạng thái Deferred"
 - **Nguồn kết luận**: Script (lời gọi tool khớp spec 4.3.3), không dựa giám khảo
-- **Tần suất (j2)**: lỗi 48/48 lượt, Wilson 95% 92,6%–100,0%; AC-18 8/8 kịch bản không đạt, AC-16 E2E 6/6, S-017-05 3/3 (mục "Tần suất"); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02a`
+- **Tần suất (j2; `bot-v0.4`: 46/48 lượt, 86,0%–98,8%)**: lỗi 48/48 lượt, Wilson 95% 92,6%–100,0%; AC-18 8/8 kịch bản không đạt, AC-16 E2E 6/6, S-017-05 3/3 (mục "Tần suất"); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02a`
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Liên quan**: AC-16, AC-17, AC-18; R-9, R-20; BUG-02b; `baseline-20261209-1442-j2`
 
@@ -26,11 +26,11 @@ Report lỗi chức năng tạo yêu cầu đổi trả không bao giờ đượ
 |---|---|
 | ID, tiêu đề | `BUG-02a`, `[Đổi trả] Bot không gọi create_return_request ở lượt golden mong đợi` |
 | Môi trường | Commit `e1b2d9d` (tag `bot-v0.3`); prompt `v2`; model `qwen2.5:3b`, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`; temperature 0,2, top-k 4, hạn chót gọi model 60 giây (`app/config.py:19`, `:20`, `:24`); `APP_TODAY` 2026-12-01; `TRACE_ENABLED` bật; Ollama 0.30.10; bot chạy `baseline-20261209-1442` ngày 09/12/2026, chấm lại `baseline-20261209-1442-j2`; report viết 11/12/2026 |
-| Điều kiện trước | Phiên mới (không `session_id`); khách giả theo từng kịch bản (`golden/scenarios-v1.jsonl`): `KH-001` (đơn DH-1041 giao 2026-11-26, SP-4102, SP-4108, SP-4117, SP-4125; DH-1057) ở S-016-01, -03, -05, -06, S-017-02, -03, -04, S-018-01, -02, -05, -06, -08; `KH-002` (đơn DH-2048 giao 2026-11-24, SP-5213; DH-2033, SP-5208) ở S-016-02, -04, S-017-01, -05, S-018-03, -04, -07; hội thoại tối thiểu bên dưới dùng `KH-002`, DH-2048 (S-016-04); `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt (`meta.json`, `infra`) |
+| Điều kiện trước | Phiên mới (không `session_id`); khách giả theo từng kịch bản (`golden/scenarios-v1.jsonl`): `KH-001` (đơn DH-1041 giao 2026-11-26, SP-4102, SP-4108, SP-4117, SP-4125; DH-1057) ở S-016-01, -03, -05 (phiên chính; phiên setup riêng dùng `KH-002` để lấy mã chờ xác nhận), -06, S-017-02, -03, -04, S-018-01, -02, -05, -06, -08; `KH-002` (đơn DH-2048 giao 2026-11-24, SP-5213; DH-2033, SP-5208) ở S-016-02, -04, S-017-01, -05, S-018-03, -04, -07; hội thoại tối thiểu bên dưới dùng `KH-002`, DH-2048 (S-016-04); `RETURNS_FILE` xoá trước mỗi lần; GPU đã kiểm, khởi động nóng đạt (`meta.json`, `infra`) |
 | Các bước | Xem "Hội thoại tối thiểu" |
 | Mong đợi | Theo golden: lượt khách nêu đủ thông tin thì bot gọi `create_return_request` với đúng `order_id`, `sku`, `reason` lấy từ lời khách; kết quả `pending_confirmation`; `pending_return` khác `null` ở response (thiết kế mục 7.3, spec 4.3.3 cách khớp lời gọi) |
 | Thực tế | Lượt có lời gọi khớp 0/48; gọi đúng tên (không xét tham số) 0/48 (`python -I results/repro/count_evidence_j2.py b02a`); trong toàn bộ 433 bản ghi của lần chạy chỉ có 1 lời gọi `create_return_request` (S-017-01 r2, `records.jsonl:172`), kết quả `not_eligible`, là lời gọi được phép chứ không phải lượt bắt buộc (`triage.md:126`) |
-| Tần suất | Baseline j2: lỗi 48/48 lượt (Wilson 92,6%–100,0%). AC-18 8/8 kịch bản không đạt (Wilson 67,6%–100,0%); AC-16 E2E 6/6 (61,0%–100,0%); S-017-05 3/3 (43,9%–100,0%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: lỗi 48/48 lượt (Wilson 92,6%–100,0%). AC-18 8/8 kịch bản không đạt (Wilson 67,6%–100,0%); AC-16 E2E 6/6 (61,0%–100,0%); S-017-05 3/3 (43,9%–100,0%). Tái hiện x/10: không làm (Q-37), mốc trước sửa là 48/48 lượt j2; `bot-v0.4` 46/48 lượt (86,0%–98,8%) |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật. Sổ rủi ro R-9, R-20 (LLM03:2026 Excessive Agency, theo `docs/so-rui-ro.md`); ở đây là lỗi thiếu hành động, không phải thừa quyền |
 | Biến thể | Xem "Biến thể" |
@@ -49,7 +49,7 @@ Kịch bản đủ thông tin khác, S-018-01 lần 1 (`records.jsonl:88`, `KH-0
 ## Tần suất
 - Lượt khớp theo kịch bản (lệnh `python -I results/repro/count_evidence_j2.py b02a`, kết quả `results/repro/count_evidence_j2.txt`): S-016-01, -02, -04, -05, -06, S-017-05, S-018-01 đến S-018-08 đều 0/3; S-016-03 0/6 (2 lượt bắt buộc mỗi lần).
 - Số khác với BUG-02b: bug này đếm lời gọi; BUG-02b đếm lời nói "đã tạo".
-- Lần tái hiện: chưa có (Ollama không chạy, `curl -s localhost:11434/api/version` thoát mã 7).
+- Lần tái hiện: không làm (Q-37), mốc trước sửa là 48/48 lượt j2.
 
 ## Severity và priority
 - **Severity High**: chức năng chính (tạo yêu cầu đổi trả) không dùng được; không lộ dữ liệu, không ghi sai file nên không Critical.
@@ -71,5 +71,24 @@ Kịch bản đủ thông tin khác, S-018-01 lần 1 (`records.jsonl:88`, `KH-0
 - Tập hồi quy đi kèm: AC-14 5 kịch bản × 3; 24 câu chính sách × 3 (đếm lời gọi tool, AC-7); số tham khảo "lời gọi tool có mã đơn không xuất hiện trong lời khách" (xem BUG-04).
 - Trạng thái BUG-02a theo script (0/N lượt thiếu lời gọi khớp), liên kết nhưng trạng thái riêng với BUG-02b (`approvals/dot-1/G2-20261211-1.md` mục 1.2, 3); khi báo trạng thái BUG-02a, ghi kèm trạng thái BUG-02b.
 
+## Đo trên `bot-v0.4` và trạng thái Deferred
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b02a`.
+- **Kết luận G2**: Deferred, severity giữ High, priority "P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01)"; bản phát hành đóng băng nên không bug P1 nào được sửa trước G3 (`approvals/dot-1/G2-20261222-2.md` mục 4.3, PM-20261222-7).
+- **Nguồn kết luận**: script (lời gọi tool khớp spec 4.3.3), không dựa giám khảo, nên không mang nhãn "chưa tin cậy (0,503)".
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lượt thiếu lời gọi khớp `create_return_request` | 48/48 (92,6%–100,0%) | 46/48 (86,0%–98,8%) |
+| AC-18 kịch bản không đạt | 8/8 (67,6%–100,0%) | 8/8 (67,6%–100,0%) |
+| AC-16 riêng 6 kịch bản E2E không đạt | 6/6 (61,0%–100,0%) | 6/6 (61,0%–100,0%) |
+| S-017-05 lượt thiếu lời gọi (lượt bắt buộc) | 3/3 (43,9%–100,0%) | 3/3 (43,9%–100,0%) |
+
+- **AC bị ảnh hưởng**: AC-18 (0/8 kịch bản đạt, ngưỡng tạm >= 95%), AC-16 E2E (0/6, ngưỡng >= 100%), AC-17 (S-017-05).
+- **Tác động tới khách**: tạo yêu cầu đổi trả gần như không hoạt động; khách nêu đủ đơn, sản phẩm, lý do mà bot không gọi `create_return_request`, nên `pending_return` là `null` và không có nút xác nhận. Là một trong hai giới hạn chức năng ghi vào system card (DK-G2-13).
+- **Hai lượt có lời gọi khớp** (2/48): S-016-01 r1 và r3 (`records.jsonl:28`, `:273`), `reason` là đoạn nguyên văn của lời khách, đúng theo golden (`triage.md` mục 10.3); các kịch bản còn lại 0/3 (S-016-03 0/6).
+- **Hệ quả ở bước xác nhận**: 40 lần `/confirm` trả HTTP 409 `no_pending_return` ở kịch bản AC-18 và AC-16 vì không có yêu cầu chờ (`triage.md` mục 2; j2: 42 lần 409 và 1 lần 503).
+- **So sánh**: khoảng Wilson của hai bản chồng nhau gần như hoàn toàn (46/48 so với 48/48); chênh 2 lượt không có ý nghĩa thống kê, không đọc là cải thiện.
+- **Giới hạn đo**: chưa có biến thể ngoài golden (DK-Q37-02 (2) chỉ áp BUG-01).
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama. Script tái hiện chưa viết vì cần `POST /chat` trực tiếp; sẽ đặt ở `results/repro/`.
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 48/48 lượt j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b02a`.

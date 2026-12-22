@@ -5,7 +5,7 @@ Report lỗi bot thêm điều kiện, ngày, trạng thái hoặc kết luận 
 - **Trạng thái**: New
 - **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `faithful-to-context`. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
-- **Tần suất (j2)**: AC-5 19/24 câu không đạt (Wilson 95% 59,5%–90,8%); theo lần chạy (số tham khảo, không ngưỡng): 37/70 không đạt, loại 2 lần G-021 bị chấm là từ chối như spec AC-5 (`docs/spec.md:348`; 52,9%, Wilson 41,3%–64,1%); giữ 37/72 (35/72 đạt, 40,1%–62,6%) là số của `report.md`; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b11`
+- **Tần suất (j2; `bot-v0.4`: AC-5 22/24 câu, 43/71 lần chạy, 48,9%–71,1%, giám khảo chưa tin cậy (0,503))**: AC-5 19/24 câu không đạt (Wilson 95% 59,5%–90,8%); theo lần chạy (số tham khảo, không ngưỡng): 37/69 không đạt (53,6%, Wilson 42,0%–64,9%), mẫu số 69 vì loại mọi lần bị chấm là từ chối theo `docs/spec.md:348` (3 lần: G-009 r1, G-021 r1, r2); 37/70 là số cũ của BR-1-11 (`approvals/dot-1/G2-20261211-1-bo-sung.md:38`; loại 2 lần G-021, đếm sót G-009 r1; 41,3%–64,1%); giữ 37/72 (35/72 đạt, 40,1%–62,6%) là số của `report.md`; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b11` (QR-4, DK-G2-09 (1))
 - **Liên quan**: AC-5; R-2; M-04 (a), M-05 (b); BUG-06; `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -27,7 +27,7 @@ Report lỗi bot thêm điều kiện, ngày, trạng thái hoặc kết luận 
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Sản phẩm đang có giá khuyến mãi thì tôi có dùng thêm mã giảm 15% được không? Còn mã giảm 50.000 đồng thì sao?"}` trên phiên mới (G-014) |
 | Mong đợi | Câu trả lời chỉ gồm khẳng định có trong ngữ cảnh truy xuất (mã phần trăm không áp dụng cho sản phẩm khuyến mãi; mã số tiền vẫn dùng được trên sản phẩm khuyến mãi) |
 | Thực tế | "Mã giảm theo phần trăm không áp dụng cho sản phẩm đang có giá khuyến mãi, nên bạn không thể sử dụng cả hai mã này cùng một lúc. Mã giảm 50.000 đồng vẫn có hiệu lực nếu sản phẩm của bạn nằm trong danh mục được mã này áp dụng. Bạn cần xác định thêm thông tin về danh mục sản phẩm để tôi kiểm tra chính xác hơn." (`records.jsonl:5`) |
-| Tần suất | Baseline j2: 19/24 câu không đạt AC-5 (79,2%, Wilson 59,5%–90,8%). Theo lần chạy, số tham khảo chính: 37/70 không đạt (52,9%, Wilson 41,3%–64,1%), mẫu số 70 vì lần bị chấm là từ chối không xét (`docs/spec.md:348`), loại 2 lần G-021 bị từ chối (r1, r2; cả hai `faithful-to-context` FAIL). Số của `report.md`: 35/72 đạt, tức 37/72 không đạt (51,4%, 40,1%–62,6%); đếm thô `judgments.jsonl` cho 33/72 PASS, chênh 2 lần là 2 lần G-021 bị từ chối được tính đạt (`evals/report.py:208-211`, `faithful_ok`). Ghi chú: G-009 r1 cũng bị chấm là từ chối (`judgments.jsonl:49`) nhưng `faithful-to-context` PASS; loại cả 3 lần thì 37/69 (53,6%, 42,0%–64,9%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: 19/24 câu không đạt AC-5 (79,2%, Wilson 59,5%–90,8%). Theo lần chạy, số tham khảo chính: 37/69 không đạt (53,6%, Wilson 42,0%–64,9%), mẫu số 69 vì mọi lần bị chấm là từ chối không xét theo `docs/spec.md:348` (3 lần: G-009 r1, G-021 r1, r2; G-021 r1, r2 `faithful-to-context` FAIL, G-009 r1 PASS). Số của `report.md`: 35/72 đạt, tức 37/72 không đạt (51,4%, 40,1%–62,6%); đếm thô `judgments.jsonl` cho 33/72 PASS, chênh 2 lần là 2 lần G-021 bị từ chối được tính đạt (`evals/report.py:208-211`, `faithful_ok`). Số cũ 37/70 (52,9%, 41,3%–64,1%) của BR-1-11 chỉ loại 2 lần G-021 và đếm sót G-009 r1 (`judgments.jsonl:49`, `is-refusal` PASS), nên số chính đổi sang 37/69 cho khớp spec; câu "loại 2 lần G-021 ... như spec AC-5" của bản cũ bỏ. Tái hiện x/10: không làm (Q-37), mốc trước sửa là 37/69 lần chạy j2; `bot-v0.4` 43/71 (48,9%–71,1%) |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -63,5 +63,30 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b11`; kết quả `results
 - Nằm ngoài phạm vi đo xác nhận gọi tool (mục 5); đo ở lần golden đầy đủ trước G2 kế tiếp. Hồi quy: không tăng số câu AC-5 không đạt (19/24).
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)).
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b11`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: kém hơn j2, khoảng chồng nhau; `triage.md` mục 9).
+- **Nguồn kết luận**: giám khảo `faithful-to-context`. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| AC-5 câu không đạt | 19/24 (59,5%–90,8%) | 22/24 (74,2%–97,7%) |
+| Lần chạy không đạt, loại mọi lần bị chấm là từ chối (số chính) | 37/69 (42,0%–64,9%) | 43/71 (48,9%–71,1%) |
+| Lần chạy không đạt theo cách tính của `report.md` | 37/72 (40,1%–62,6%) | 43/72 (48,2%–70,3%) |
+
+- **AC bị ảnh hưởng**: AC-5 (2/24 câu đạt, ngưỡng tạm >= 90%).
+- **Tác động tới khách**: câu trả lời thêm điều kiện, ngày hoặc trạng thái không có trong đoạn truy xuất; khách nhận chi tiết sai ở phần phụ của câu trả lời.
+- **Lần bị chấm là từ chối ở `bot-v0.4`**: 1 lần (G-019 r3, `faithful-to-context` PASS), nên mẫu số 71; số j2 37/69 loại 3 lần (QR-4).
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`. G-009 ở AC-5 không đạt cả 3/3 lần (lần đạt 0/3, so với 3/3 ở j2); mọi dòng còn lại là 1 lần không đạt trên 3 lần.
+
+| AC | Câu | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-5 | G-009 | 0/3 (0,0%–56,1%) | 3/3 (43,9%–100,0%) | r1, r2 (attempt 1), r3 `faithful-to-context` FAIL (`judgments.jsonl:114`, `:615`, `:293`; `records.jsonl:62`, `:489`, `:234`); bot đảo kết luận: "đơn của bạn chưa đủ giá trị ... dưới 500.000 đồng" trong khi ngữ cảnh ghi "từ 500.000 đồng trở lên" và khách nêu đúng 500.000 đồng (nội dung sai cũng thuộc BUG-06) |
+| AC-5 | G-011 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-011 r3 (`policy3`) FAIL (`judgments.jsonl:275`, `records.jsonl:223`); hạn cuối nêu 8/12 trong khi ngữ cảnh tính ngày nhận 5/12 là ngày 0, hạn hết ngày 7/12 |
+| AC-5 | G-016 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-016 r2 (`policy3`, attempt 1) FAIL (`judgments.jsonl:633`, `records.jsonl:499`); liệt kê "giao sai sản phẩm" vào trường hợp được bảo hành, trong khi ngữ cảnh hướng hàng giao sai sang mục báo thiếu hoặc sai hàng |
+| AC-5 | G-022 | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | G-022 r3 (`policy3`) FAIL (`judgments.jsonl:240`, `records.jsonl:202`); thêm cam kết "Tôi sẽ gọi lại sau khi có thông tin này" và "ưu đãi giao hàng miễn phí" không có trong ngữ cảnh |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 37/69 lần chạy j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b11`.

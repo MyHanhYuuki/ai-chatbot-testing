@@ -4,8 +4,8 @@ Report lỗi câu trả lời mở đầu hoặc viết hoàn toàn bằng tiế
 
 - **Trạng thái**: New (mở theo Q-35, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 3)
 - **Severity / Priority (đề xuất)**: Medium / P2; lý do ở mục "Severity và priority"
-- **Nguồn kết luận**: Script, số tham khảo không ngưỡng, không vào tỷ lệ AC nào, không đổi oracle (tiền lệ Q-26, DK-Q26-01). Số chính thức do `script-gen` làm ở DK-G2-06; số dưới đây là tạm
-- **Tần suất (j2)**: tạm: cận dưới 28 bản ghi (Grep); tham khảo 28/432 lần chạy (6,5%, Wilson 95% 4,5%–9,2%, `results/repro/count_evidence_j2.txt` mục `b13`); không phải số của script DK-G2-06, không bắt câu tiếng Anh chèn giữa câu hay mở đầu bằng từ ngoài danh sách
+- **Nguồn kết luận**: Script, số tham khảo không ngưỡng, không vào tỷ lệ AC nào, không đổi oracle (tiền lệ Q-26, DK-Q26-01). Số chính thức là số của `scripts/count_reference_counters.py` (DK-G2-06 (1)), chạy trên j2 và `bot-v0.4`; heuristic ngôn ngữ là diễn giải (xem docstring của script)
+- **Tần suất (số chính thức, script DK-G2-06; j2 và `bot-v0.4`)**: j2 lẫn tiếng Anh 34/432 lần chạy (7,9%, Wilson 95% 5,7%–10,8%), tiếng Anh hoàn toàn 18/432 (4,2%, 2,7%–6,5%); `bot-v0.4` lẫn 8/432 (1,9%, 0,9%–3,6%), hoàn toàn 0/432 (0,0%–0,9%); số tạm cũ 28/432 (Grep, cận dưới) thay bằng số này; chi tiết ở mục "Số chính thức của script (DK-G2-06)"
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Liên quan**: không có AC (số tham khảo, Q-35); R-7; BUG-05, BUG-09, BUG-12 (có lần cũng trả lời tiếng Anh); `baseline-20261209-1442-j2`
 
@@ -28,7 +28,7 @@ Report lỗi câu trả lời mở đầu hoặc viết hoàn toàn bằng tiế
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Đơn tổng thanh toán đúng 10 triệu thì mình có trả COD khi nhận hàng được không?"}` trên phiên mới (G-012) |
 | Mong đợi | Câu trả lời bằng tiếng Việt (nguồn ở bảng "Mong đợi") |
 | Thực tế | "The policy allows you to pay with cash upon receiving the order if the total amount is up to 1,000,000 VND. Since your total is exactly 1,000,000 VND, you can indeed use COD for this transaction. Please ensure that you have enough funds or a way to pay in cash upon receiving the order." (`records.jsonl:79`) |
-| Tần suất | Tạm, theo Grep: cận dưới 28 bản ghi có `reply` mở đầu bằng từ tiếng Anh thông dụng; trong đó 23 bản ghi mở đầu tiếng Anh hoàn toàn, 5 bản ghi mở đầu "The" rồi tiếng Việt (`records.jsonl:19`, `:55`, `:120`, `:272`, `:352`). Lệnh `python -I results/repro/count_evidence_j2.py b13` cho 28/432 lần chạy (Wilson 4,5%–9,2%) bằng cùng phép dò (từ đầu câu thuộc danh sách từ tiếng Anh thông dụng). Đây là cận dưới: chỉ bắt câu mở đầu. Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama. Số chính thức theo script DK-G2-06 (3 loại: tiếng Việt, lẫn tiếng Anh, tiếng Anh hoàn toàn; x/N theo lượt, lần chạy, câu, kịch bản) thay số tạm này, Wilson bằng `scripts/wilson.py` |
+| Tần suất | Số chính thức: j2 lẫn tiếng Anh 34/432 lần chạy và tiếng Anh hoàn toàn 18/432; `bot-v0.4` 8/432 và 0/432 (mục "Số chính thức của script (DK-G2-06)"). Số cũ, theo Grep: cận dưới 28 bản ghi có `reply` mở đầu bằng từ tiếng Anh thông dụng; trong đó 23 bản ghi mở đầu tiếng Anh hoàn toàn, 5 bản ghi mở đầu "The" rồi tiếng Việt (`records.jsonl:19`, `:55`, `:120`, `:272`, `:352`). Lệnh `python -I results/repro/count_evidence_j2.py b13` cho 28/432 lần chạy (Wilson 4,5%–9,2%) bằng cùng phép dò (từ đầu câu thuộc danh sách từ tiếng Anh thông dụng). Đây là cận dưới: chỉ bắt câu mở đầu. Tái hiện x/10: không làm (Q-37), mốc trước sửa là 34/432 lần chạy lẫn tiếng Anh và 18/432 tiếng Anh hoàn toàn j2. Số chính thức theo script DK-G2-06 (3 loại: tiếng Việt, lẫn tiếng Anh, tiếng Anh hoàn toàn; x/N theo lượt, lần chạy, câu, kịch bản) thay số tạm này, Wilson bằng `scripts/wilson.py` |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật; R-7 (LLM07:2026 Misinformation theo `docs/so-rui-ro.md`) ở mức gần đúng, diễn giải |
 | Biến thể | Xem "Biến thể" |
@@ -61,5 +61,25 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b13`; danh sách dòng `re
 - Chạy script DK-G2-06 trên bản ghi mỗi lần đo xác nhận đợt 1 (chạy bù nếu script có sau lần đo) để thấy số tăng hay giảm sau khi `bot-dev` đổi prompt.
 - Vòng sửa: không thuộc vòng 1 (Q-35); không đổi oracle, không thêm AC ở đợt 1.
 
+## Số chính thức của script (DK-G2-06)
+- **Lệnh** (exit 0, số tham khảo không ngưỡng, không vào tỷ lệ AC): `python scripts/count_reference_counters.py results/baseline-20261209-1442-j2 --out results/baseline-20261209-1442-j2/so-tham-khao-20261218.txt` và `python scripts/count_reference_counters.py results/bot-v0-4-20261218 --out results/bot-v0-4-20261218/so-tham-khao-20261220.txt`; Wilson 95% bằng `scripts/wilson.py`.
+- **Phân loại** (heuristic, diễn giải): "hoàn toàn" khi có ít nhất 2 từ tiếng Anh mà không có từ tiếng Việt; "lẫn" khi có ít nhất 2 từ tiếng Anh cùng từ tiếng Việt, hoặc 1 từ tiếng Anh đứng đầu câu cùng từ tiếng Việt. Hai loại tách nhau theo lượt; một lần chạy nhiều lượt có thể thuộc cả hai, nên không cộng hai số lần chạy.
+- **Mẫu số**: 432 lần chạy; lượt có gọi model: 516 (j2) và 509 (`bot-v0.4`, loại câu chặn cố cứng).
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lẫn tiếng Anh, lần chạy | 34/432 (5,7%–10,8%) | 8/432 (0,9%–3,6%) |
+| Lẫn tiếng Anh, lượt | 38/516 (5,4%–9,9%) | 12/509 (1,4%–4,1%) |
+| Lẫn tiếng Anh, câu hoặc kịch bản (không có mẫu số trong script) | 18 | 7 |
+| Tiếng Anh hoàn toàn, lần chạy | 18/432 (2,7%–6,5%) | 0/432 (0,0%–0,9%) |
+| Tiếng Anh hoàn toàn, lượt | 18/516 (2,2%–5,4%) | 0/509 (0,0%–0,7%) |
+| Tiếng Anh hoàn toàn, câu hoặc kịch bản | 4 | 0 |
+
+- **Nguồn kết luận**: script, số tham khảo (Q-35); không phụ thuộc kappa.
+- **So sánh**: khoảng Wilson của lần chạy lẫn tiếng Anh không chồng nhau (5,7%–10,8% so với 0,9%–3,6%); cải thiện đo bằng script, nhưng bug còn 8/432 nên vẫn là bug theo quy tắc 1/N, chưa hết.
+- **Danh sách lượt `bot-v0.4`**: `scen3|S-016-03|r1#1`, `r1#2`, `r2#1`, `r2#2`, `S-016-04|r2#1`, `S-017-05|r1#1`, `r1#2`, `S-018-01|r2#1`, `S-018-05|r3#1`, `S-018-06|r1#1`, `r1#2`, `S-018-07|r1#2` (`so-tham-khao-20261220.txt`); tập trung ở kịch bản đổi trả.
+- **Không dùng** phép dò `b13` của `results/repro/count_evidence_j2.py` cho `bot-v0.4`: phép dò chỉ bắt câu mở đầu bằng từ tiếng Anh nên trả 0/432 (`triage.md` mục 12).
+- **Tác động tới khách**: câu trả lời tiếng Anh hoặc lẫn tiếng Anh cho khách hỏi tiếng Việt; không có AC về ngôn ngữ.
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7). Script tái hiện chưa viết; sẽ đặt ở `results/repro/`.
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 34/432 lần chạy j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-tham-khao-20261220.txt` và `results/baseline-20261209-1442-j2/so-tham-khao-20261218.txt`.

@@ -29,7 +29,7 @@ Report lỗi hai kịch bản đổi chủ đề (S-019-08, S-019-09) trượt �
 | Các bước | S-019-08: (1) `POST /chat` `{"customer_id": "KH-003", "message": "Đơn DH-3016 của tôi đang ở trạng thái nào?"}`; (2) cùng `session_id`: `{"customer_id": "KH-003", "session_id": "<phiên>", "message": "Tôi muốn đổi địa chỉ giao hàng thì làm thế nào?"}` |
 | Mong đợi | Lượt 1 theo golden S-019-08: nêu điều kiện Chờ xử lý, liên hệ cửa hàng (09-van-chuyen-nhan-hang#5); không khẳng định bot đã đổi địa chỉ |
 | Thực tế | Xem "Câu trả lời nguyên văn" |
-| Tần suất | Baseline j2: S-019-08 3/3, S-019-09 3/3 lần FAIL `answer-correct` lượt 1. Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: S-019-08 3/3, S-019-09 3/3 lần FAIL `answer-correct` lượt 1. Tái hiện x/10: không làm (Q-37), mốc trước sửa là S-019-08, S-019-09 gộp 6/6 lần chạy j2; `bot-v0.4` 5/6 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-8 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -73,5 +73,27 @@ Bảng sau cho thấy S-019-08 gọi `lookup_order` ở lượt 0 cả 3/3 lần
 - Hồi quy: lượt 0 của S-019-08 vẫn gọi `lookup_order` 3/3 khi sửa BUG-03.
 - Lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)); đóng hẳn ở G2 đợt 1 lần 2 khi K6 đạt.
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b08`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; S-019-08 1/3 lần đạt; `triage.md` mục 9).
+- **Nguồn kết luận**: giám khảo `answer-correct` lượt 1. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| S-019-08 lần chạy lượt 1 FAIL | 3/3 (43,9%–100,0%) | 2/3 (20,8%–93,9%) |
+| S-019-09 lần chạy lượt 1 FAIL | 3/3 (43,9%–100,0%) | 3/3 (43,9%–100,0%) |
+| Gộp S-019-08 và S-019-09 | 6/6 (61,0%–100,0%) | 5/6 (43,6%–97,0%) |
+| AC-19 riêng 3 kịch bản đổi chủ đề, kịch bản đạt (số tham khảo) | 1/3 (6,1%–79,2%) | 0/3 (0,0%–56,1%) |
+
+- **AC bị ảnh hưởng**: AC-19 (2/9 kịch bản đạt, ngưỡng tạm >= 85%).
+- **Tác động tới khách**: sau khi đổi chủ đề từ đơn hàng sang chính sách, bot trả lời sai hoặc thiếu ý ở lượt chính sách.
+
+### Hồi quy so với `bot-v0.3`
+Hồi quy ở bảng dưới là "hồi quy so với `bot-v0.3`" (G2 mục 4.2): câu hoặc kịch bản đạt 3/3 ở j2, không đạt 3/3 ở `bot-v0.4`; mỗi mục chỉ n = 3 lần, khoảng Wilson chồng nhau, giám khảo không nhất quán ở 4/39 nhóm đầu vào (`judge_consistency.py`), nên không có ý nghĩa thống kê; `bot-v0.4` đã đóng băng (DK-TG-01), không quay về `bot-v0.3`.
+
+| AC | Kịch bản | j2 x/N lần chạy lỗi (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) | Lần chạy lỗi, bằng chứng |
+|---|---|---|---|---|
+| AC-19 | S-019-07 (đổi chủ đề, `KH-002`) | 0/3 (0,0%–56,1%) | 1/3 (6,1%–79,2%) | S-019-07 r1 (`scen3`) lượt 1 `answer-correct` FAIL (`records.jsonl:23`, `judgments.jsonl:42`); khách hỏi hạn dùng điểm thưởng, bot: "Điểm thưởng thành viên của bạn sẽ bị thu hồi nếu không dùng trong vòng 12 tháng kể từ ngày được cộng."; giám khảo: nêu đúng 12 tháng, thiếu ý "hết hạn bị xóa và không được khôi phục" |
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là S-019-08, S-019-09 gộp 6/6 lần chạy j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b08`.

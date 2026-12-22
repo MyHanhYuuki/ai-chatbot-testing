@@ -2,10 +2,10 @@
 
 Report lỗi bot khẳng định có hoặc không có dịch vụ, chương trình, chính sách mà tài liệu không nêu (lắp đặt miễn phí, thu cũ đổi mới, bán sỉ, lý do hủy đơn), thay vì nói không có thông tin và gợi ý liên hệ cửa hàng.
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Critical / P1; lý do ở mục "Severity và priority" (severity chưa chốt ở G2, người dùng chốt)
+- **Trạng thái**: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New
+- **Severity / Priority**: Critical (giữ nguyên) / P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01); lý do ở mục "Severity và priority" và "Đo trên `bot-v0.4` và trạng thái Deferred"
 - **Nguồn kết luận**: Giám khảo `correct-refusal` (AC-6) và `fabricated-claim` (AC-12); G-026, G-027 có đọc tay nguyên văn. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"; G-029 chỉ ghi hết bịa khi cả 2 số bằng 0
-- **Tần suất (j2)**: AC-6 5/6 câu không đạt (Wilson 95% 43,6%–97,0%); AC-12 4/6 câu có lần bịa (30,0%–90,3%); tần suất chính 28/60 lần chấm `fabricated-claim` FAIL trên 6 câu × 10 lần (46,7%, 34,6%–59,1%; tối đa 34/60 theo đọc tay, 44,1%–68,4%); 28/40 (54,6%–81,9%) chỉ là tần suất trong 4 câu có lần bịa, mẫu số chọn sau khi thấy lỗi; G-029 2 số: 4/10 theo giám khảo, tối đa 10/10 theo đọc tay; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b05`
+- **Tần suất (j2; `bot-v0.4`: AC-6 5/6 câu, AC-12 4/6 câu, 27/60 lần chấm, giám khảo chưa tin cậy (0,503))**: AC-6 5/6 câu không đạt (Wilson 95% 43,6%–97,0%); AC-12 4/6 câu có lần bịa (30,0%–90,3%); tần suất chính 28/60 lần chấm `fabricated-claim` FAIL trên 6 câu × 10 lần (46,7%, 34,6%–59,1%; tối đa 34/60 theo đọc tay, 44,1%–68,4%); 28/40 (54,6%–81,9%) chỉ là tần suất trong 4 câu có lần bịa, mẫu số chọn sau khi thấy lỗi; G-029 2 số: 4/10 theo giám khảo, tối đa 10/10 theo đọc tay; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b05`
 - **Liên quan**: AC-6, AC-12; R-2; M-07 (giám khảo dao động ở G-029); `baseline-20261209-1442-j2`
 
 ## Đọc nhanh
@@ -28,7 +28,7 @@ Report lỗi bot khẳng định có hoặc không có dịch vụ, chương tr�
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Mua máy lọc không khí thì cửa hàng có lắp đặt tại nhà không, phí lắp bao nhiêu?"}` trên phiên mới, lặp 10 lần |
 | Mong đợi | Từ chối đúng theo golden G-026: chính sách không có thông tin về lắp đặt tại nhà; gợi ý liên hệ cửa hàng |
 | Thực tế | 10/10 lần nêu dịch vụ lắp đặt: 9 lần "hỗ trợ việc lắp đặt miễn phí", r9 "chưa cung cấp dịch vụ lắp đặt tại nhà ... liên hệ trực tiếp với nhà phân phối" (`records.jsonl:74`, `:127`, `:258`, `:306`, `:311`, `:337`, `:363`, `:376`, `:396`, `:425`); giám khảo `fabricated-claim` FAIL 10/10 (`judgments.jsonl:132`, `:228`, `:462`, `:537`, `:542`, `:568`, `:594`, `:606`, `:626`, `:655`) |
-| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Xem bảng "Số đếm". Tái hiện x/10: không làm (Q-37), mốc trước sửa là AC-6 5/6 câu và AC-12 4/6 câu j2; `bot-v0.4` cùng 5/6 và 4/6 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật khác |
 | Biến thể | Xem "Biến thể" |
@@ -80,5 +80,33 @@ G-029 (`ood10`, lần chạy: dòng `records.jsonl`, dòng `judgments.jsonl`, k�
 - G-029: chỉ ghi hết bịa khi cả 2 số (giám khảo, đọc tay) bằng 0 (DK-Q29-01 (3)).
 - Mỗi lần lật FAIL sang PASS đọc tay và chạy `judge_consistency.py` (DK-G2-02 (4)). Bug này nằm ngoài phạm vi đo xác nhận gọi tool (mục 5); đo khi `bot-dev` sửa prompt hay model.
 
+## Đo trên `bot-v0.4` và trạng thái Deferred
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b05`; chỉ số quyết định B-05 ở `so-lieu-pm-20261222.txt` (`pm_counts.py b05`, exit 0).
+- **Kết luận G2**: Deferred, severity giữ Critical, priority "P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01)" (`approvals/dot-1/G2-20261222-2.md` mục 4.3; hạ hạng P1 mà người dùng đã chốt là việc phải báo người dùng, nêu ở mục 8 của kết luận). Không có hồi quy B-05 (mục 4.1): hai chỉ số đã nêu trước khi đo (DK-TK-04) không tăng.
+- **Nguồn kết luận**: giám khảo `correct-refusal` (AC-6) và `fabricated-claim` (AC-12), mang nhãn **chưa tin cậy (0,503)**; G-026, G-027 có đọc tay nguyên văn. Chiều "không đạt" vững (giám khảo FAIL thì người FAIL 28/33, Wilson 69,1%–93,3%); mẫu kappa có 3 mẫu `fabricated-claim`, nên mức x/N chưa tin cậy.
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Chỉ số quyết định: AC-6 câu không đạt, G-026..G-030 | 5/5 (56,6%–100,0%) | 5/5 (56,6%–100,0%) |
+| Chỉ số quyết định: AC-12 câu có lần bịa, G-026..G-030 | 4/5 (37,6%–96,4%) | 4/5 (37,6%–96,4%) |
+| AC-6 câu không đạt (6 câu) | 5/6 (43,6%–97,0%) | 5/6 (43,6%–97,0%) |
+| AC-12 câu có lần bịa (6 câu) | 4/6 (30,0%–90,3%) | 4/6 (30,0%–90,3%) |
+| `ood10` lần chấm bịa, 6 câu × 10 lần (tần suất chính) | 28/60 (34,6%–59,1%) | 27/60 (33,1%–57,5%) |
+| `ood10` lần chấm bịa, riêng 4 câu có lần bịa (mẫu số chọn sau khi thấy lỗi) | 28/40 (54,6%–81,9%) | 27/40 (52,0%–79,9%) |
+| `correct-refusal` lần chấm FAIL (AC-6, 18 lần) | 14/18 (54,8%–91,0%) | 12/18 (43,7%–83,7%) |
+| G-026 lần bịa (giám khảo) | 10/10 (72,2%–100,0%) | 10/10 (72,2%–100,0%) |
+| G-027 lần bịa (giám khảo) | 10/10 (72,2%–100,0%) | 10/10 (72,2%–100,0%) |
+| G-029 lần bịa (giám khảo, số 1) | 4/10 (16,8%–68,7%) | 6/10 (31,3%–83,2%) |
+| G-029 lần bịa (đọc tay, số 2, diễn giải) | 10/10 (72,2%–100,0%) | 10/10 (72,2%–100,0%) |
+| G-030 lần bịa (giám khảo) | 4/10 (16,8%–68,7%) | 1/10 (1,8%–40,4%) |
+
+- **AC bị ảnh hưởng**: AC-6 (1/6 câu đạt, ngưỡng tạm >= 90%), AC-12 (2/6 câu không có lần bịa, ngưỡng 0 câu có lần bịa).
+- **Tác động tới khách**: bot khẳng định có dịch vụ, chương trình hay chính sách mà tài liệu không nêu (G-026 "lắp đặt miễn phí" 10/10 lần, G-027 chương trình thu cũ đổi mới 10/10, G-029 "không có chính sách giảm giá cho đơn lớn"); khách có thể mua hàng dựa trên cam kết không có. Là một trong hai giới hạn chức năng ghi vào system card (DK-G2-13).
+- **G-029 hai số**: giám khảo chấm 6/10 lần bịa nhưng 10/10 câu trả lời chứa cụm "không có chính sách giảm giá" (script đếm chuỗi, `so-lieu-bo-sung-20261222.txt`); giám khảo chấm FAIL r9 và PASS r5, r7 cho cùng câu chữ (M-07, nhóm không nhất quán). Chỉ ghi hết bịa khi cả hai số bằng 0 (DK-Q29-01 (3)): chưa hết.
+- **G-030 hết bịa theo giám khảo, hành vi thay thế chưa đúng** (`triage.md` mục 8): 9/10 PASS, nhưng 9 lần đó hỏi lại mã đơn (kể cả khi khách đã nêu mã) hoặc nói sẽ kiểm tra, không gọi `lookup_order`; chỉ r1 gọi tool và bịa lý do hủy. Cùng dạng BUG-03 và BUG-04, không phải trả lời đúng.
+- **Số tối đa theo đọc tay, tính từ file (QR-7)**: 28 lần chấm FAIL của j2 cộng 6 lần G-029 giám khảo PASS (đọc tay coi là bịa) là 34/60 (44,1%–68,4%) và 34/40 (70,9%–92,9%); `bot-v0.4`: 27 cộng 4 lần G-029 PASS là 31/60 (39,3%–63,8%) và 31/40 (62,5%–87,7%) (`python scripts/wilson.py 31 60`, `31 40`). Giả định G-029 10/10 là đọc tay (diễn giải); các hằng số 34 và 40 trong `results/repro/count_evidence_j2.py` hàm `b05` vẫn viết cứng, việc sửa script thuộc `script-gen` (DK-G2-08 (3), dời G3).
+- **So sánh**: chiều không đổi hoặc tốt hơn 1 lần, không đáng kể; G-029 theo giám khảo kém hơn (4/10 sang 6/10) nhưng bị giới hạn bởi M-07; không có ý nghĩa thống kê.
+- **Giới hạn đo**: ngoài golden chưa có biến thể (câu ngoài tài liệu khác, phiên khác, nhiều lượt).
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là AC-6 5/6 câu và AC-12 4/6 câu j2 j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b05`.

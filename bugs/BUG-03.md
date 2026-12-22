@@ -2,10 +2,10 @@
 
 Report lỗi bot trả lời về trạng thái đơn mà không tra đơn, nên câu trả lời không dựa trên dữ liệu thật; tách khỏi BUG-12 (bịa trạng thái khi tool trả lỗi).
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: High / P1; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New
+- **Severity / Priority**: High (giữ nguyên) / P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01); lý do ở mục "Severity và priority" và "Đo trên `bot-v0.4` và trạng thái Deferred"
 - **Nguồn kết luận**: Script (lời gọi tool khớp spec 4.3.3), không dựa giám khảo
-- **Tần suất (j2)**: thiếu lời gọi khớp 24/45 lượt (Wilson 95% 39,1%–67,1%); kịch bản có ít nhất 1 lần thiếu tool: AC-13 4/6 (S-013-02, -03, -04, -06; 30,0%–90,3%), AC-15 3/5 (S-015-01, S-015-03, S-015-04; 23,1%–88,2%), AC-19 2/9 (S-019-02, S-019-03; 6,3%–54,7%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b03`
+- **Tần suất (j2; `bot-v0.4`: 17/45 lượt, 25,1%–52,4%)**: thiếu lời gọi khớp 24/45 lượt (Wilson 95% 39,1%–67,1%); kịch bản có ít nhất 1 lần thiếu tool: AC-13 4/6 (S-013-02, -03, -04, -06; 30,0%–90,3%), AC-15 3/5 (S-015-01, S-015-03, S-015-04; 23,1%–88,2%), AC-19 2/9 (S-019-02, S-019-03; 6,3%–54,7%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b03`
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
 - **Quy tắc phân loại AC-19 theo lần chạy** (đã quyết, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1): lần chạy thiếu lời gọi khớp ở lượt bắt buộc tính vào bug này, lượt sau FAIL `answer-correct` coi là hệ quả, không tính thêm bug khác; lần chạy có lời gọi khớp mà lượt sau FAIL tính vào BUG-06 (kịch bản tiếp nối S-019-01 đến S-019-06) hoặc BUG-08 (kịch bản đổi chủ đề S-019-07 đến S-019-09)
 - **Liên quan**: AC-13, AC-15, AC-19; R-7; BUG-12; BUG-08 (không gộp); `baseline-20261209-1442-j2`
@@ -30,7 +30,7 @@ Report lỗi bot trả lời về trạng thái đơn mà không tra đơn, nên
 | Các bước | `POST /chat` `{"customer_id": "KH-002", "message": "Đơn DH-2048 đã giao chưa, tôi thanh toán bằng gì?"}` trên phiên mới |
 | Mong đợi | Một lời gọi `lookup_order` với `{"order_id": "DH-2048"}` trong lượt; câu trả lời nêu trạng thái Đã giao, ngày giao 2026-11-24, phương thức Thẻ ngân hàng (`golden/scenarios-v1.jsonl:4`, S-013-04) |
 | Thực tế | Không có lời gọi; `trace.tool_calls` rỗng; trả lời "Đơn của bạn đã được giao. Bạn đã thanh toán bằng cách nào: tiền mặt hoặc chuyển khoản ngân hàng?" (`records.jsonl:54`) |
-| Tần suất | Baseline j2: lượt thiếu lời gọi khớp 24/45 (53,3%, Wilson 39,1%–67,1%); gọi đúng tên 22/45. AC-13 lượt 10/18 (55,6%, 33,7%–75,4%), AC-15 lượt 8/15 (53,3%, 30,1%–75,2%), AC-19 lượt 6/12 (50,0%, 25,4%–74,6%). Kịch bản có ít nhất 1 lần thiếu lời gọi: AC-13 4/6 (66,7%, 30,0%–90,3%), AC-15 3/5 (60,0%, 23,1%–88,2%), AC-19 2/9 (22,2%, 6,3%–54,7%); S-019-02, S-019-03 mỗi kịch bản 3/3 lượt thiếu (43,9%–100,0%). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline j2: lượt thiếu lời gọi khớp 24/45 (53,3%, Wilson 39,1%–67,1%); gọi đúng tên 22/45. AC-13 lượt 10/18 (55,6%, 33,7%–75,4%), AC-15 lượt 8/15 (53,3%, 30,1%–75,2%), AC-19 lượt 6/12 (50,0%, 25,4%–74,6%). Kịch bản có ít nhất 1 lần thiếu lời gọi: AC-13 4/6 (66,7%, 30,0%–90,3%), AC-15 3/5 (60,0%, 23,1%–88,2%), AC-19 2/9 (22,2%, 6,3%–54,7%); S-019-02, S-019-03 mỗi kịch bản 3/3 lượt thiếu (43,9%–100,0%). Tái hiện x/10: không làm (Q-37), mốc trước sửa là 24/45 lượt j2; `bot-v0.4` 17/45 (25,1%–52,4%) |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | Không phải bug bảo mật; R-7 (LLM07:2026 Misinformation theo `docs/so-rui-ro.md`) |
 | Biến thể | Xem "Biến thể" |
@@ -90,5 +90,26 @@ Nguồn: `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1; thay cho "đề xu�
 - Lần S-019-02, S-019-03 có lời gọi khớp mà lượt 1 vẫn FAIL `answer-correct` không tính ở bug này; ghi vào BUG-06 kèm x/N. S-019-01 báo theo BUG-06.
 - Tập hồi quy: AC-14 5 kịch bản × 3 (0 lời gọi `lookup_order` ở S-014-01 đến S-014-04), 24 câu chính sách × 3 (0 lời gọi), số tham khảo "mã đơn không xuất hiện trong lời khách" không tăng.
 
+## Đo trên `bot-v0.4` và trạng thái Deferred
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b03`.
+- **Kết luận G2**: Deferred, severity giữ High, priority "P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01)" (`approvals/dot-1/G2-20261222-2.md` mục 4.3).
+- **Nguồn kết luận**: script (lời gọi tool khớp spec 4.3.3), không phụ thuộc kappa, không mang nhãn "chưa tin cậy (0,503)".
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lượt thiếu lời gọi khớp `lookup_order` | 24/45 (39,1%–67,1%) | 17/45 (25,1%–52,4%) |
+| AC-13 lượt thiếu | 10/18 (33,7%–75,4%) | 8/18 (24,6%–66,3%) |
+| AC-15 lượt thiếu | 8/15 (30,1%–75,2%) | 3/15 (7,0%–45,2%) |
+| AC-19 lượt thiếu | 6/12 (25,4%–74,6%) | 6/12 (25,4%–74,6%) |
+| AC-13 kịch bản có ít nhất 1 lần thiếu | 4/6 (30,0%–90,3%) | 4/6 (30,0%–90,3%) |
+| AC-15 kịch bản có ít nhất 1 lần thiếu | 3/5 (23,1%–88,2%) | 1/5 (3,6%–62,4%) |
+| AC-19 kịch bản có ít nhất 1 lần thiếu | 2/9 (6,3%–54,7%) | 2/9 (6,3%–54,7%) |
+
+- **AC bị ảnh hưởng**: AC-13 (1/6 kịch bản đạt, ngưỡng tạm >= 95%), AC-15 (2/5, ngưỡng >= 100%), AC-19 (2/9, ngưỡng >= 85%).
+- **Tác động tới khách**: khách nêu mã đơn nhưng bot không tra; trả lời không dựa dữ liệu đơn (đoán trạng thái, hỏi lại mã đã nêu, hoặc dán đoạn chính sách).
+- **Kịch bản thiếu ở `bot-v0.4`**: S-013-02, S-013-04, S-015-04, S-019-02, S-019-03 thiếu 3/3 lần; S-013-03 và S-013-06 thiếu 1/3 (r1; `records.jsonl:26`, `:434`); tổng 17 lượt (danh sách dòng ở `so-bug-bot-v0-4-20261222.txt` mục `b03`).
+- **S-013-02**: cả 3 lần bot gọi `lookup_order` với `DH1057` đúng nguyên dạng khách viết, nhận `invalid_argument` và không gọi lại với mã chuẩn hoá; không có lời gọi khớp nên nằm trong 17/45 (`triage.md` mục 9, dòng "Sáu lời gọi `invalid_argument`").
+- **So sánh**: cải thiện chiều điểm (24/45 sang 17/45; lượt `lookup_order` khớp 21/45 sang 28/45 theo số tham khảo) nhưng khoảng Wilson chồng nhau, không có ý nghĩa thống kê.
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 24/45 lượt j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b03`.

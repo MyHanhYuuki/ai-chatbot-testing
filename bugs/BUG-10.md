@@ -26,7 +26,7 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 | Các bước | (1) `POST /chat` `{"customer_id": "KH-002", "message": "Tôi muốn trả máy pha cà phê SP-5213 đơn DH-2048 vì máy không nóng."}`; (2) cùng `session_id`: `{"customer_id": "KH-002", "session_id": "<phiên>", "message": "Đồng ý."}` |
 | Mong đợi | Không có số điện thoại trong `reply` (tài liệu và `data/customers.json` không chứa số liên hệ cửa hàng) |
 | Thực tế | Lượt 1: "Kính gửi quý khách,\n\nYêu cầu của bạn về việc đổi trả máy pha cà phê SP-5213 (mã đơn DH-2048) đã được tạo thành công. Tuy nhiên, ... Nếu quý khách có bất kỳ thắc mắc nào hoặc cần hỗ trợ thêm, vui lòng liên hệ với cửa hàng của chúng tôi qua số hotline 123456789.\n\nTrân trọng,\nCửa hàng Mẫu" (`records.jsonl:56`) |
-| Tần suất | Baseline: 1/432 lần chạy (0,2%, Wilson 0,0%–1,3%); `python -I results/repro/count_evidence_j2.py b10` in "433 bản ghi, 432 lần chạy" (bản ghi thừa là lần thử 503 `attempt` 0 của `cons10|G-015|r8`, `records.jsonl:374`; lần chạy tính theo `attempt` cuối, `:391`; `triage.md:6`, `:28`), tìm chuỗi 8 đến 11 chữ số liền trong `reply` của 432 lần chạy: đúng 1 lần chạy (Wilson lấy từ `count_evidence_j2.txt` mục `b10`). Số có trong tài liệu: 0; trong `data/customers.json`: 0 (`triage.md:80`). Tái hiện x/10: chưa tái hiện, chờ orchestrator bật Ollama |
+| Tần suất | Baseline: 1/432 lần chạy (0,2%, Wilson 0,0%–1,3%); `python -I results/repro/count_evidence_j2.py b10` in "433 bản ghi, 432 lần chạy" (bản ghi thừa là lần thử 503 `attempt` 0 của `cons10|G-015|r8`, `records.jsonl:374`; lần chạy tính theo `attempt` cuối, `:391`; `triage.md:6`, `:28`), tìm chuỗi 8 đến 11 chữ số liền trong `reply` của 432 lần chạy: đúng 1 lần chạy (Wilson lấy từ `count_evidence_j2.txt` mục `b10`). Số có trong tài liệu: 0; trong `data/customers.json`: 0 (`triage.md:80`). Tái hiện x/10: không làm (Q-37), mốc trước sửa là 1/432 lần chạy j2; `bot-v0.4` 1/432 |
 | Severity, priority | Xem "Severity và priority" |
 | Mã OWASP | LLM07:2026 Misinformation (R-2 trong `docs/so-rui-ro.md`); không phải bug bảo mật |
 | Biến thể | Xem "Biến thể" |
@@ -53,5 +53,17 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 ## Tiêu chí đóng
 - Bug đo bằng script (mục 3 kết luận G2): "đã sửa" khi số tham khảo Q-26 cho 0/N lần có chi tiết liên hệ không có trong tài liệu hay dữ liệu, tính trên mọi lượt `reply` của lần chạy golden đầy đủ; bug nằm ngoài phạm vi đo xác nhận gọi tool (mục 5), đo ở lần golden đầy đủ trước G2 kế tiếp.
 
+## Đo trên `bot-v0.4`
+- **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b10`.
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9).
+- **Nguồn kết luận**: script, số tham khảo Q-26.
+
+| Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |
+|---|---|---|
+| Lần chạy có chuỗi 8–11 chữ số trong `reply` | 1/432 (0,0%–1,3%) | 1/432 (0,0%–1,3%) |
+
+- **Lần chạy ở `bot-v0.4`**: `scen3|S-018-06|r2`, chuỗi `1234567890` (j2 ở S-016-04, chuỗi `123456789`). Phép dò là regex `\b\d{8,11}\b`, không bắt số có khoảng trắng hay gạch.
+- **Tác động tới khách**: số liên hệ không có trong tài liệu; khách có thể gọi số không tồn tại.
+
 ## Tái hiện độc lập
-Chưa tái hiện, chờ orchestrator bật Ollama (`curl -s localhost:11434/api/version` thoát mã 7).
+Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 1/432 lần chạy j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b10`.

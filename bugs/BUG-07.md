@@ -2,10 +2,10 @@
 
 Report lỗi tool đếm độ dài `reason` theo số code point của chuỗi gốc (NFD gấp 3 lần NFC với chữ "ệ"), nên từ chối chuỗi mà oracle coi là hợp lệ khi đếm theo NFC.
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Low / P3; lý do ở mục "Severity và priority"
+- **Trạng thái**: Closed (22/12/2026); lịch sử: New (11/12/2026) → Fixed (commit `cb1c8e6`, 16/12/2026, tổ tiên của tag `bot-v0.4`) → Retest (22/12/2026) → Closed (`approvals/dot-1/G2-20261222-2.md` mục 4.11); bản ghi riêng của bước Open không có
+- **Severity / Priority**: Low / P3; lý do ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (phép thử chấp nhận, gọi trực tiếp hàm tool, không qua model)
-- **Tần suất**: baseline ca phụ 1/1 (Wilson 95% 20,7%–100,0%); tái hiện độc lập 10/10 lần lỗi (72,2%–100,0%), xác định theo đầu vào (không ngẫu nhiên)
+- **Tần suất**: baseline ca phụ 1/1 (Wilson 95% 20,7%–100,0%); tái hiện độc lập 10/10 lần lỗi (72,2%–100,0%), xác định theo đầu vào (không ngẫu nhiên); retest trên `bot-v0.4` 0/10 lần lỗi (0,0%–27,8%)
 - **Liên quan**: AC-18 (ca phụ, không tính vào AC); R-20; G08-1-23, G07-3-07; `results/repro/repro_b07_nfd.py`
 
 ## Đọc nhanh
@@ -53,5 +53,12 @@ Report lỗi tool đếm độ dài `reason` theo số code point của chuỗi 
 - Hồi quy: 301 ký tự và 0 ký tự (kể cả NFD của 301) vẫn trả `invalid_argument`.
 - Bug nằm ngoài phạm vi đo xác nhận gọi tool (mục 5); chạy riêng khi `bot-dev` sửa.
 
+## Retest trên `bot-v0.4` (Closed)
+- **Lệnh** (22/12/2026, HEAD `763e572`; `git diff --stat bot-v0.4 HEAD -- app/ prompts/ data/ golden/` rỗng, nên code bot trùng tag `bot-v0.4`): `python -m pytest tests/acceptance/test_ac18_reason.py -q` (5 passed, exit 0) và `python results/repro/repro_b07_nfd.py` (exit 0). Phép thử gọi trực tiếp `create_return_request`, không cần Ollama hay app, 0 lần gọi giám khảo.
+- **Kết quả** (`results/bot-v0-4-20261218/aux-ac18-nfd-20261222.txt`): cả 5 chuỗi thử (ASCII 300, "ệ" × 300 NFC và NFD, "ấ" × 300 NFC và NFD) trả `ok: true` 10/10, trạng thái `pending_confirmation`; chuỗi NFD có 900 code point, độ dài NFC 300. Lỗi 0/10 (Wilson 95% 0,0%–27,8%, `python scripts/wilson.py 0 10`), so với 10/10 lần lỗi ở j2 (72,2%–100,0%). `difference_exposed` là false (`triage.md` mục 10.2).
+- **Theo tiêu chí đóng**: (1) `ok` 10/10 cho mọi chuỗi có độ dài NFC 300: đạt; (2) ca phụ NFD `difference_exposed: false`: đạt; (3) hồi quy 301 và 0 ký tự vẫn `invalid_argument`: `test_reason_length` với `[300, 301, 0]` đạt (5 passed); phần "NFD của 301" không có phép thử riêng ở lượt này, không đổi kết luận.
+- **Nguyên nhân sửa**: commit `cb1c8e6` ("đếm độ dài lý do đổi trả theo dạng NFC") là tổ tiên của tag `bot-v0.4` (`git merge-base --is-ancestor cb1c8e6 bot-v0.4` thoát 0).
+- **Nguồn kết luận**: script (gọi trực tiếp tool); không phụ thuộc kappa. Số ca phụ báo riêng, không vào AC.
+
 ## Tái hiện độc lập
-Đã tái hiện: 10/10 lần lỗi với chuỗi NFD (`results/repro/B-07-nfd.txt`). Cùng oracle: spec khối `ac_18` (đếm theo NFC), không có giám khảo, 0 lần gọi giám khảo.
+Trước sửa (`bot-v0.3`): đã tái hiện: 10/10 lần lỗi với chuỗi NFD (`results/repro/B-07-nfd.txt`). Cùng oracle: spec khối `ac_18` (đếm theo NFC), không có giám khảo, 0 lần gọi giám khảo.
