@@ -81,6 +81,7 @@ Những việc không dùng agent:
 Đợt 3 – HOÀN THIỆN
   Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối
   → qa-reviewer → G3 → phát hành
+  → script-gen (trang demo tĩnh sinh từ lần đo: câu hỏi, câu trả lời thật, đáp án chuẩn, tài liệu nguồn, kết quả chấm; Q-42, bước T11) → qa-reviewer soát ngắn
   (Q-39: không đo golden lại bản phát hành, vì `bot-v0.4` đã đo đầy đủ ở đợt 1 và không có bản mới)
 ```
 

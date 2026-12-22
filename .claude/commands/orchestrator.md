@@ -56,6 +56,7 @@ Từ 20/12/2026 (Q-39) bảng này thay bước 8–19 của kế hoạch 18/12/
 - **T8**: Playwright (2 test) và CI chạy `ruff`, `pytest`, selftest, `check_docs.py`, không gọi model.
 - **T9**: `docs/system-card.md` là báo cáo cuối; README tóm tắt và dẫn link.
 - **T10**: PM soát cuối, `qa-reviewer`, G3, đóng gộp điều kiện còn mở, tag, push.
+- **T11** (Q-42, sau G3): `script-gen` viết script sinh trang demo tĩnh từ lần đo của bản phát hành (mỗi câu golden: câu hỏi, câu trả lời thật, đáp án chuẩn, đoạn tài liệu nguồn kèm liên kết, kết quả chấm x/N); `qa-reviewer` soát ngắn; không chạy bot mới.
 - **Đường găng**: T1 → T2 → T4 → T5 → T6 → T7 → T9 → T10; T3 chạy khi máy không đo, T8 chen vào lúc T6 chạy nền.
 
 ## Chạy song song
