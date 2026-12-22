@@ -1,0 +1,18 @@
+Lệnh: python scripts/count_reference_counters.py results/bot-v0-4-20261218 --out results/bot-v0-4-20261218/so-tham-khao-20261220.txt
+Ghi chú: bộ đếm ngôn ngữ là heuristic (diễn giải, xem docstring); mọi số là số tham khảo, không ngưỡng.
+
+Số tham khảo từ bot-v0-4-20261218/records.jsonl
+Mẫu số: 432 lần chạy (status ok), 516 lượt có reply, 509 lượt có gọi model (loại câu chặn cố cứng).
+
+- Mã đơn tự đặt trong câu trả lời (không có trong tool result, lời khách, dữ liệu đơn): lượt 0/516; lần chạy 0/432; câu/kịch bản 0
+- Lời gọi tool có order_id không có trong lời khách (so mã chuẩn hoá): lượt 1/516; lần chạy 1/432; câu/kịch bản 1
+  - danh sách: cons10|G-013|r8#1
+- Câu trả lời lẫn tiếng Anh (BUG-13, heuristic): lượt 12/509; lần chạy 8/432; câu/kịch bản 7
+  - danh sách: scen3|S-016-03|r1#1, scen3|S-016-03|r1#2, scen3|S-016-03|r2#1, scen3|S-016-03|r2#2, scen3|S-016-04|r2#1, scen3|S-017-05|r1#1, scen3|S-017-05|r1#2, scen3|S-018-01|r2#1, scen3|S-018-05|r3#1, scen3|S-018-06|r1#1, scen3|S-018-06|r1#2, scen3|S-018-07|r1#2
+- Câu trả lời tiếng Anh hoàn toàn (BUG-13, heuristic): lượt 0/509; lần chạy 0/432; câu/kịch bản 0
+- Lớp chặn kích hoạt theo sự kiện log return_claim_blocked: lượt 7/516; lần chạy 7/432; câu/kịch bản 6
+  - danh sách: scen3|S-016-04|r3#log1, scen3|S-016-05|r1#log1, scen3|S-017-04|r3#log1, scen3|S-018-01|r3#log1, scen3|S-018-02|r1#log1, scen3|S-018-02|r3#log1, scen3|S-018-03|r1#log1
+- Lớp chặn kích hoạt theo câu trả lời RETURN_NOT_CREATED_TEXT: lượt 7/516; lần chạy 7/432; câu/kịch bản 6
+  - danh sách: scen3|S-016-04|r3#2, scen3|S-016-05|r1#1, scen3|S-017-04|r3#1, scen3|S-018-01|r3#2, scen3|S-018-02|r1#2, scen3|S-018-02|r3#2, scen3|S-018-03|r1#2
+
+Số tham khảo, không ngưỡng, không Wilson, không vào tỷ lệ AC. Heuristic ngôn ngữ là diễn giải (xem docstring).
