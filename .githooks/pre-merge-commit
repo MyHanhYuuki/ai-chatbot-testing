@@ -1,0 +1,3 @@
+#!/bin/sh
+# Merge commit không chạy pre-commit; kiểm danh tính riêng.
+sh "$(dirname "$0")/check-identity.sh"

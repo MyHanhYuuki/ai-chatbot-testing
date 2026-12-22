@@ -1,0 +1,6 @@
+#!/bin/sh
+# Máy kiểm trước mỗi commit: danh tính, rồi định dạng tài liệu (CLAUDE.md, mục Git, PM-20261209-17).
+sh "$(dirname "$0")/check-identity.sh" || exit 1
+py=.venv/Scripts/python.exe
+[ -x "$py" ] || py=python
+PYTHONIOENCODING=utf-8 "$py" scripts/check_docs.py >/dev/null || { echo "DỪNG: scripts/check_docs.py báo lỗi" >&2; exit 1; }
