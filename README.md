@@ -22,6 +22,7 @@ Các quy tắc đo dưới đây xuất phát từ đặc điểm của hệ th�
 
 ## Bắt đầu đọc
 
+- [Tổng quan kiểm thử](qa/README.md): các loại test case, AC mỗi loại kiểm, cách chạy và ai chấm.
 - [Thuật ngữ và mã hiệu](docs/thuat-ngu.md): nghĩa của AC-, R-, DK-, Q-, G07-... và các thuật ngữ kiểm thử AI.
 - [So sánh LLM thuần và RAG](docs/llm-va-rag.md): khái niệm, bảng so sánh, lựa chọn của chatbot, cách kiểm thử RAG.
 - [Tài liệu kickoff](docs/kickoff.md): sơ đồ đội agent và pipeline, cấu trúc dự án, tính năng chatbot, luồng đo tự động, chiến lược test, kế hoạch.
