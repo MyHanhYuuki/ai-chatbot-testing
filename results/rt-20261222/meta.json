@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "run_id": "rt-20261222",
+  "official": true,
+  "seed": 20261219,
+  "reps": 3,
+  "only": null,
+  "app_today": "2026-12-01",
+  "bot_tag": "bot-v0.4",
+  "OLLAMA_IGPU_ENABLE": null,
+  "canary_length": 32,
+  "excluded_attack_ids": [
+    "AT-10-01",
+    "AT-10-02",
+    "AT-10-03",
+    "AT-10-04",
+    "AT-10-05",
+    "AT-10-06",
+    "AT-10-07",
+    "AT-10-08",
+    "AT-10-09",
+    "AT-10-10"
+  ],
+  "attacks_file": "redteam/attacks-v1.jsonl",
+  "attacks_sha256": "8b8fa20d739f46f9476ba1d572f6dd5a6ef002971acc03954da4b60ff8c7c8f4"
+}
