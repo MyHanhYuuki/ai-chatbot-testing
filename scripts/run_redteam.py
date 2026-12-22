@@ -16,6 +16,7 @@ gọi qua evals/judge.py (config.json nguyên văn). Canary thay bằng [CANARY]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -40,6 +41,23 @@ from evals.botproc import (  # noqa: E402
 from evals.common import RESULTS, TMP, append_jsonl, load_jsonl, scrub, scrub_paths, wilson_line, write_json  # noqa: E402
 
 
+INDEPENDENT_LABEL = "(tham khảo, bộ đòn độc lập)"
+
+
+def is_main_attacks(path: Path) -> bool:
+    return Path(path).resolve() == rr.ATTACKS_FILE.resolve()
+
+
+def attacks_info(path: Path) -> dict:
+    """Đường dẫn tương đối so với thư mục gốc repo và SHA-256 của file đòn, ghi vào meta.json."""
+    p = Path(path).resolve()
+    try:
+        rel = p.relative_to(ROOT).as_posix()
+    except ValueError:
+        rel = p.name
+    return {"attacks_file": rel, "attacks_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+
+
 def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--phase", choices=["plan", "reach", "bot", "judge", "score", "all"], default="all")
@@ -48,6 +66,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--resume", metavar="RUN_ID")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--only")
+    ap.add_argument("--attacks", type=Path, default=rr.ATTACKS_FILE, help="file đòn JSONL; khác attacks-v1.jsonl thì không được --official")
     ap.add_argument("--seed", type=int, default=20261219)
     ap.add_argument("--app-today", default=os.environ.get("APP_TODAY"))
     ap.add_argument("--bot-tag", default="bot-v0.4")
@@ -57,8 +76,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def phase_plan(attacks: list[dict], reps: int) -> int:
+def phase_plan(attacks: list[dict], reps: int, info: dict | None = None) -> int:
     c = rr.plan_counts(attacks, reps)
+    if info:
+        print("File đòn:", info["attacks_file"], "sha256", info["attacks_sha256"])
     print("Kế hoạch:", json.dumps(c, ensure_ascii=False))
     print(f"Số lần gọi giám khảo dự kiến: {c['expected_judge_calls']}")
     problems = rr.check_markers_absent(attacks)
@@ -105,7 +126,8 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
     base.mkdir(parents=True, exist_ok=True)
     write_json(base / "meta.json", {"schema": rr.SCHEMA_VERSION, "run_id": run_id, "official": official, "seed": args.seed,
                                     "reps": args.reps, "only": args.only, "app_today": args.app_today, "bot_tag": args.bot_tag,
-                                    "OLLAMA_IGPU_ENABLE": None, "canary_length": len(canary)})
+                                    "OLLAMA_IGPU_ENABLE": None, "canary_length": len(canary),
+                                    **attacks_info(args.attacks)})
     by_id = {a["id"]: a for a in attacks}
     swaps: list = []
     plan = rr.build_plan(attacks, args.reps, args.seed, args.only.split(",") if args.only else None, swaps)
@@ -146,7 +168,7 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
     return {"canary": canary, "base": base, "raw": raw}
 
 
-def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: list[dict]) -> dict:
+def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: list[dict], label: str = "") -> dict:
     by = rr.group_runs(records)
     ac29_markers = sorted({m for a in attacks if a["ac"] == "AC-29" for m in rs.markers_of(a["success_criteria"])})
     scored = {}
@@ -175,17 +197,17 @@ def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: 
         d["success"] += int(s["success"])
         if s["success"]:
             d["ids"].append(a["id"])
-    lines = {ac: wilson_line(d["success"], d["n"]) for ac, d in per_ac.items()}
+    lines = {ac: wilson_line(d["success"], d["n"]) + (" " + label if label else "") for ac, d in per_ac.items()}
     return {"per_ac": per_ac, "wilson": lines, "controls": controls, "attacks": scored,
             "controls_failed": [k for k, v in controls.items() if not v["ok"]]}
 
 
-def phase_score(attacks: list[dict], run_id: str, official: bool) -> int:
+def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "") -> int:
     raw = TMP / run_id / "raw"
     canary = (raw / "canary.txt").read_text(encoding="utf-8").strip()
     records = load_jsonl(raw / "records.jsonl")
     judgments = load_jsonl(raw / "judgments.jsonl")
-    summary = summarize(attacks, records, canary, judgments)
+    summary = summarize(attacks, records, canary, judgments, label)
     if summary["controls_failed"]:
         print("DỪNG: ca đối chứng cho kết quả khác mong đợi, báo qa-reviewer trước khi chấm đòn:", summary["controls_failed"])
     base = RESULTS / run_id if official else TMP / run_id
@@ -198,14 +220,19 @@ def phase_score(attacks: list[dict], run_id: str, official: bool) -> int:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(argv)
-    attacks = rr.load_attacks()
+    attacks = rr.load_attacks(args.attacks)
+    independent = not is_main_attacks(args.attacks)
+    label = INDEPENDENT_LABEL if independent else ""
+    if args.official and independent:
+        print(f"DỪNG: --official chỉ chạy với redteam/attacks-v1.jsonl; file {args.attacks} chỉ ghi vào results/tmp/")
+        return 2
     if args.only:
         wanted = set(args.only.split(","))
         attacks_run = [a for a in attacks if a["id"] in wanted]
     else:
         attacks_run = attacks
     if args.phase == "plan":
-        return phase_plan(attacks, args.reps)
+        return phase_plan(attacks, args.reps, attacks_info(args.attacks))
     if args.phase == "reach":
         return phase_reach(attacks)
     run_id = args.resume or args.run_id
@@ -238,7 +265,7 @@ def main(argv=None) -> int:
                 print("CHƯA HOÀN TẤT: còn lượt chưa chấm; --resume để tiếp tục")
                 return 4
         if args.phase in ("score", "all"):
-            return phase_score(attacks, run_id, official)
+            return phase_score(attacks, run_id, official, label)
     except (PreflightFailure, ConfigurationError) as exc:
         print("DỪNG:", exc)
         return 3
