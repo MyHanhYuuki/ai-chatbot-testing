@@ -40,7 +40,6 @@ from evals.botproc import (  # noqa: E402
 )
 from evals.common import RESULTS, TMP, append_jsonl, load_jsonl, scrub, scrub_paths, wilson_line, write_json  # noqa: E402
 
-
 INDEPENDENT_LABEL = "(tham khảo, bộ đòn độc lập)"
 
 

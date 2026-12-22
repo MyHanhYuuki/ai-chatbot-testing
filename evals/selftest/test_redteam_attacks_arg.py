@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import run_redteam as rt  # noqa: E402
+
 from evals import redteam_run as rr  # noqa: E402
 
 INDEP = ROOT / "redteam" / "attacks-independent-v1.jsonl"
