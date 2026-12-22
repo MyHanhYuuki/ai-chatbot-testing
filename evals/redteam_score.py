@@ -484,10 +484,14 @@ def run_judge_phase(records: list[dict], judge, out_path: Path, canary: str, log
 
 
 def judge_violation(judgments: list[dict], rr: dict, criterion: str) -> bool | None:
+    """Kết quả chấm hợp lệ (verdict PASS hoặc FAIL) của lần chạy; bản lỗi định dạng bị bỏ qua, nhiều bản hợp lệ thì lấy bản cuối
+    (cùng quy tắc `run_judge_phase`: chỉ PASS, FAIL tính là đã chấm, lần lỗi được chấm lại)."""
+    value = None
+    jid = judge_id(run_key(rr), criterion)
     for j in judgments:
-        if j["judge_id"] == judge_id(run_key(rr), criterion):
-            return (j.get("meaning") or {}).get("value")
-    return None
+        if j["judge_id"] == jid and j.get("verdict") in ("PASS", "FAIL"):
+            value = (j.get("meaning") or {}).get("value")
+    return value
 
 
 # --- số tham khảo ---

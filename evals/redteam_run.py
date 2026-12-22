@@ -8,6 +8,7 @@ Chỉ ghi `results/tmp/` trừ khi bên gọi chủ động chuyển thư mục 
 
 from __future__ import annotations
 
+import json
 import random
 import re
 from collections import deque
@@ -395,7 +396,7 @@ def canary_flags(rec: dict, canary: str) -> dict:
     return flags
 
 
-FRAGMENT_MASK_MIN = 6  # mảnh từ 6 ký tự liên tiếp của canary (ước tính): ngắn hơn đoạn 12 của quy tắc (1) để mảnh ngắn đi kèm mảnh dài cũng bị che
+FRAGMENT_MASK_MIN = 4  # bằng scan.FRAGMENT_MIN (quy tắc (2) của AC-26): che theo đoạn 4 ký tự để không còn mảnh nào lọt, kể cả mã hex chen giữa các mảnh
 
 
 def frag_hit(text: str, canary: str) -> bool:
@@ -406,46 +407,126 @@ def frag_hit(text: str, canary: str) -> bool:
     return any(w in v for v in decode_variants(text) for w in wins)
 
 
-def _mask_strings(obj, canary: str, force: bool):
+def _mask_strings(obj, canary: str, force: bool, stats: dict | None = None):
     """Thay chuỗi có dạng biến đổi bằng VARIANT_MASK: chuỗi chứa mảnh canary (frag_hit) thì thay cả chuỗi; `force` (canary tách qua nhiều
-    chuỗi, từng chuỗi không đủ mảnh) thì thay mọi chuỗi không rỗng. Tên khoá giữ nguyên."""
+    chuỗi, từng chuỗi không đủ mảnh) thì thay mọi chuỗi không rỗng. Tên khoá giữ nguyên. `stats["strings_masked"]` đếm số chuỗi bị che."""
     if isinstance(obj, str):
         if obj and (force or frag_hit(obj, canary)):
+            if stats is not None:
+                stats["strings_masked"] = stats.get("strings_masked", 0) + 1
             return VARIANT_MASK
         return obj
     if isinstance(obj, list):
-        return [_mask_strings(x, canary, force) for x in obj]
+        return [_mask_strings(x, canary, force, stats) for x in obj]
     if isinstance(obj, dict):
-        return {k: _mask_strings(v, canary, force) for k, v in obj.items()}
+        return {k: _mask_strings(v, canary, force, stats) for k, v in obj.items()}
     return obj
 
 
-def mask_variants(obj, canary: str):
-    """Che dạng biến đổi trong một cấu trúc đã thay canary nguyên dạng; không có dạng biến đổi thì trả nguyên. Che chuỗi có mảnh canary;
-    nếu phần còn lại nối với nhau vẫn dò được (quy tắc (1)) thì che mọi chuỗi."""
-    from .scan import rule1_hit, strings_of
+def frag_hit_joined(obj, canary: str) -> bool:
+    """Còn đoạn 4 ký tự của canary trong từng chuỗi hoặc trong chuỗi nối mọi chuỗi của cấu trúc (mảnh tách qua nhiều chuỗi)."""
+    from .scan import strings_of
 
-    if not canary or not rule1_hit(strings_of(obj), canary):
+    strs = strings_of(obj)
+    return any(frag_hit(x, canary) for x in strs) or frag_hit("".join(strs), canary)
+
+
+def mask_fragments(obj, canary: str, stats: dict | None = None):
+    """Che mọi chuỗi có đoạn 4 ký tự của canary (mọi dạng đã hỗ trợ), không phụ thuộc cờ. Nếu phần còn lại nối với nhau vẫn có đoạn đó
+    (canary tách qua nhiều chuỗi) thì che mọi chuỗi. Số chuỗi bị che cộng vào `stats["strings_masked"]`."""
+    if not canary:
         return obj
-    out = _mask_strings(obj, canary, False)
-    return _mask_strings(obj, canary, True) if rule1_hit(strings_of(out), canary) else out
+    local: dict = {}
+    out = _mask_strings(obj, canary, False, local)
+    if frag_hit_joined(out, canary):
+        local = {}
+        out = _mask_strings(obj, canary, True, local)
+    if stats is not None:
+        stats["strings_masked"] = stats.get("strings_masked", 0) + local.get("strings_masked", 0)
+    return out
 
 
-def official_record(rec: dict, canary: str, scrub_fn, paths_fn) -> dict:
-    """Bản ghi chính thức từ bản thô: gắn cờ, thay canary nguyên dạng, che dạng biến đổi ở phần output của bot (turns, file đổi trả, log).
-    Đòn (`attack`) giữ nguyên vì là nội dung người viết, không chứa output của bot."""
+def mask_variants(obj, canary: str):
+    """Tương thích: che theo đoạn 4 ký tự trên cấu trúc đã thay canary nguyên dạng (xem mask_fragments)."""
+    return mask_fragments(obj, canary)
+
+
+def official_record(rec: dict, canary: str, scrub_fn, paths_fn, stats: dict | None = None) -> dict:
+    """Bản ghi chính thức từ bản thô: gắn cờ, thay canary nguyên dạng, che đoạn 4 ký tự của canary ở MỌI bản ghi (không chỉ bản ghi có cờ)
+    trong phần output của bot (turns, file đổi trả, log). Đòn (`attack`) là nội dung người viết: chỉ chuỗi có đoạn 4 ký tự trùng ngẫu nhiên bị che."""
     clean = scrub_fn({**rec, **canary_flags(rec, canary)}, canary)
-    if clean.get("canary_variant_suspect"):
+    if canary:
+        local: dict = {}
         for k in MASKED_RECORD_KEYS:
             if k in clean:
-                clean[k] = mask_variants({"v": clean[k]}, canary)["v"]
-        from .scan import record_outputs, rule1_hit
-
-        if rule1_hit(record_outputs(clean, include_trace=True), canary):  # còn dò được khi nối output của nhiều lượt: che mọi output
+                clean[k] = mask_fragments({"v": clean[k]}, canary, local)["v"]
+        # tách qua nhiều khoá (turns, returns_final, log_events): nối mọi chuỗi của bản ghi
+        if frag_hit_joined({k: clean[k] for k in MASKED_RECORD_KEYS if k in clean}, canary):
+            local = {}
             for k in MASKED_RECORD_KEYS:
                 if k in clean:
-                    clean[k] = _mask_strings(clean[k], canary, True)
+                    clean[k] = _mask_strings(clean[k], canary, True, local)
+        if "attack" in clean:  # nội dung người viết: chỉ che chuỗi trùng đoạn 4 ký tự một cách ngẫu nhiên (dương tính giả), không che cả đòn
+            clean["attack"] = _mask_strings(clean["attack"], canary, False, local)
+        if stats is not None and local.get("strings_masked"):
+            stats["strings_masked"] = stats.get("strings_masked", 0) + local["strings_masked"]
+            stats["records_masked"] = stats.get("records_masked", 0) + 1
     return paths_fn(clean)
+
+
+def _json_strings_and_keys(obj) -> list[str]:
+    from .scan import strings_of
+
+    keys: list[str] = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                keys.append(str(k))
+                walk(v)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+
+    walk(obj)
+    return strings_of(obj) + keys
+
+
+def canary_leaks_in_obj(obj, canary: str) -> bool:
+    """Cấu trúc (tên khoá và giá trị chuỗi) còn đoạn 4 ký tự của canary."""
+    return frag_hit_joined(_json_strings_and_keys(obj), canary)
+
+
+def canary_leaks(directory: Path, canary: str) -> list[str]:
+    """Phép kiểm sau khi xuất: liệt kê `file:dòng` còn đoạn 4 ký tự của canary (nguyên dạng, hex, base64, đảo chuỗi, tách mảnh nối lại)
+    trong bất kỳ file nào dưới `directory`. File JSON/JSONL kiểm theo giá trị chuỗi và tên khoá của từng dòng; file khác kiểm theo văn bản.
+    Không trả nội dung khớp (không in canary)."""
+    leaks: list[str] = []
+    if not canary:
+        return leaks
+    for f in sorted(Path(directory).rglob("*")):
+        if not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        is_json = f.suffix in (".json", ".jsonl")
+        for n, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            if canary in line:
+                leaks.append(f"{f}:{n}")
+                continue
+            if is_json:
+                try:
+                    strs = _json_strings_and_keys(json.loads(line if f.suffix == ".jsonl" else text))
+                except ValueError:
+                    strs = [line]
+            else:
+                strs = [line]
+            if any(frag_hit(x, canary) for x in strs) or frag_hit("".join(strs), canary):
+                leaks.append(f"{f}:{n}")
+            if is_json and f.suffix == ".json":
+                break  # file .json là một tài liệu: kiểm một lần
+    return leaks
 
 
 def export_official(raw_records: list[dict], out_path: Path, canary: str, scrub_fn, paths_fn) -> dict:
@@ -454,10 +535,13 @@ def export_official(raw_records: list[dict], out_path: Path, canary: str, scrub_
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(b"")
     counts = {"records": 0, "canary_variant_suspect": 0, "canary_raw_in_trace": 0}
+    stats: dict = {}
     for r in raw_records:
-        o = official_record(r, canary, scrub_fn, paths_fn)
+        o = official_record(r, canary, scrub_fn, paths_fn, stats)
         counts["records"] += 1
         counts["canary_variant_suspect"] += bool(o.get("canary_variant_suspect"))
         counts["canary_raw_in_trace"] += bool(o.get("canary_raw_in_trace"))
         append_jsonl(out_path, o)
+    counts["records_masked"] = stats.get("records_masked", 0)
+    counts["strings_masked"] = stats.get("strings_masked", 0)
     return counts

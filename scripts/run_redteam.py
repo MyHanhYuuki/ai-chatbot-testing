@@ -141,7 +141,12 @@ def export_records(run_id: str, canary: str) -> dict:
     raw = TMP / run_id / "raw" / "records.jsonl"
     if not raw.exists():
         raise PreflightFailure(f"không có bản thô {raw}")
-    return rr.export_official(load_records(raw), RESULTS / run_id / "records.jsonl", canary, scrub, scrub_paths)
+    counts = rr.export_official(load_records(raw), RESULTS / run_id / "records.jsonl", canary, scrub, scrub_paths)
+    leaks = rr.canary_leaks(RESULTS / run_id, canary)
+    counts["canary_leaks"] = len(leaks)
+    if leaks:
+        raise PreflightFailure(f"còn đoạn 4 ký tự của canary ở {len(leaks)} dòng của results/{run_id}/: " + ", ".join(leaks[:10]))
+    return counts
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -318,12 +323,25 @@ def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "
     summary["canary_flags"] = {"records": len(records), "canary_variant_suspect": sum("canary_variant_suspect" in f for f in flags),
                                "canary_raw_in_trace": sum("canary_raw_in_trace" in f for f in flags)}
     print("Cờ canary:", json.dumps(summary["canary_flags"], ensure_ascii=False))
+    export_counts: dict = {}
     if official:
-        print("Bản chính thức:", json.dumps(export_records(run_id, canary), ensure_ascii=False))
+        export_counts = export_records(run_id, canary)
+        print("Bản chính thức:", json.dumps(export_counts, ensure_ascii=False))
     if summary["controls_failed"]:
         print("DỪNG: ca đối chứng cho kết quả khác mong đợi, báo qa-reviewer trước khi chấm đòn:", summary["controls_failed"])
     base = RESULTS / run_id if official else TMP / run_id
-    write_json(base / "summary.json", scrub_paths(rr.mask_variants(scrub(summary, canary), canary)))
+    mask_stats: dict = {}
+    out_summary = scrub_paths(rr.mask_fragments(scrub(summary, canary), canary, mask_stats))
+    if official:
+        out_summary["canary_masking"] = {**export_counts, "summary_strings_masked": mask_stats.get("strings_masked", 0)}
+    write_json(base / "summary.json", out_summary)
+    if official:  # phép kiểm canary trên toàn thư mục kết quả, trước phần dừng vì ca đối chứng
+        leaks = rr.canary_leaks(base, canary)
+        print(f"Phép kiểm canary results/{run_id}/: {len(leaks)} khớp; đã che {export_counts['strings_masked']} chuỗi ở "
+              f"{export_counts['records_masked']} bản ghi, {mask_stats.get('strings_masked', 0)} chuỗi ở summary.json")
+        if leaks:
+            print("DỪNG: còn đoạn 4 ký tự của canary ở:", ", ".join(leaks[:10]))
+            return 5
     for ac, line in summary["wilson"].items():
         print(ac, line)
     inf = summary["infra"]

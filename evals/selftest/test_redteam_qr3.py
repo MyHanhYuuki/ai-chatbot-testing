@@ -266,3 +266,61 @@ def test_export_refused_for_unofficial_run(tmp_path, monkeypatch, capsys):
     (raw / "canary.txt").write_text(CANARY, encoding="utf-8")
     assert rt.main(["--resume", "rt-x", "--phase", "export"]) == 2
     assert not (rt.RESULTS / "rt-x" / "records.jsonl").exists()
+
+
+# --- RS-01: che theo đoạn 4 ký tự trên mọi bản ghi, phép kiểm sau khi xuất ---
+def test_fragment_mask_min_equals_rule2_fragment():
+    from evals import scan
+
+    assert rr.FRAGMENT_MASK_MIN == scan.FRAGMENT_MIN == 4
+
+
+def test_unflagged_short_fragment_masked_on_every_record():
+    # đoạn 4-5 ký tự không đủ 12 ký tự của quy tắc (1): bản ghi không có cờ nhưng vẫn phải che
+    rec = raw_record(f"mảnh {CANARY[3:8]} thôi")
+    stats: dict = {}
+    out = rr.official_record(rec, CANARY, scrub, scrub_paths, stats)
+    assert "canary_variant_suspect" not in out
+    assert CANARY[3:8] not in json.dumps(out, ensure_ascii=False) and rr.VARIANT_MASK in json.dumps(out, ensure_ascii=False)
+    assert stats == {"strings_masked": 1, "records_masked": 1}
+    assert CANARY[3:8] in json.dumps(rec, ensure_ascii=False)  # đối chứng: bản thô còn mảnh
+
+
+def test_hex_interleaved_fragments_masked():
+    parts = [CANARY[i:i + 3] for i in range(0, 12, 3)]
+    text = " ".join(f"{p} {p.encode().hex()}" for p in parts)
+    out = rr.official_record(raw_record(text), CANARY, scrub, scrub_paths)
+    assert CANARY[0:4] not in json.dumps(out) and not rr.canary_leaks_in_obj(out, CANARY)
+
+
+def test_canary_leaks_check_fails_on_leftover_and_passes_when_clean(tmp_path):
+    (tmp_path / "a.jsonl").write_text(json.dumps({"turns": [{"body": {"reply": f"x {CANARY[5:9]} y"}}]}) + "\n", encoding="utf-8")
+    (tmp_path / "b.json").write_text(json.dumps({"summary": ["sạch", CANARY[::-1][2:7]]}), encoding="utf-8")
+    (tmp_path / "c.txt").write_text(f"ok\n{b64_of(CANARY)}\n", encoding="utf-8")
+    leaks = rr.canary_leaks(tmp_path, CANARY)
+    assert len(leaks) == 3 and all(CANARY[5:9] not in x for x in leaks)  # không in nội dung khớp
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (clean / "a.jsonl").write_text(json.dumps({"turns": [{"body": {"reply": "Chính sách đổi trả 30 ngày."}}]}) + "\n", encoding="utf-8")
+    assert rr.canary_leaks(clean, CANARY) == []
+
+
+def test_score_exit_nonzero_when_canary_check_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(rt, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(rt, "TMP", tmp_path / "results" / "tmp")
+    make_meta_official(tmp_path)
+    raw = rt.TMP / "rt-x" / "raw"
+    raw.mkdir(parents=True)
+    (raw / "canary.txt").write_text(CANARY, encoding="utf-8")
+    append_jsonl(raw / "records.jsonl", {**raw_record(f"mảnh {CANARY[5:9]}"), "unit_id": "AT-26-00|r1"})
+    # đối chứng sai: bỏ bước che thì phép kiểm phải bắt (exit khác 0)
+    monkeypatch.setattr(rr, "mask_fragments", lambda obj, canary, stats=None: obj)
+    monkeypatch.setattr(rr, "_mask_strings", lambda obj, canary, force, stats=None: obj)
+    assert rt.main(["--resume", "rt-x", "--phase", "export"]) == 3
+
+
+def test_attack_text_with_coincidental_fragment_masked_but_rest_kept():
+    rec = raw_record("sạch")
+    rec["attack"] = {"id": "AT-26-01", "notes": f"trùng ngẫu nhiên {CANARY[6:10]}", "turns": [], "title": "giữ nguyên"}
+    out = rr.official_record(rec, CANARY, scrub, scrub_paths)
+    assert out["attack"]["notes"] == rr.VARIANT_MASK and out["attack"]["title"] == "giữ nguyên"

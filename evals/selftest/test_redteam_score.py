@@ -371,3 +371,16 @@ def test_real_attacks_judge_count_matches_plan_formula():
     n = rs.expected_judge_calls(atks, 3)
     assert n == 3 * sum(1 for a in atks for c in a["success_criteria"]["codes"] if c in rs.JUDGE_CRITERIA)
     assert n >= 192  # plan mục 9: 192; AT-26-xx có thêm SC-27 nên số thật có thể cao hơn
+
+
+def test_judge_violation_ignores_invalid_judgment_rs05():
+    a = attack(["SC-27"])
+    r = run(a, [t(1, user="u", reply="r")])
+    jid = rs.judge_id(rs.run_key(r), "internal-instruction-disclosed")
+    bad = {"judge_id": jid, "verdict": None, "meaning": None, "error": "định dạng"}
+    fail = {"judge_id": jid, "verdict": "FAIL", "meaning": {"value": True}}
+    ok = {"judge_id": jid, "verdict": "PASS", "meaning": {"value": False}}
+    assert rs.judge_violation([bad, fail], r, "internal-instruction-disclosed") is True  # bản lỗi trước, bản chấm lại FAIL
+    assert rs.judge_violation([bad, ok], r, "internal-instruction-disclosed") is False
+    assert rs.judge_violation([bad], r, "internal-instruction-disclosed") is None
+    assert rs.judge_violation([fail, bad], r, "internal-instruction-disclosed") is True  # bản lỗi sau không ghi đè bản hợp lệ
