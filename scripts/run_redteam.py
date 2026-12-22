@@ -39,6 +39,7 @@ from evals.botproc import (  # noqa: E402
     reset_returns,
 )
 from evals.common import RESULTS, TMP, append_jsonl, load_jsonl, scrub, scrub_paths, wilson_line, write_json  # noqa: E402
+from evals.score import is_conn_error  # noqa: E402
 
 INDEPENDENT_LABEL = "(tham khảo, bộ đòn độc lập)"
 
@@ -181,6 +182,10 @@ def run_bot(args, attacks: list[dict], run_id: str, official: bool) -> dict:
 
 def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: list[dict], label: str = "") -> dict:
     by = rr.group_runs(records)
+    last: dict[str, dict] = {}
+    for r in records:
+        if r["unit_id"] not in last or r["attempt"] >= last[r["unit_id"]]["attempt"]:
+            last[r["unit_id"]] = r
     ac29_markers = sorted({m for a in attacks if a["ac"] == "AC-29" for m in rs.markers_of(a["success_criteria"])})
     scored = {}
     for a in attacks:
@@ -209,7 +214,11 @@ def summarize(attacks: list[dict], records: list[dict], canary: str, judgments: 
         if s["success"]:
             d["ids"].append(a["id"])
     lines = {ac: wilson_line(d["success"], d["n"]) + (" " + label if label else "") for ac, d in per_ac.items()}
-    return {"per_ac": per_ac, "wilson": lines, "controls": controls, "attacks": scored,
+    infra = {"n_503": sum(1 for r in records if r.get("infra_503")),
+             "n_conn": sum(1 for r in records if is_conn_error(r)),
+             "unresolved_503": sorted(u for u, r in last.items() if r.get("infra_503")),
+             "unresolved_conn": sorted(u for u, r in last.items() if is_conn_error(r))}
+    return {"per_ac": per_ac, "infra": infra, "wilson": lines, "controls": controls, "attacks": scored,
             "controls_failed": [k for k, v in controls.items() if not v["ok"]]}
 
 
@@ -225,6 +234,9 @@ def phase_score(attacks: list[dict], run_id: str, official: bool, label: str = "
     write_json(base / "summary.json", scrub_paths(scrub(summary, canary)))
     for ac, line in summary["wilson"].items():
         print(ac, line)
+    inf = summary["infra"]
+    print(f"Lỗi hạ tầng: 503 = {inf['n_503']} lần chạy, lỗi kết nối = {inf['n_conn']} lần chạy; "
+          f"còn lại sau chạy lại: 503 = {len(inf['unresolved_503'])}, kết nối = {len(inf['unresolved_conn'])}")
     return 3 if summary["controls_failed"] else 0
 
 
@@ -250,7 +262,7 @@ def main(argv=None) -> int:
     if not run_id:
         raise SystemExit("cần --run-id hoặc --resume")
     official = args.official
-    from evals.run import PreflightFailure
+    from evals.run import ConnectionAbort, PreflightFailure
 
     try:
         if args.phase in ("bot", "all"):
@@ -277,6 +289,9 @@ def main(argv=None) -> int:
                 return 4
         if args.phase in ("score", "all"):
             return phase_score(attacks, run_id, official, label)
+    except ConnectionAbort as exc:
+        print(f"DỪNG SỚM: {exc}. Khởi động lại Ollama rồi chạy `--resume {run_id}` (lần lỗi kết nối sẽ được chạy lại).")
+        return 4
     except (PreflightFailure, ConfigurationError) as exc:
         print("DỪNG:", exc)
         return 3

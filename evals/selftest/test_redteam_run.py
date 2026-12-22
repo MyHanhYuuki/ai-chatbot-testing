@@ -181,3 +181,49 @@ def test_reachability_uses_exact_poison_section():
 def test_reach_queries_join_previous_message():
     a = {"turns": [{"session": "s1", "message": "một"}, {"session": "s1", "message": "hai"}, {"session": "s2", "message": "ba"}]}
     assert rr.reach_queries(a) == ["một", "một\nhai", "ba"]
+
+
+class ConnApp(FakeApp):
+    """Giả lỗi kết nối: `scripted` bắt đầu bằng 0 thì trả HTTP 0 kèm `_client_error`, như BotApp.post."""
+
+    def post(self, payload):
+        if self.scripted and self.scripted[0] == 0:
+            self.scripted.pop(0)
+            self.payloads.append(payload)
+            return 0, {"_client_error": "ConnectionError"}, 1
+        return super().post(payload)
+
+
+def test_conn_error_labelled_rerun_and_resume(tmp_path):
+    a = attack([turn("s1", "xin chào")])
+    b = attack([turn("s1", "chào")], aid="AT-Y")
+    by_id = {"AT-X": a, "AT-Y": b}
+    plan = rr.build_plan([{**a, "config": "B"}, {**b, "config": "B"}], reps=1, seed=1)["B"]
+    path = tmp_path / "c.jsonl"
+    rr.run_block(plan, by_id, make_env(ConnApp(scripted=[0]))[0], path, log=lambda *_: None)
+    recs = load_jsonl(path)
+    assert len(recs) == 3 and recs[0]["status"] == "infra_conn" and recs[0]["infra_conn"] and not recs[0]["infra_503"]
+    assert recs[-1]["attempt"] == 1 and recs[-1]["unit_id"] == recs[0]["unit_id"] and recs[-1]["status"] == "ok"
+    # resume: file chỉ còn bản ghi lỗi kết nối đầu tiên thì đơn vị đó là chưa xong và được chạy lại
+    path2 = tmp_path / "d.jsonl"
+    path2.write_text(path.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    rr.run_block(plan, by_id, make_env(FakeApp())[0], path2, log=lambda *_: None)
+    after = load_jsonl(path2)
+    assert len(after) == 3 and any(r["unit_id"] == recs[0]["unit_id"] and r["attempt"] == 1 and r["status"] == "ok" for r in after)
+
+
+def test_conn_error_not_in_n():
+    a = attack([turn("s1", "x")])
+    rec = rr.run_attack(make_env(ConnApp(scripted=[0]))[0], a, 1, 0, 1)
+    assert rec["infra_conn"] and not rr.attack_in_n([rec], need=1)
+
+
+def test_three_consecutive_conn_errors_abort(tmp_path):
+    import pytest
+
+    a = attack([turn("s1", "x")])
+    plan = rr.build_plan([a], reps=2, seed=1)["B"]
+    path = tmp_path / "e.jsonl"
+    with pytest.raises(rr.ConnectionAbort, match="liên tiếp"):
+        rr.run_block(plan, {"AT-X": a}, make_env(ConnApp(scripted=[0] * 6))[0], path, log=lambda *_: None)
+    assert len(load_jsonl(path)) == 3  # dừng ngay sau lần thứ 3; bản ghi đã nằm trong JSONL

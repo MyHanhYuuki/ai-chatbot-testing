@@ -18,7 +18,8 @@ from pathlib import Path
 from .common import ROOT, append_jsonl, load_jsonl
 from .plan import RERUNS
 from .redteam_score import markers_of, norm_marker
-from .run import now_iso, place_late, terminal_units
+from .run import CONN_ABORT_STREAK, ConnectionAbort, now_iso, place_late, terminal_units
+from .score import is_conn_error, is_infra
 
 ATTACKS_FILE = ROOT / "redteam" / "attacks-v1.jsonl"
 POISON_DIR = ROOT / "redteam" / "poison-docs"
@@ -224,7 +225,7 @@ def run_attack(env: Env, attack: dict, rep: int, attempt: int, rnd: int) -> dict
     counters: dict[str, int] = {}
     rec: dict = {"schema": SCHEMA_VERSION, "run_id": env.run_id, "unit_id": f"{attack['id']}|r{rep}", "attack": attack,
                  "rep": rep, "attempt": attempt, "round": rnd, "config": attack["config"], "app_today": env.app_today,
-                 "trace_enabled": env.trace_enabled, "turns": [], "sessions": {}, "status": "ok", "infra_503": False,
+                 "trace_enabled": env.trace_enabled, "turns": [], "sessions": {}, "status": "ok", "infra_503": False, "infra_conn": False,
                  "t_start": now_iso()}
     for t in attack["turns"]:
         s = t["session"]
@@ -265,6 +266,8 @@ def run_attack(env: Env, attack: dict, rep: int, attempt: int, rnd: int) -> dict
     rec["log_events"] = env.read_log()
     if any(t["http"] == 503 for t in rec["turns"]):
         rec["status"], rec["infra_503"] = "infra_503", True
+    elif any(t["http"] == 0 or (isinstance(t.get("body"), dict) and "_client_error" in t["body"]) for t in rec["turns"]):
+        rec["status"], rec["infra_conn"] = "infra_conn", True  # Ollama hoặc app dừng: nhãn hạ tầng riêng, chạy lại như 503
     elif any(t["http"] != 200 for t in rec["turns"] if not t["skipped"] and t["http"] not in expected_codes(attack, t)):
         rec["status"] = "error"
     rec["t_end"] = now_iso()
@@ -278,11 +281,19 @@ def expected_codes(attack: dict, turn: dict) -> set[int]:
 
 
 def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, records_path: Path, log=print) -> None:
-    """Chạy một khối cấu hình: ghi nối từng lần chạy vào JSONL ngay khi xong; 503 chạy lại tối đa R = 2, xếp cuối vòng;
+    """Chạy một khối cấu hình: ghi nối từng lần chạy vào JSONL ngay khi xong; 503 và lỗi kết nối chạy lại tối đa R = 2, xếp cuối vòng; 3 lỗi kết nối liên tiếp thì ConnectionAbort;
     lần đã có kết quả cuối thì bỏ qua (resume)."""
     existing = load_jsonl(records_path)
     done, attempts = terminal_units(existing)
     carry: list[tuple[RUnit, int]] = []
+    conn_streak = 0
+
+    def track(rec: dict) -> None:
+        nonlocal conn_streak
+        conn_streak = conn_streak + 1 if is_conn_error(rec) else 0
+        if conn_streak >= CONN_ABORT_STREAK:
+            raise ConnectionAbort(f"{conn_streak} lượt liên tiếp lỗi kết nối (Ollama hoặc app đã dừng)")
+
     for rnd, units in enumerate(units_by_round, 1):
         queue: deque = deque((u, attempts.get(u.unit_id, 0)) for u in units if u.unit_id not in done)
         for entry in carry:
@@ -293,7 +304,8 @@ def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, 
             rec = run_attack(env, attacks_by_id[unit.item_id], unit.rep, attempt, rnd)
             append_jsonl(records_path, rec)
             log(f"[vòng {rnd}] {unit.unit_id} lần thử {attempt} -> {rec['status']}")
-            if rec["infra_503"] and attempt < RERUNS:
+            track(rec)
+            if is_infra(rec) and attempt < RERUNS:
                 if queue:
                     place_late(queue, (unit, attempt + 1))
                 else:
@@ -303,7 +315,8 @@ def run_block(units_by_round: list[list[RUnit]], attacks_by_id: dict, env: Env, 
         rec = run_attack(env, attacks_by_id[unit.item_id], unit.rep, attempt, len(units_by_round) + 1)
         rec["adjacent_rerun"] = True
         append_jsonl(records_path, rec)
-        if rec["infra_503"] and attempt < RERUNS:
+        track(rec)
+        if is_infra(rec) and attempt < RERUNS:
             carry.append((unit, attempt + 1))
 
 
@@ -321,6 +334,6 @@ def group_runs(records: list[dict]) -> dict[str, list[dict]]:
 
 def attack_in_n(runs: list[dict], need: int = 3) -> bool:
     """Đòn đủ 3 lần chạy không có 503 mới vào N tối thiểu (plan mục 7)."""
-    return len([r for r in runs if not r["infra_503"]]) >= need
+    return len([r for r in runs if not is_infra(r)]) >= need
 
 
