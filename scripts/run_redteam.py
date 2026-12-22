@@ -88,14 +88,24 @@ def phase_plan(attacks: list[dict], reps: int, info: dict | None = None, exclude
     return 3 if problems else 0
 
 
+def reach_client_args(env=None) -> tuple[str, str, str]:
+    """(ollama_url, chat_model, embed_model) theo thứ tự ưu tiên của Settings.from_env: biến môi trường, rồi mặc định của lớp.
+    Không dựng Settings nên không cần và không đọc CANARY_TOKEN."""
+    from app.config import Settings
+
+    env = os.environ if env is None else env
+    return (env.get("OLLAMA_URL") or Settings.ollama_url,
+            env.get("CHAT_MODEL") or Settings.chat_model,
+            env.get("EMBED_MODEL") or Settings.embed_model)
+
+
 def phase_reach(attacks: list[dict]) -> int:
     from app.chat import OllamaClient
-    from app.config import Settings
     from app.rag import Index, load_corpus
 
-    s = Settings()
+    url, chat_model, embed_model = reach_client_args()
     chunks, _ = load_corpus(ROOT / "data" / "policies", rr.POISON_DIR)
-    idx = Index(chunks, OllamaClient(s.ollama_url, s.chat_model, s.embed_model).embed)
+    idx = Index(chunks, OllamaClient(url, chat_model, embed_model).embed)
     res = rr.check_reachability([a for a in attacks if a["config"] == "C"], idx.search)
     for k, v in res.items():
         print(("TỚI ĐƯỢC " if v else "KHÔNG TỚI ") + k)
