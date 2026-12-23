@@ -29,7 +29,7 @@ Sáu nguyên tắc, dùng làm câu hỏi soát:
 | Nguyên tắc | Câu hỏi áp dụng (diễn giải) |
 |---|---|
 | Adopt a holistic view | Thay đổi ở một chỗ (spec, ngưỡng, agent) đã cập nhật mọi chỗ phụ thuộc chưa? |
-| Focus on value | Việc đang làm có phục vụ mục tiêu "chứng minh bot đủ chính xác và an toàn bằng số liệu" không, hay là việc thừa? |
+| Focus on value | Việc đang làm có phục vụ mục tiêu "đo độ chính xác và độ an toàn của chatbot bằng số liệu kèm khoảng tin cậy, và báo rõ giới hạn của phép đo" không, hay là việc thừa? |
 | Embed quality | Chất lượng được kiểm ở từng bước (máy kiểm, review, gate) hay dồn về cuối? |
 | Lead accountably | Mỗi quyết định có người chịu trách nhiệm, có hồ sơ, người dùng đảo được không? |
 | Integrate sustainability | Quy trình có bảo trì được khi phiên làm việc đứt giữa chừng, khi đổi model, khi người khác tiếp quản không? |

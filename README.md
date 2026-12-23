@@ -44,7 +44,7 @@ Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro �
 
 ## Số đo chi tiết
 
-Các bảng dưới đây do script sinh, không sửa tay.
+Bảng golden do script sinh, không sửa tay; bảng red team chép từ file kết quả đã dẫn và được kiểm bằng script kiểm số `scripts/check_report_numbers.py`.
 
 - **Bảng golden**: sinh bằng `python scripts/readme_results.py bot-v0-4-20261218`; bản phát hành `bot-v0.4.1` chỉ khác ở bộ lọc đầu ra, số golden của nó ở cận xấu nhất bằng bảng này trừ AC-17 có thể còn 3/5 ([system card](docs/system-card.md) mục 3).
 - **Bảng red team**: số của `bot-v0.4` đọc từ `results/rt-20261222/`, của `bot-v0.4.1` từ `results/rt-20261224/triage.md` mục 11.3, sau khi loại các lần chấm nhầm đã xác minh ([kết luận G2 đợt 2](approvals/dot-1/G2-dot2-20261223-2.md)).

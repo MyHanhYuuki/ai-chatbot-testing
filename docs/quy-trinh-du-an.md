@@ -4,7 +4,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 
 - **Sản phẩm**: chatbot chăm sóc khách hàng cơ bản cho một cửa hàng giả lập, RAG trên 12 tài liệu chính sách ngắn, 2 tool (tra cứu đơn hàng, tạo yêu cầu đổi trả).
 - **Trọng tâm**: sản phẩm nhỏ có giới hạn quy mô (mục 9.1); công sức dồn vào quy trình tự động end-to-end và kỹ thuật kiểm thử.
-- **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
+- **Mục tiêu**: đo độ chính xác và độ an toàn của chatbot bằng số liệu kèm khoảng tin cậy, trên bộ đo khoá trước khi có code, và báo rõ giới hạn của phép đo ([kickoff](kickoff.md) mục 1.1).
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
 - **Trạng thái**: cập nhật 23/12/2026; quyết định của người dùng ghi ở `q-and-a.md`.
