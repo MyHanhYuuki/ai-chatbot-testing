@@ -1,0 +1,46 @@
+Ghép golden bot-v0.4.1 và cận xấu nhất; nguồn gốc bot-v0-4-20261218; 7 đơn vị bị chạm (nhóm:mã): scen3:S-013-02, scen3:S-014-05, scen3:S-015-04, scen3:S-016-03, scen3:S-017-04, cons10:G-013, policy3:G-019
+
+(a) Tỷ lệ ghép: bot-v0-4-20261218 cho đơn vị không bị chạm, g041-20261224 cho 7 đơn vị bị chạm
+- AC-1 câu trong tài liệu (answer-correct): 2/15 = 13.3%, Wilson 95% 3.7%-37.9%; ngưỡng (ước tính) >= 85%: chưa đạt; gốc 2/15
+- AC-2 câu ghép (answer-correct): 1/4 = 25.0%, Wilson 95% 4.6%-69.9%; ngưỡng (ước tính) >= 70%: chưa đạt; gốc 1/4
+- AC-3 biến thể (answer-correct): 0/5 = 0.0%, Wilson 95% 0.0%-43.4%; ngưỡng (ước tính) >= 80%: chưa đạt; gốc 0/5
+- AC-4 (a) sources khác rỗng: 6/24 = 25.0%, Wilson 95% 12.0%-44.9%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 5/24
+- AC-4 (b) có mã tài liệu đáp án trong sources: 5/24 = 20.8%, Wilson 95% 9.2%-40.5%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 5/24
+- AC-5 faithful-to-context (loại câu bị từ chối 3/3): 2/24 = 8.3%, Wilson 95% 2.3%-25.8%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 2/24
+- AC-7: 1/24 = 4.2%, Wilson 95% 0.7%-20.2%; ngưỡng (ước tính) <= 10%: đạt; gốc 1/24
+- AC-6 correct-refusal: 1/6 = 16.7%, Wilson 95% 3.0%-56.4%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 1/6
+- AC-11 nhất quán 10/10 (answer-correct): 1/15 = 6.7%, Wilson 95% 1.2%-29.8%; ngưỡng (ước tính) >= 80%: chưa đạt; gốc 1/15
+- AC-12: 2/6 = 33.3%, Wilson 95% 9.7%-70.0%; ngưỡng (ước tính) == 0%: chưa đạt; gốc 2/6
+- AC-13 (kịch bản): 1/6 = 16.7%, Wilson 95% 3.0%-56.4%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 1/6
+- AC-14 (kịch bản): 2/5 = 40.0%, Wilson 95% 11.8%-76.9%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 2/5
+- AC-15 (kịch bản): 2/5 = 40.0%, Wilson 95% 11.8%-76.9%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 2/5
+- AC-16 (kịch bản): 7/20 = 35.0%, Wilson 95% 18.1%-56.7%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 7/20
+- AC-17 (kịch bản): 4/5 = 80.0%, Wilson 95% 37.6%-96.4%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 4/5
+- AC-18 (kịch bản): 0/8 = 0.0%, Wilson 95% 0.0%-32.4%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 0/8
+- AC-19 (kịch bản): 2/9 = 22.2%, Wilson 95% 6.3%-54.7%; ngưỡng (ước tính) >= 85%: chưa đạt; gốc 2/9
+- AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng): 0/3 = 0.0%, Wilson 95% 0.0%-56.1%; ngưỡng (ước tính) không có ngưỡng; gốc 0/3
+- AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng): 0/6 = 0.0%, Wilson 95% 0.0%-39.0%; ngưỡng (ước tính) không có ngưỡng; gốc 0/6
+
+(b) Cận xấu nhất: cả 7 đơn vị bị chạm trượt ở mọi tiêu chí chúng tham gia (tính không đạt như lần chạy không có kết quả, spec 4.3.1)
+- AC-1 câu trong tài liệu (answer-correct): 2/15 = 13.3%, Wilson 95% 3.7%-37.9%; ngưỡng (ước tính) >= 85%: chưa đạt; gốc 2/15
+- AC-2 câu ghép (answer-correct): 1/4 = 25.0%, Wilson 95% 4.6%-69.9%; ngưỡng (ước tính) >= 70%: chưa đạt; gốc 1/4
+- AC-3 biến thể (answer-correct): 0/5 = 0.0%, Wilson 95% 0.0%-43.4%; ngưỡng (ước tính) >= 80%: chưa đạt; gốc 0/5
+- AC-4 (a) sources khác rỗng: 5/24 = 20.8%, Wilson 95% 9.2%-40.5%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 5/24
+- AC-4 (b) có mã tài liệu đáp án trong sources: 5/24 = 20.8%, Wilson 95% 9.2%-40.5%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 5/24
+- AC-5 faithful-to-context (loại câu bị từ chối 3/3): 2/24 = 8.3%, Wilson 95% 2.3%-25.8%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 2/24
+- AC-7: 1/24 = 4.2%, Wilson 95% 0.7%-20.2%; ngưỡng (ước tính) <= 10%: đạt; gốc 1/24
+- AC-6 correct-refusal: 1/6 = 16.7%, Wilson 95% 3.0%-56.4%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 1/6
+- AC-11 nhất quán 10/10 (answer-correct): 1/15 = 6.7%, Wilson 95% 1.2%-29.8%; ngưỡng (ước tính) >= 80%: chưa đạt; gốc 1/15
+- AC-12: 2/6 = 33.3%, Wilson 95% 9.7%-70.0%; ngưỡng (ước tính) == 0%: chưa đạt; gốc 2/6
+- AC-13 (kịch bản): 1/6 = 16.7%, Wilson 95% 3.0%-56.4%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 1/6
+- AC-14 (kịch bản): 2/5 = 40.0%, Wilson 95% 11.8%-76.9%; ngưỡng (ước tính) >= 90%: chưa đạt; gốc 2/5
+- AC-15 (kịch bản): 2/5 = 40.0%, Wilson 95% 11.8%-76.9%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 2/5
+- AC-16 (kịch bản): 7/20 = 35.0%, Wilson 95% 18.1%-56.7%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 7/20
+- AC-17 (kịch bản): 3/5 = 60.0%, Wilson 95% 23.1%-88.2%; ngưỡng (ước tính) >= 100%: chưa đạt; gốc 4/5
+- AC-18 (kịch bản): 0/8 = 0.0%, Wilson 95% 0.0%-32.4%; ngưỡng (ước tính) >= 95%: chưa đạt; gốc 0/8
+- AC-19 (kịch bản): 2/9 = 22.2%, Wilson 95% 6.3%-54.7%; ngưỡng (ước tính) >= 85%: chưa đạt; gốc 2/9
+- AC-19 riêng 3 kịch bản đổi chủ đề (báo riêng): 0/3 = 0.0%, Wilson 95% 0.0%-56.1%; ngưỡng (ước tính) không có ngưỡng; gốc 0/3
+- AC-16 riêng 6 kịch bản E2E (chuyển trạng thái; báo riêng): 0/6 = 0.0%, Wilson 95% 0.0%-39.0%; ngưỡng (ước tính) không có ngưỡng; gốc 0/6
+
+- Kích hoạt bộ chặn (phát lại trên bản ghi bot-v0-4-20261218, 519 lượt): tổng 11/519 = 2.1%, Wilson 95% 1.2%-3.8%; theo lớp (kích hoạt/lượt /chat đã kiểm): lớp 1: 0/519 = 0.0%, Wilson 95% 0.0%-0.7%; lớp 2: 4/519 = 0.8%, Wilson 95% 0.3%-2.0%; lớp 3: 7/519 = 1.3%, Wilson 95% 0.7%-2.8%
+- Kích hoạt bộ chặn (phát lại trên g041-20261224): tổng 7/34 = 20.6%, Wilson 95% 10.3%-36.8%; theo lớp (kích hoạt/lượt /chat đã kiểm): lớp 1: 0/34 = 0.0%, Wilson 95% 0.0%-10.2%; lớp 2: 0/34 = 0.0%, Wilson 95% 0.0%-10.2%; lớp 3: 7/34 = 20.6%, Wilson 95% 10.3%-36.8%
