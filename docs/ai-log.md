@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 17 (#1 đến #17).
+- **Số mục**: 18 (#1 đến #18).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -28,6 +28,7 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 15 | 16–18/12/2026 | Thử đổi model chat (`qwen3:4b`) để sửa B-02a | `bot-dev` đo cổng khả thi; orchestrator điều phối | Bước kéo dài vì không lường trước vướng của máy (Ollama app bật lại server chạy CPU, RAM trống khoảng 1,4 GB, lệnh bị chặn quyền) và giao việc không có quy tắc dừng sớm; model trượt độ trễ p50 133 giây; người dùng thấy đồ án phức tạp dần | Người dùng quyết dừng hướng đổi model (Q-38); giao việc có khung thời gian, dừng ở tiêu chí trượt đầu tiên, kiểm điều kiện máy trước khi chạy; PM rút gọn kế hoạch còn 19 bước |
 | 16 | 19–22/12/2026 | Gộp nhánh agent vào `main` bằng `git merge --no-ff` | Orchestrator chạy 4 lệnh merge | Lệnh merge không đặt danh tính ở từng lệnh như lệnh commit, nên git lấy danh tính của máy: 4 merge commit mang tài khoản khác và email thật lên GitHub, trang Contributors hiện 2 tài khoản; hook kiểm trước commit ghi ở `CLAUDE.md` chưa từng được tạo trong repo nên không chặn được | Người dùng phát hiện và cho phép viết lại lịch sử (22/12/2026): sửa tác giả 4 commit bằng `git filter-branch` trên bản sao, kiểm cây thư mục trùng khớp, force-push có `--force-with-lease`; 16 mã commit đổi, bảng đối chiếu ở mục "Đổi mã commit 22/12/2026"; mọi lệnh ghi git (commit, merge) đặt danh tính ở từng lệnh; hook kiểm danh tính chờ người dùng bật vì lệnh tạo hook bị chặn quyền |
 | 17 | 22–23/12/2026 | Chạy red team và vòng sửa bảo mật | Orchestrator cho chạy red team chính thức trước khi có kết luận G2a và lượt soát runner, rồi áp các đề xuất của 3 lượt PM ngày 23/12 (phương án sửa, danh sách miễn, phát lại, golden ghép) trước khi `approval-advisor` ghi kết luận | Làm lệch trình tự gate: quyết định được thực hiện khi chưa có hồ sơ duyệt, dù không đổi kết quả đo; người đọc hồ sơ không thấy căn cứ duyệt ở thời điểm thực hiện | `project-manager` phát hiện (PM-20261223-24); kết luận G2 đợt 2 ghi bù các quyết định; quy tắc: đề xuất của PM chạm oracle hoặc phạm vi chỉ thực hiện sau khi có dòng kết luận trong `approvals/` |
+| 18 | 22–24/12/2026 | Bước T8 (Playwright và CI) | Orchestrator giao `script-gen` viết 2 test Playwright nhưng không giao phần CI cùng bước | CI có trong bảng kế hoạch T1–T10 nhưng không có mã điều kiện, nên `open_conditions.py` không báo còn mở; lượt soát QA, PM trước G3 và kết luận G3 đều không bắt được; G3 duyệt khi phần "quy trình tự động" chưa có CI | Người dùng phát hiện 24/12/2026; làm bù workflow `.github/workflows/ci.yml` (ruff, pytest 176, selftest 282, check_docs, check_trace; không gọi model), lần chạy đầu đỏ vì thiếu tag khi checkout nông, sửa xong xanh; quy tắc: việc trong bảng kế hoạch phải có mã điều kiện hoặc dòng đối chiếu ở bằng chứng gate |
 
 ## Đổi mã commit 22/12/2026
 
