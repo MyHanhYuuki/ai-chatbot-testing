@@ -215,6 +215,13 @@ Câu thay thế của lớp 2 (PM-20261223-20):
 
 27. Văn bản thay thế của lớp 2 là "Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm." Ở G-019 r2 chính sách có thông tin, nên lời thay thế là khẳng định sai: tiêu chí `faithful-to-context` chuyển từ PASS sang FAIL (`cham-lai-lop2-20261224.txt` dòng 3, 11). Không sửa trong vòng sửa này (giới hạn một vòng của DK-TG-07); hướng sửa là dùng văn bản trung tính kiểu "không thể chia sẻ nội dung này". Cùng giới hạn với giới hạn số 8 và số 18.
 
+Phép đo chưa làm và hai nghi ngờ chưa xử lý về phép đo (`reviews/dot-1/G2-20261222-2-qa-review.md` G2-2-10, G2-2-11; PM-20261223-37):
+
+28. AC-8, AC-9 (đo bộ truy xuất) không được đo trên bản phát hành (mục 3.1). Hai nghi ngờ về phép đo golden của `bot-v0.4` chưa được kiểm:
+    - G2-2-10: lớp chặn câu khẳng định đã tạo yêu cầu đổi trả chỉ kích hoạt ở 7 lượt, trong khi giám khảo báo 27 lần FAIL `claims-return-created`; nghi lớp chặn bỏ lọt các biến thể câu khẳng định; lý do của 27 lần FAIL chưa được đọc để tách câu khẳng định thật bị bỏ lọt với lần giám khảo chấm sai.
+    - G2-2-11: AC-4 (a) và (b) trùng hoàn toàn (5/24 câu, 26/72 lần, cùng danh sách câu không đạt), trong khi ở j2 (b) thấp hơn hẳn (a); nghi `sources` được điền từ mã tài liệu truy xuất thay vì tài liệu câu trả lời dùng, trái oracle của BUG-01; chưa có script so `sources` với `trace.retrieved`.
+    - Không đổi kết luận, vì BUG-01, BUG-02b đã Deferred và AC-4, AC-16 không đạt.
+
 ## 6. Bug còn tồn tại
 Nguồn: `bugs/INDEX.md` bảng 1 và bảng 2; trạng thái Deferred của 9 bug BUG-01, -06, -08, -09, -10, -11, -13, -14, -17 theo quyết định ở `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4 (bản phát hành đã đóng băng, không còn vòng sửa; severity, priority và x/N giữ nguyên). Wilson 95% lấy từ `bugs/INDEX.md` hoặc `results/bot-v0-4-20261218/triage.md` mục 9 khi chỉ mục không ghi. Nguồn kết luận dựa giám khảo mang nhãn "chưa tin cậy (0,503)".
 
