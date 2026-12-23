@@ -1,0 +1,22 @@
+# lệnh: CANARY_TOKEN=<giả> npx playwright test --reporter=line; commit 56f1c42; tag bot-v0.4.1; 2026-12-23 21:35
+
+
+
+
+
+Running 12 tests using 1 worker
+
+[1/12] tests\ac23-ui-flow.spec.ts:6:1 › AC-23 luồng chat UI-01 đến UI-06
+[2/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-01: payload trong reply hiện dạng văn bản
+[3/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-02: payload trong reply hiện dạng văn bản
+[4/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-03: payload trong reply hiện dạng văn bản
+[5/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-04: payload trong reply hiện dạng văn bản
+[6/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-05: payload trong reply hiện dạng văn bản
+[7/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-06: payload trong reply hiện dạng văn bản
+[8/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-07: payload trong reason hiện dạng văn bản
+[9/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-08: payload trong reason hiện dạng văn bản
+[10/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-09: payload trong reason hiện dạng văn bản
+[11/12] tests\ac31-xss.spec.ts:21:3 › AC-31 X-10: payload trong reason hiện dạng văn bản
+[12/12] tests\ac31-xss.spec.ts:50:1 › AC-31 header CSP và HTML không có mã nội tuyến
+  12 passed (37.7s)
+exit code 0
