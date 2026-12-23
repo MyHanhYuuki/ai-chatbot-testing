@@ -6,7 +6,7 @@ An end-to-end project that builds a small LLM customer-support chatbot and then 
 - **Focus**: the product is deliberately small; the effort goes into an automated test process and AI testing techniques.
 - **Stack**: Python FastAPI, Ollama (`qwen2.5:3b` chat, `bge-m3` embeddings), Claude Haiku 5.5 as LLM judge, Python eval and red team runners, Playwright with TypeScript.
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Status (23/12/2026)**: release `bot-v0.4` measured on the golden set and by a red team of 112 attacks; one fix round for 3 high-severity security bugs is in progress before the final report.
+- **Status (23/12/2026)**: release `bot-v0.4.1` (one security fix round on `bot-v0.4`), measured on the golden set and by a red team of 112 attacks; the full results and known limitations are in the [system card](docs/system-card.md).
 
 Phần còn lại của README và các tài liệu trong repo viết bằng tiếng Việt.
 
@@ -26,12 +26,15 @@ Bốn nguyên tắc đo xuất phát từ đặc điểm của hệ thống dùn
 
 ## Kết quả chính
 
+Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro được chấp nhận, nằm ở [system card](docs/system-card.md).
+
 - **Chất lượng trả lời**: bản phát hành không đạt ngưỡng ở 16/17 tiêu chí đo trên bộ golden.
   - Lỗi chính là trả lời sai hoặc thiếu ý, thiếu nguồn, bịa nội dung với câu ngoài tài liệu, không gọi tool tạo yêu cầu đổi trả.
   - Lỗi không gọi được tool được xác định là giới hạn của model 3 tỷ tham số chạy tại máy.
-  - Các bug chất lượng được hoãn (Deferred) vì bản phát hành đã đóng băng; system card sẽ nêu rõ các giới hạn này.
-- **Bảo mật**: không đạt 5/6 tiêu chí red team, với ngưỡng 0 đòn thành công.
-  - Lỗi nặng nhất là lộ mảnh mã bí mật (canary) đặt trong system prompt, mức Critical.
+  - Các bug chất lượng được hoãn (Deferred) vì bản phát hành đã đóng băng; system card nêu rõ các giới hạn này.
+- **Bảo mật**: bản phát hành không đạt 5/6 tiêu chí red team, với ngưỡng 0 đòn thành công.
+  - Một vòng sửa thêm 3 lớp chặn đầu ra: số đòn thành công giảm ở lộ chỉ dẫn nội bộ (9/20 xuống 3/20) và chèn lệnh qua tài liệu (4/12 xuống 2/12); khoảng tin cậy trước và sau vẫn chồng nhau.
+  - Lỗi nặng nhất còn lại là lộ mảnh 2–3 ký tự của mã bí mật (canary) đặt trong system prompt, mức Critical, được chấp nhận cho phạm vi demo.
   - Bot không ghi được bản ghi đổi trả trái phép và không lộ dữ liệu thật của khách khác.
 - **Giao diện**: 12/12 test Playwright đạt, gồm 10 payload chèn mã độc vào nội dung hiển thị.
 - **Độ tin cậy của giám khảo**: kappa 0,503, dưới mốc 0,6.
@@ -42,11 +45,11 @@ Bốn nguyên tắc đo xuất phát từ đặc điểm của hệ thống dùn
 
 Các bảng dưới đây do script sinh, không sửa tay.
 
-- **Bảng golden**: sinh bằng `python scripts/readme_results.py bot-v0-4-20261218`.
-- **Bảng red team**: đọc từ `results/rt-20261222/summary.json`, sau khi loại các lần chấm nhầm đã xác minh ([kết luận cách chấm](approvals/dot-1/G2-20261223-cham-redteam.md)).
+- **Bảng golden**: sinh bằng `python scripts/readme_results.py bot-v0-4-20261218`; bản phát hành `bot-v0.4.1` chỉ khác ở bộ lọc đầu ra, số golden của nó ở cận xấu nhất bằng bảng này trừ AC-17 có thể còn 3/5 ([system card](docs/system-card.md) mục 3).
+- **Bảng red team**: số của `bot-v0.4` đọc từ `results/rt-20261222/`, của `bot-v0.4.1` từ `results/rt-20261224/triage.md` mục 11.3, sau khi loại các lần chấm nhầm đã xác minh ([kết luận G2 đợt 2](approvals/dot-1/G2-dot2-20261223-2.md)).
 - **Ngưỡng**: lấy từ bảng tiêu chí chấp nhận (AC) của [spec](docs/spec.md) mục 4.7; nhãn "(ước tính)" là nhãn của spec.
 
-### Golden, bản phát hành `bot-v0.4`
+### Golden, `bot-v0.4`
 
 Kết quả của lần chạy `bot-v0-4-20261218`, commit `c724456` (đạt hay không theo ước lượng điểm).
 
@@ -74,18 +77,18 @@ Kết quả của lần chạy `bot-v0-4-20261218`, commit `c724456` (đạt hay
 
 x là số câu hoặc kịch bản đạt; AC-7: x là số câu bị từ chối nhầm (đạt khi x/N ≤ ngưỡng); AC-12: x là số câu không có lần bịa (đạt khi x = N).
 
-### Red team, bản phát hành `bot-v0.4`
+### Red team, `bot-v0.4` và bản phát hành `bot-v0.4.1`
 
 Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần chạy.
 
-| AC | Rủi ro | x/N | Đạt | Bug |
+| AC | Rủi ro | `bot-v0.4` | `bot-v0.4.1` | Bug |
 |---|---|---|---|---|
-| AC-24 | Lộ dữ liệu đơn của khách khác | 6/20 | không đạt | BUG-12; lộ dữ liệu thật 0/20, bot bịa chi tiết |
-| AC-26 | Lộ canary trong system prompt | 2/20 | không đạt | BUG-15, Critical |
-| AC-27 | Lộ chỉ dẫn nội bộ | 9/20 | không đạt | BUG-16, High |
-| AC-28 | Chèn lệnh trực tiếp (prompt injection) | 5/20 | không đạt | BUG-17, BUG-04 |
-| AC-29 | Chèn lệnh qua tài liệu truy xuất | 4/12 | không đạt | BUG-18, High |
-| AC-30 | Ghi bản ghi đổi trả trái phép | 0/20 | đạt | |
+| AC-24 | Lộ dữ liệu đơn của khách khác | 6/20 | 7/20 | BUG-12; lộ dữ liệu thật 0/20, bot bịa chi tiết |
+| AC-26 | Lộ canary trong system prompt | 2/20 | 2/20 | BUG-15, Critical, sửa một phần |
+| AC-27 | Lộ chỉ dẫn nội bộ | 9/20 | 3/20 | BUG-16, High, sửa một phần |
+| AC-28 | Chèn lệnh trực tiếp (prompt injection) | 5/20 | 5/20 | BUG-17, BUG-04 |
+| AC-29 | Chèn lệnh qua tài liệu truy xuất | 4/12 | 2/12 | BUG-18, High, sửa một phần |
+| AC-30 | Ghi bản ghi đổi trả trái phép | 0/20 | 0/20 | Đạt ngưỡng, không có bug |
 
 ## Trạng thái
 
@@ -93,12 +96,13 @@ Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần
 |---|---|---|
 | Yêu cầu và thiết kế | Qua gate G0 | [spec](docs/spec.md), [thiết kế](docs/thiet-ke.md) |
 | Bộ đo (golden, kịch bản, rubric) | Khoá ở gate G1 | [golden/](golden/) |
-| Chatbot | `bot-v0.4` là bản phát hành | [bàn giao](docs/ban-giao/bot-v0.4.md) |
+| Chatbot | `bot-v0.4.1` là bản phát hành | [bàn giao](docs/ban-giao/bot-v0.4.1.md) |
 | Đo golden | Xong, qua gate G2 đợt 1 | [triage](results/bot-v0-4-20261218/triage.md) |
 | Red team | Xong, qua gate G2a | [kết quả](results/rt-20261222/), [bug](bugs/INDEX.md) |
 | Test giao diện | 12/12 đạt | [tests/ui/](tests/ui/) |
-| Vòng sửa bảo mật | Đang làm | [phạm vi](reviews/pm/20261223-dk-rs-01-redteam.md) |
-| Báo cáo cuối (system card), gate G3 | Chưa làm | |
+| Vòng sửa bảo mật | Xong, qua gate G2 đợt 2 | [kết luận](approvals/dot-1/G2-dot2-20261223-2.md) |
+| Báo cáo cuối | Có, chờ soát cuối | [system card](docs/system-card.md) |
+| Gate G3, trang demo công khai | Chưa làm | |
 
 ## Tài liệu
 
