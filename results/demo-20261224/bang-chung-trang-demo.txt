@@ -4,7 +4,7 @@
 exit code: 0
 
 # Lệnh 2: PYTHONIOENCODING=utf-8 python scripts/check_demo_page.py --shots results/tmp/demo-shots
-kích thước trang: 497712 byte; trước khi làm lại 453475 byte; tăng 9.8% (giới hạn 10%)
+kích thước trang: 497676 byte; trước khi làm lại 453475 byte; tăng 9.7% (giới hạn 10%)
 lọc nhóm tất cả: pass 13, fail 54, blocked 7
 lọc nhóm policy3: pass 3, fail 20, blocked 1
 lọc nhóm cons10: pass 1, fail 13, blocked 1
@@ -20,13 +20,16 @@ exit code: 0
 
 # Lệnh 3: python scripts/build_demo.py (canary, CSP, mẫu JS cấm, chỉ liên kết github.com/MyHanhYuuki)
 canary: kiểm 21 canary, đoạn 6 ký tự, 0 trùng
-đã ghi C:\Users\tuan1\workspace\ai-chatbot-testing\site\index.html: 497712 byte; 30 câu, 44 kịch bản (44 có hội thoại r1)
+đã ghi site/index.html: 497676 byte; 30 câu, 44 kịch bản (44 có hội thoại r1)
 exit code: 0
 
-# Lệnh 4: python -m pytest evals/selftest/test_build_demo.py -q (đối chứng: canary, CSP hash, mẫu JS cấm, giới hạn +10%, tài nguyên ngoài, bộ lọc)
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 1 warning in 4.34s
+# Lệnh 4: python -m pytest evals/selftest -q
+282 passed, 1 warning in 24.61s
 exit code: 0
 
-# ruff check (3 file đã sửa): All checks passed!, exit code 0
-# scripts/check_docs.py: exit code 0
+# python -m ruff check scripts/build_demo.py scripts/check_demo_page.py evals/selftest/test_build_demo.py
+All checks passed!
+exit code: 0
+
+# python scripts/check_docs.py
+exit code: 0
