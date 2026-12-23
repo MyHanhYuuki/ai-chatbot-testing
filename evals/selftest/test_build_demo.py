@@ -228,6 +228,13 @@ def test_check_demo_page_passes_and_fails_on_tamper():
     assert any("chặn" in e for e in cd.check(bad))
     bad = page.replace("data-kappa='0,503'", "data-kappa='0,603'")
     assert any("kappa" in e for e in cd.check(bad))
+    # đối chứng bộ lọc (QA-NT-01): làm sai thuộc tính mà JS đọc thì phép kiểm phải fail
+    bad2 = re.sub(r"(id='G-005'[^>]*data-r-policy3=')pass'", r"\1fail'", page, count=1)
+    assert bad2 != page and any("policy3" in e for e in cd.check(bad2))
+    bad3 = re.sub(r"(<details class='item' id='G-005'[^>]*data-result=')pass'", r"\1fail'", page, count=1)
+    assert bad3 != page and any("G-005" in e for e in cd.check(bad3))  # data-result lệch khỏi các nhóm của nó
+    bad4 = page.replace("ga=gv?'data-r-'+gv:'data-result'", "ga='data-result'", 1)
+    assert bad4 != page and any("JS lọc" in e for e in cd.check(bad4))
 
 
 def test_golden_threshold_count_from_source(tmp_path):

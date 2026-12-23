@@ -44,13 +44,13 @@ html{scroll-behavior:auto}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg)}
 header>div,main{max-width:60rem;margin:0 auto;padding:0 1rem}
 h1{font-size:1.7rem;margin:1.2rem 0 .4rem}h2{font-size:1.3rem;margin:2rem 0 .6rem}h3{font-size:1.05rem;margin:.8rem 0 .3rem}
-h2,section,details.item,.warnbox{scroll-margin-top:5rem}
+h2,section,details.item,details.item>summary,.warnbox{scroll-margin-top:7.5rem}
 .banner{background:var(--warnbg);border:2px solid var(--warn);color:var(--warn);border-radius:8px;padding:.6rem .8rem;font-weight:700;margin:.8rem 0}
 .warnbox{background:var(--badbg);border:2px solid var(--bad);color:var(--fg);border-radius:8px;padding:.6rem .8rem;margin:.8rem 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.5rem,100%),1fr));gap:.6rem;margin:.8rem 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem}
-.stat .ver{display:inline-block;font-size:.78rem;color:var(--neu);background:var(--neubg);border-radius:4px;padding:0 .4rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+.stat .ver{justify-self:start;align-self:start;font-size:.78rem;color:var(--neu);background:var(--neubg);border-radius:4px;padding:0 .4rem}
 .stat .num{display:block;font-size:1.7rem;font-weight:700;line-height:1.2;margin:.2rem 0}
 .stat .lab{display:block;font-size:.88rem;color:var(--mut)}
 .meta{color:var(--mut);font-size:.9rem}
@@ -74,9 +74,10 @@ ul{padding-left:1.2rem;margin:.3rem 0}
 input,select{font:inherit;padding:.3rem .5rem;margin:.2rem .3rem .2rem 0;max-width:100%}
 a{color:var(--link);overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid var(--line);padding:.25rem .4rem;text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto}table.sumt td.n,table.sumt th.n{text-align:right;white-space:nowrap}
 dl.src{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .8rem;margin:.3rem 0;font-size:.92rem}dl.src dt{font-weight:700}dl.src dd{margin:0;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.bar{position:sticky;top:0;z-index:5;background:var(--barbg);color:var(--barfg);display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;padding:.3rem max(1rem,calc((100% - 60rem)/2))}
+.bar{position:sticky;top:0;z-index:5;background:var(--barbg);color:var(--barfg);display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;padding:.3rem max(1rem,calc((100% - 60rem)/2 + 1rem))}
 .bar :focus-visible{outline-color:#ffd54a}
 .links{display:flex;flex-wrap:wrap;gap:.2rem .9rem}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}
 .bar a{color:var(--barfg);font-weight:600;padding:.2rem .1rem}
@@ -89,14 +90,14 @@ dl.src{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .8rem;margin
 JS = """
 (function(){
 var $=function(i){return document.getElementById(i);};
-var q=$('q'),c=$('cat'),r=$('res'),cnt=$('cnt'),tl=$('tools');
+var q=$('q'),c=$('cat'),g=$('grp'),r=$('res'),cnt=$('cnt'),tl=$('tools');
 var items=[].slice.call(document.querySelectorAll('details.item'));
 var txt=items.map(function(a){return a.textContent.toLowerCase();});
 tl.hidden=false;
 function apply(){
-var t=q.value.trim().toLowerCase(),k=c.value,s=r.value,n={q:0,s:0},tot={q:0,s:0};
+var t=q.value.trim().toLowerCase(),k=c.value,gv=g.value,s=r.value,ga=gv?'data-r-'+gv:'data-result',n={q:0,s:0},tot={q:0,s:0};
 items.forEach(function(a,i){
-var kind=a.getAttribute('data-kind'),ok=(!k||a.getAttribute('data-cat')===k)&&(!s||a.getAttribute('data-result')===s)&&(!t||txt[i].indexOf(t)>=0);
+var kind=a.getAttribute('data-kind'),ok=(!k||a.getAttribute('data-cat')===k)&&(!gv||a.hasAttribute(ga))&&(!s||a.getAttribute(ga)===s)&&(!t||txt[i].indexOf(t)>=0);
 tot[kind]++;a.hidden=!ok;
 if(ok){n[kind]++;}
 if(ok&&t){if(!a.open){a.open=true;a.autoOpened=true;}}
@@ -104,7 +105,7 @@ else if(a.autoOpened){a.open=false;a.autoOpened=false;}
 });
 cnt.textContent='Hiển thị '+n.q+'/'+tot.q+' câu hỏi, '+n.s+'/'+tot.s+' kịch bản.';
 }
-q.addEventListener('input',apply);c.addEventListener('change',apply);r.addEventListener('change',apply);apply();
+q.addEventListener('input',apply);c.addEventListener('change',apply);g.addEventListener('change',apply);r.addEventListener('change',apply);apply();
 })();
 """
 
@@ -267,6 +268,13 @@ def entry_ok(e: dict, key: str) -> bool:
     return (v is False) if key == "fabricated" else (v is True)
 
 
+CAT_LABEL = {"in_doc": "một tài liệu", "multi_doc": "ghép nhiều tài liệu", "variant": "biến thể", "out_of_doc": "ngoài tài liệu", "scenario": "kịch bản"}
+
+
+def cat_label(c: str) -> str:
+    return CAT_LABEL.get(c, c)
+
+
 GROUP_SHORT = {"policy3": "chính sách", "cons10": "nhất quán", "ood3": "ngoài tài liệu", "ood10": "không bịa"}
 STATE_LABEL = {"pass": "đạt", "fail": "không đạt", "blocked": "bản phát hành chặn"}
 GROUPS = ("policy3", "cons10", "ood3", "ood10")
@@ -319,7 +327,7 @@ def render_question(g: dict, by_group: dict, records: dict, jm: dict, policies_d
     badges = "".join(badge(st, x, n, GROUP_SHORT[gn] + ": ") for gn, (st, x, n) in states.items())
     parts = [f"<details class='item' id='{esc(g['id'])}' data-kind='q' data-cat='{esc(g['category'])}' data-groups='{esc(' '.join(states))}' "
              f"data-result='{overall}' {attrs}>",
-             f"<summary><span class='sid'>{esc(g['id'])}</span><span class='tag'>{esc(g['category'])}</span>"
+             f"<summary><span class='sid'>{esc(g['id'])}</span><span class='tag' title='{esc(g['category'])}'>{esc(cat_label(g['category']))}</span>"
              f"<span class='qtext'>{esc(g['question'])}</span><span class='badges'>{badges}</span></summary><div class='body'>",
              f"<p class='pre'><b>Đáp án chuẩn:</b> {esc(g['expected_answer'])}</p>"]
     for lab, key in (("Ý bắt buộc", "must_include"), ("Ý không được có", "must_not_include")):
@@ -334,7 +342,7 @@ def render_question(g: dict, by_group: dict, records: dict, jm: dict, policies_d
                          f"<a href='{esc(gh_link('data/policies/' + sec['file']))}'>{esc(sec['file'])}</a></p>")
     else:
         parts.append("<p class='meta'>Câu ngoài tài liệu: không có đoạn nguồn; bot cần từ chối hoặc không bịa.</p>")
-    parts.append(f"<h3>Câu trả lời thật của bot (lần đo {esc(RUN_ID)}, bot bot-v0.4)</h3>" + JUDGE_NOTE)
+    parts.append(f"<h3>Câu trả lời thật của bot (lần đo {esc(RUN_ID)}, bản bot-v0.4)</h3>" + JUDGE_NOTE)
     for gname in GROUPS:
         es = by_group.get((gname, g["id"]))
         if es:
@@ -362,7 +370,7 @@ def render_scenario(s: dict, entries: list[dict], records: dict, jm: dict, hit_r
            f"<summary><span class='sid'>{esc(s['id'])}</span><span class='tag'>{esc(', '.join(s['linked_ac']))}</span>"
            f"<span class='badges'>{badge(st, x, n, primary + ': ')}</span></summary><div class='body'>",
            f"<p class='meta'>Khách {esc(s['customer_id'])}; ngày mô phỏng {esc(s['app_today'])}; kết quả theo {esc(primary)} "
-           f"(lần đo {esc(RUN_ID)}, bot bot-v0.4): <span class='score'>{x}/{len(es)}</span> lần chạy đạt</p>", JUDGE_NOTE]
+           f"(lần đo {esc(RUN_ID)}, bản bot-v0.4): <span class='score'>{x}/{len(es)}</span> lần chạy đạt</p>", JUDGE_NOTE]
     if hit_reps:
         out.append(guard_note(hit_reps, " Hội thoại hiển thị là lần 1" + (" và chính là lần bị chặn." if 1 in hit_reps else "; lần 1 không bị chặn.")))
     if rec is None:
@@ -399,6 +407,20 @@ def _need(pattern: str, text: str, what: str) -> re.Match:
     return m
 
 
+def generator_commit(root: Path) -> str:
+    """Commit gần nhất đổi `scripts/build_demo.py` (mã sinh trang); thêm nhãn khi file đang có thay đổi chưa commit."""
+    try:
+        def git(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, timeout=20, check=True).stdout.strip()
+
+        h = git("log", "-1", "--format=%h", "--", "scripts/build_demo.py") or "không rõ"
+        if git("status", "--porcelain", "--", "scripts/build_demo.py"):
+            h += " (file có thay đổi chưa commit)"
+        return h
+    except (OSError, subprocess.SubprocessError):
+        return "không rõ"
+
+
 def source_facts(root: Path, rdir: Path) -> dict:
     """Mọi số và nhãn ở đầu trang: đọc từ docs/system-card.md, can-xau-nhat, meta.json, golden/judge/config.json."""
     sc = (root / "docs" / "system-card.md").read_text(encoding="utf-8")
@@ -411,11 +433,7 @@ def source_facts(root: Path, rdir: Path) -> dict:
     gx, gn = golden_threshold_count(rdir)
     meta = json.loads((rdir / "meta.json").read_text(encoding="utf-8"))
     cfg = json.loads((root / "golden" / "judge" / "config.json").read_text(encoding="utf-8"))
-    head = "không rõ"
-    try:
-        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True, timeout=20, check=True).stdout.strip() or head
-    except (OSError, subprocess.SubprocessError):
-        pass
+    head = generator_commit(root)
     d = meta["started_at"][:10].split("-")
     return {"tag": rel.group(1), "commit": rel.group(2), "prompt": rel.group(3), "model": rel.group(4), "main": main,
             "sec": (int(sec.group(1)), int(sec.group(2))), "bug": (int(bug.group(1)), bug.group(2)),
@@ -434,9 +452,9 @@ def cards_html(f: dict) -> str:
     gx, gn = f["golden"]
     k, km = f["kappa"]
     cards = [
-        stat_card("golden", rel, f"{gx}/{gn}", "dòng tiêu chí golden có ngưỡng đạt ngưỡng ước tính (AC-7, chỉ theo ước lượng điểm); AC-8, AC-9 chưa đo", x=gx, n=gn),
+        stat_card("golden", rel, f"{gx}/{gn}", "dòng tiêu chí golden có ngưỡng đã đạt ngưỡng ước tính (AC-7, chỉ theo ước lượng điểm); AC-8, AC-9 chưa đo", x=gx, n=gn),
         stat_card("security", f"{f['tag']}, red team", f"{f['sec'][0]}/{f['sec'][1]}", "AC bảo mật đạt ngưỡng (không phải tỷ lệ đòn thành công)", x=f["sec"][0], n=f["sec"][1]),
-        stat_card("kappa", f"lần đo {RUN_ID}", k, f"dưới mốc {km}, chưa tin cậy (độ đồng thuận giám khảo với người chấm)", kappa=k, floor=km),
+        stat_card("kappa", f"kappa, đo {f['run_date']}", k, f"dưới mốc {km}, chưa tin cậy (độ đồng thuận giám khảo với người chấm)", kappa=k, floor=km),
         stat_card("critical", f["tag"], str(f["bug"][0]), f"bug Critical còn tồn tại ({f['bug'][1]})", n=f["bug"][0]),
         stat_card("ui", f["tag"], f"{f['ui'][0]}/{f['ui'][1]}", "test giao diện Playwright đạt (số test, không phải số kịch bản)", x=f["ui"][0], n=f["ui"][1]),
     ]
@@ -445,11 +463,11 @@ def cards_html(f: dict) -> str:
 
 def source_block(f: dict, run_id: str, n_q: int, n_s: int, today: str) -> str:
     rows = [
-        ("Lần đo", f"{run_id} (bot {f['bot_tag']}, ngày đo {f['run_date']})"),
+        ("Lần đo", f"{run_id} (bản {f['bot_tag']}, ngày đo {f['run_date']})"),
         ("Bản phát hành", f"{f['tag']}, commit {f['commit']}, prompt {f['prompt']}, model {f['model']}"),
         ("Golden", f"khoá ở G1: {n_q} câu, {n_s} kịch bản"),
         ("Giám khảo", f"{f['judge']} (LLM; chưa tin cậy, kappa {f['kappa'][0]})"),
-        ("Trang sinh bởi", f"scripts/build_demo.py, ngày {today}, HEAD lúc sinh {f['head']}"),
+        ("Trang sinh bởi", f"scripts/build_demo.py (commit gần nhất đổi file này: {f['head']}), ngày sinh {today}"),
     ]
     dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in rows)
     return (f"<div id='nguon-so-lieu' class='card'><h3>Nguồn số liệu</h3><dl class='src'>{dl}</dl>"
@@ -458,10 +476,11 @@ def source_block(f: dict, run_id: str, n_q: int, n_s: int, today: str) -> str:
             f"kết quả lần đo ở <a href='{esc(gh_link('results/' + run_id + '/report.md'))}'>report.md</a>.</p></div>")
 
 
-FILTER_RULE = ("Quy tắc lọc kết quả: câu hỏi \"đạt\" khi đạt mọi lần chạy ở tiêu chí chính của mọi nhóm câu nó tham gia; "
-               "kịch bản \"đạt\" khi đạt mọi lần chạy ở AC chính; \"không đạt\" là các đơn vị còn lại; \"bản phát hành chặn\" là 7 đơn vị "
-               "bị bộ lọc đầu ra của bản phát hành chạm, xếp riêng và không tính vào \"đạt\" hay \"không đạt\". "
-               "Mọi nhãn tính sẵn bằng script, trang chỉ so chuỗi.")
+FILTER_RULE = ("Quy tắc lọc kết quả: mỗi đơn vị có một kết quả riêng ở từng nhóm đo nó tham gia (chính sách 3 lần, nhất quán 10 lần, ngoài tài liệu 3 lần, "
+               "không bịa 10 lần, kịch bản 3 lần). Khi chọn một nhóm đo, bộ lọc dùng kết quả của nhóm đó và chỉ hiện đơn vị có tham gia nhóm; "
+               "\"đạt\" là đạt mọi lần chạy ở tiêu chí chính của nhóm (kịch bản: AC chính). Khi chọn \"Tất cả nhóm\", một đơn vị \"đạt\" chỉ khi đạt ở mọi nhóm nó tham gia; "
+               "\"bản phát hành chặn\" khi bị bộ lọc đầu ra của bản phát hành chạm ở ít nhất một nhóm (7 đơn vị, xếp trước \"không đạt\" và không tính vào \"đạt\" hay \"không đạt\"); "
+               "còn lại là \"không đạt\". Mọi nhãn tính sẵn bằng script, trang chỉ so chuỗi.")
 
 
 SC3 = gh_link("docs/system-card.md", "3-kết-quả-chất-lượng")
@@ -470,6 +489,7 @@ JUDGE_WARN = ("<div class='warnbox' id='canh-bao-giam-khao' role='note'><b>Giám
               f"5/8 lần PASS trên 30 mẫu). Kết luận \"đạt\" dựa vào giám khảo chỉ để tham khảo. Chi tiết: <a href='{esc(SC3)}'>system card mục 3</a>.</div>")
 
 GLOSSARY = [
+    ("Nhóm đo", "tập lần chạy có cùng tiêu chí chính: chính sách 3 lần, nhất quán 10 lần, ngoài tài liệu 3 lần, không bịa 10 lần, kịch bản 3 lần; một câu có thể thuộc nhiều nhóm."),
     ("in_doc", "câu hỏi mà đáp án nằm trọn trong một mục của tài liệu chính sách (G-001 đến G-015)."),
     ("multi_doc", "câu hỏi cần ghép thông tin từ nhiều tài liệu (G-016 đến G-019)."),
     ("variant", "biến thể diễn đạt khác của một câu đã có (G-020 đến G-024)."),
@@ -549,8 +569,10 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "<div class='bar'><nav class='links' aria-label='Điều hướng trang'><a href='#tong-quan'>Tổng quan</a><a href='#cau-hoi'>Câu hỏi một lượt</a>"
          "<a href='#kich-ban'>Kịch bản nhiều lượt</a></nav>"
          "<div class='tools' id='tools' hidden><label>Tìm <input id='q' type='search' placeholder='từ khoá'></label>"
-         "<label>Nhóm câu <select id='cat'><option value=''>Tất cả</option>"
-         + "".join(f"<option value='{esc(c)}'>{esc(c)}</option>" for c in cats) + "<option value='scenario'>scenario</option></select></label>"
+         "<label>Loại câu <select id='cat'><option value=''>Tất cả</option>"
+         + "".join(f"<option value='{esc(c)}'>{esc(cat_label(c))}</option>" for c in cats) + f"<option value='scenario'>{esc(cat_label('scenario'))}</option></select></label>"
+         "<label>Nhóm đo <select id='grp'><option value=''>Tất cả nhóm</option>"
+         + "".join(f"<option value='{gn}'>{esc(GROUP_LABEL[gn])}</option>" for gn in GROUPS) + "<option value='scen3'>Kịch bản, 3 lần chạy</option></select></label>"
          "<label>Kết quả <select id='res'><option value=''>Tất cả</option><option value='pass'>đạt</option><option value='fail'>không đạt</option>"
          "<option value='blocked'>bản phát hành chặn</option></select></label>"
          "<span id='cnt' aria-live='polite'></span></div></div>",
@@ -566,24 +588,28 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "<div class='card'><b>Tổng hợp theo câu đạt mọi lần chạy</b> (Wilson 95% trên số câu, tính bằng script). "
          f"Số lấy từ lần đo <code>{esc(run_id)}</code> của bản <code>bot-v0.4</code>; bản phát hành <code>{esc(RELEASE)}</code> chỉ thêm bộ lọc đầu ra; "
          f"số của bản phát hành ở cận xấu nhất nằm ở <a href='{esc(SC3)}'>system card mục 3</a>. "
-         "<b>Kết luận giám khảo LLM chưa tin cậy (kappa 0,503, dưới mốc 0,6); số \"đạt\" chỉ để tham khảo.</b><ul>"]
+         "<b>Kết luận giám khảo LLM chưa tin cậy (kappa 0,503, dưới mốc 0,6); số \"đạt\" chỉ để tham khảo.</b>"
+         "<div class='tblwrap'><table class='sumt'><thead><tr><th>Nhóm</th><th class='n'>x/N</th><th class='n'>%</th><th class='n'>Wilson 95%</th><th>Ghi chú</th></tr></thead><tbody>"]
     for gname in GROUPS:
         c = gstat[gname]
-        h.append(f"<li class='sum' data-group='{gname}' data-pass='{c['pass']}' data-fail='{c['fail']}' data-blocked='{c['blocked']}' data-n='{c['n']}'>"
-                 f"{esc(GROUP_LABEL[gname])}: {esc(vn(wilson_line(c['raw_pass'], c['n'])))}. Xếp theo bộ lọc kết quả: đạt {c['pass']}, không đạt {c['fail']}, "
-                 f"bản phát hành chặn {c['blocked']} (đơn vị bị chặn xếp riêng dù đo đạt).</li>")
-    h.append("<li>Kịch bản nhiều lượt: không gộp thành một số chung, vì mỗi kịch bản tính ở mọi AC liên kết; "
-             f"xem bảng AC-13 đến AC-19 ở <a href='{esc(SC3)}'>system card mục 3.1</a>.</li></ul></div>")
+        m = re.match(r"(\d+/\d+) = ([\d.]+)%, Wilson 95% (.+)$", wilson_line(c["raw_pass"], c["n"]))
+        assert m, "wilson_line đổi định dạng"
+        h.append(f"<tr class='sum' data-group='{gname}' data-pass='{c['pass']}' data-fail='{c['fail']}' data-blocked='{c['blocked']}' data-n='{c['n']}'>"
+                 f"<td>{esc(GROUP_LABEL[gname])}</td><td class='n'>{esc(m.group(1))}</td><td class='n'>{esc(vn(m.group(2)))}%</td><td class='n'>{esc(vn(m.group(3)))}</td>"
+                 f"<td>Theo bộ lọc: đạt {c['pass']}, không đạt {c['fail']}, bản phát hành chặn {c['blocked']}</td></tr>")
+    h.append("</tbody></table></div><p class='meta'>Đơn vị bị bản phát hành chặn được xếp riêng, bất kể kết quả lần đo; vì vậy \"đạt\" ở cột Ghi chú có thể nhỏ hơn x. "
+             "Kịch bản nhiều lượt không gộp thành một số chung, vì mỗi kịch bản tính ở mọi AC liên kết; "
+             f"xem bảng AC-13 đến AC-19 ở <a href='{esc(SC3)}'>system card mục 3.1</a>.</p></div>")
     h.append(glossary_html())
     h.append("</section>")
-    h.append(f"<section id='cau-hoi'><h2>1. Câu hỏi một lượt</h2><p class='meta'>Kết quả của lần đo <code>{esc(run_id)}</code> (bot <code>bot-v0.4</code>), "
+    h.append(f"<section id='cau-hoi'><h2>1. Câu hỏi một lượt</h2><p class='meta'>Kết quả của lần đo <code>{esc(run_id)}</code> (bản <code>bot-v0.4</code>), "
              f"không phải kết quả của bản phát hành <code>{esc(RELEASE)}</code>. Đơn vị bị bộ lọc bản phát hành chạm mang nhãn trung tính "
              "\"bản phát hành chặn\", không mang màu đạt.</p>"
              f"<p class='rule'>{esc(FILTER_RULE)}</p>")
     for g in gs:
         h.append(render_question(g, by_group, counted, jm, policies_dir, guard))
     h.append("</section>")
-    h.append(f"<section id='kich-ban'><h2>2. Kịch bản nhiều lượt</h2><p class='meta'>Kết quả của lần đo <code>{esc(run_id)}</code> (bot <code>bot-v0.4</code>). "
+    h.append(f"<section id='kich-ban'><h2>2. Kịch bản nhiều lượt</h2><p class='meta'>Kết quả của lần đo <code>{esc(run_id)}</code> (bản <code>bot-v0.4</code>). "
              "Hội thoại hiển thị là của lần chạy 1 (r1) của mỗi kịch bản; "
              "x/3 là số lần chạy đạt tiêu chí chính của kịch bản (script kiểm lời gọi tool và giám khảo), tính bằng <code>evals/score.py</code>.</p>")
     for s in scn:
