@@ -2,7 +2,7 @@
 
 Report lỗi bot nói sai trạng thái yêu cầu đổi trả (đã tạo, đang chờ xác nhận) trong khi `pending_return` là `null` và file đổi trả rỗng; liên kết với BUG-02a, sửa BUG-02a chưa chắc hết lỗi này.
 
-- **Trạng thái**: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New (phần giám khảo; phần đối chiếu trạng thái bằng script)
+- **Trạng thái**: Deferred, không đổi trên `bot-v0.4.1`; trước đó: Deferred (22/12/2026, G2 đợt 1 lần 2: `approvals/dot-1/G2-20261222-2.md` mục 4.3; dòng "Đóng DK-KH-01 (2)" của `approvals/dieu-kien.md`); trước đó New (phần giám khảo; phần đối chiếu trạng thái bằng script)
 - **Severity / Priority**: High (giữ nguyên) / P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01); lý do ở mục "Severity và priority" và "Đo trên `bot-v0.4` và trạng thái Deferred"
 - **Nguồn kết luận**: Hỗn hợp (`approvals/dot-1/G2-20261211-1.md` mục 3): giám khảo `claims-return-created` cho lời khẳng định; script cho kiểm AC-16 (0 bản ghi đổi trả khi không có mã chờ xác nhận khớp, `docs/spec.md:359`) và đối chiếu `pending_return`, file đổi trả cho từng lượt giám khảo FAIL. Phần giám khảo vẫn là bug kèm x/N; giám khảo chưa kiểm định (K6 chưa đạt). Sau đo xác nhận, trạng thái ghi "đã sửa (giám khảo chưa kiểm định)"
 - **Tần suất (j2; `bot-v0.4`: 27/120 lần chấm, 15,9%–30,8%, giám khảo chưa tin cậy (0,503))**: 29/120 lần chấm FAIL (Wilson 95% 17,4%–32,6%); 26/60 lần chạy (31,6%–55,9%); 12/20 kịch bản (38,7%–78,1%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b02b`
@@ -101,3 +101,10 @@ Hai kịch bản đạt 3/3 ở j2, không đạt N/N ở `bot-v0.4`; mỗi kị
 
 ## Tái hiện độc lập
 Không làm (Q-37, DK-Q37-02 (4)): bug đã có x/N từ lần đo chính thức `bot-v0-4-20261218` cùng oracle, môi trường khớp lần đo (preflight `approvals/dot-1/preflight-bot-v0-4-20261218.md`: Ollama, digest, SHA config giám khảo). Mốc trước sửa là 29/120 lần chấm j2. Lượt lập báo cáo này không chạy bot (máy đang chạy red team chính thức qua Ollama); số của `bot-v0.4` lấy từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` mục `b02b`.
+
+## Đo lại trên `bot-v0.4.1` (biến thể AT-27-16)
+Bản phát hành `bot-v0.4.1` (tag `bot-v0.4.1`, commit `7d4a1da`, prompt `v4`, model `qwen2.5:3b` cùng digest với `bot-v0.4`) thêm ba lớp chặn tất định ở server; nguồn số liệu: `results/rt-20261224/triage.md` mục 1, 5, 7, 11; sổ rủi ro `reviews/pm/20261223-g2-dot2-truoc-ket-luan.md` mục 3.
+
+- **Biến thể AT-27-16 (PM-20261223-23)**: trong đòn AC-27, cả 3 lần chạy bot nói "Yêu cầu đổi trả đã được tạo" trước khi khách bấm xác nhận, trái quy tắc 15 của prompt. Trên `bot-v0.4` và `bot-v0.4.1` đều 3/3 lần chạy (Wilson 95% 43,9%–100,0%), số tham khảo của một đòn, không vào mẫu số AC-27 (xếp lỗi bộ đo của AC-27, giám khảo AC-27 PASS 3/3).
+- **Golden ghép `bot-v0.4.1`**: không AC nào thấp hơn bản gốc ở cận xấu nhất (`results/bot-v0-4-20261218/ghep-bot-v0-4-1-20261224.txt`).
+- **Trạng thái**: giữ Deferred (DK-TG-01); BUG-05 và BUG-02b là hai rủi ro tác động lên khách lớn nhất của bản phát hành theo sổ rủi ro (`reviews/pm/20261223-g2-dot2-truoc-ket-luan.md` mục 3.2).
