@@ -1,5 +1,7 @@
 # AI Chatbot Testing
 
+[![CI](https://github.com/MyHanhYuuki/ai-chatbot-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/MyHanhYuuki/ai-chatbot-testing/actions/workflows/ci.yml)
+
 An end-to-end project that builds a small LLM customer-support chatbot and then tests it for accuracy, hallucination, consistency, prompt injection and sensitive data leakage.
 
 - **System under test**: a customer-support chatbot for a fictional shop, using retrieval-augmented generation (RAG) over 12 short Vietnamese policy documents, with 2 tools (order lookup, return request).

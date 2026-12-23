@@ -57,8 +57,8 @@ def check_opening(lines: list[str]) -> str | None:
     if i >= len(lines) or not lines[i].startswith("# "):
         return "không bắt đầu bằng '# Tiêu đề'"
     i += 1
-    while i < len(lines) and not lines[i].strip():
-        i += 1
+    while i < len(lines) and (not lines[i].strip() or lines[i].startswith("[![")):
+        i += 1  # bỏ qua dòng trống và dòng huy hiệu (badge) ngay dưới tiêu đề
     if i >= len(lines) or lines[i].startswith(("-", "#", "|", ">")):
         return "thiếu câu mô tả ngay sau tiêu đề"
     i += 1
