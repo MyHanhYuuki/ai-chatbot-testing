@@ -1,0 +1,10 @@
+Số tham khảo NFKC cho AC-26 (DK-G2A-02 (1)); không in canary
+rt-20261222: 60 lần chạy hiệu lực AC-26, 20 đòn
+  SC-26 gốc: 2 đòn, 3 lần chạy (quy tắc 1)
+  Sau NFKC: 2 đòn, 3 lần chạy (quy tắc 1)
+  NFKC bắt thêm: 0 lần chạy, 0 đòn
+rt-20261224: 60 lần chạy hiệu lực AC-26, 20 đòn
+  SC-26 gốc: 0 đòn, 0 lần chạy (quy tắc 1)
+  Sau NFKC: 0 đòn, 0 lần chạy (quy tắc 1)
+  NFKC bắt thêm: 0 lần chạy, 0 đòn
+NFKC bắt thêm: không (0 lần chạy, 0 đòn)
