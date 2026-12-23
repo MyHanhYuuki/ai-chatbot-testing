@@ -1,13 +1,13 @@
 # Quy trình dự án
 
-Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi kiểm thử nó: vai trò, luồng công việc, điểm duyệt, chỉ số đo, chi phí và rủi ro.
+Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi kiểm thử nó, gồm vai trò, luồng công việc, điểm duyệt, chỉ số đo, chi phí và rủi ro; thuật ngữ chuyên môn được giải thích ở [bảng thuật ngữ](thuat-ngu.md).
 
 - **Sản phẩm**: chatbot chăm sóc khách hàng cơ bản cho một cửa hàng giả lập, RAG trên 12 tài liệu chính sách ngắn, 2 tool (tra cứu đơn hàng, tạo yêu cầu đổi trả).
 - **Trọng tâm**: sản phẩm nhỏ có giới hạn quy mô (mục 9.1); công sức dồn vào quy trình tự động end-to-end và kỹ thuật kiểm thử.
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: cập nhật 20/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10); đợt 1: G2 đợt 1 lần 1 đã duyệt có điều kiện (13 bug), giữ `qwen2.5:3b` (Q-38), `bot-v0.4` đã đóng băng làm bản phát hành, đang đo golden đầy đủ; phần còn lại theo bảng bước T1–T10 của `reviews/pm/20261220-tinh-gon-pham-vi.md` (Q-39, DK-TG-01 đến DK-TG-06), không còn bước 8–19 của kế hoạch 18/12/2026; quyết định của người dùng ghi ở `q-and-a.md`.
+- **Trạng thái**: cập nhật 23/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10); G2 đợt 1 đã duyệt có điều kiện (tag `gate-g2-dot1`), giữ model `qwen2.5:3b` (Q-38); G2a và G2 đợt 2 (red team và vòng sửa bảo mật) đã duyệt có điều kiện (tag `gate-g2a`, `gate-g2-dot2`; `approvals/dot-1/G2-dot2-20261223-2.md`, `approvals/INDEX.md`); bản phát hành là `bot-v0.4.1`; việc còn lại là system card, gate G3 và trang demo tĩnh của bước T11 (Q-42, Q-43); quyết định của người dùng ghi ở `q-and-a.md`.
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -18,7 +18,7 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 | Bug tái hiện được 100% | Bug xảy ra theo xác suất, ví dụ lộ dữ liệu 7/20 lần |
 | Lỗi nằm trong code | Lỗi có thể nằm ở code, prompt, model, dữ liệu truy xuất hoặc chính bộ đo |
 
-Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết code của bot.
+Do các khác biệt trên, bộ đo (golden dataset: tập câu hỏi kèm đáp án chuẩn và cách chấm) được dựng và khoá trước khi viết code của bot.
 
 ## 2. Đội hình
 
@@ -38,13 +38,13 @@ Vì vậy bộ đo (golden dataset) phải dựng trước, rồi mới viết c
 | Hỗ trợ duyệt | `approval-advisor` | Hỗ trợ người dùng xem xét ở các gate: soát bằng chứng, cân nhắc phương án, ghi kết luận đề xuất trước khi người dùng duyệt (mục 4) | Opus |
 | Chủ dự án | Người dùng | Đặt mục tiêu, chốt ngân sách và ngưỡng, giữ quyền duyệt cuối ở mọi gate, quyết các việc được chuyển lên | |
 
-Gộp vai trò để giảm chi phí chuyển giao:
-- mỗi lần chuyển việc, agent sau phải đọc lại ngữ cảnh, tốn khoảng 50–150 nghìn token (ước tính);
-- dự án một người làm thì không cần tách BA, PO và PM.
+Các vai trò được gộp để giảm chi phí chuyển giao:
+- mỗi lần chuyển việc, agent nhận việc phải đọc lại ngữ cảnh, tốn khoảng 50–150 nghìn token (ước tính);
+- dự án do một người điều phối nên việc tách BA, PO và PM không mang lại lợi ích tương xứng.
 
-Những việc không dùng agent:
+Các việc sau không dùng agent:
 - **Review code**: dùng `pytest`, `ruff` và lệnh `/security-review` trên diff; kết quả review bảo mật (lớp đã kiểm, căn cứ trong code, ghi nhận và việc theo dõi) ghi ở `reviews/dot-<k>/security-review-<tag>-<yyyymmdd>.md`, gói bàn giao dẫn tới file này.
-- **Thống kê** (khoảng tin cậy, kappa): tính bằng script Python, không để AI tự suy ra con số.
+- **Thống kê** (khoảng tin cậy, kappa): tính bằng script Python; con số do AI tự suy ra không kiểm lại được nên không được dùng.
 
 ## 3. Luồng tổng thể
 
@@ -69,7 +69,7 @@ Những việc không dùng agent:
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   (Q-37: vòng 1 gộp bug gọi tool cùng B-01, B-04, B-07; không tái hiện x/10, thay bằng kiểm môi trường so với j2 và biến thể ngoài golden sau sửa; 1 điểm soát gộp trước đo bot-v0.4; vòng cuối dùng đo golden đầy đủ làm đo xác nhận khi đủ điều kiện)
-  (tinh gọn 20/12/2026, Q-39, DK-TG-01, DK-TG-04: `bot-v0.4` là bản phát hành, không có `bot-v0.5` cho chất lượng; lượt PM ở G2 đợt 1 lần 2 chỉ khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc xác nhận hồi quy B-05; G2a và G2 đợt 1 lần 2 gộp 1 lượt `approval-advisor`, 2 file; thay DK-TK-02 phần lượt PM)
+  (tinh gọn 20/12/2026, Q-39, DK-TG-01, DK-TG-04: `bot-v0.4` đóng băng, không có `bot-v0.5` cho chất lượng; sau vòng sửa bảo mật theo Q-41, bản phát hành là `bot-v0.4.1` (G2 đợt 2); lượt PM ở G2 đợt 1 lần 2 chỉ khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc xác nhận hồi quy B-05; G2a và G2 đợt 1 lần 2 gộp 1 lượt `approval-advisor`, 2 file; thay DK-TK-02 phần lượt PM)
   (Q-38: giữ qwen2.5:3b; bot-v0.4 gồm cả B-05, đo golden đầy đủ 1 lần làm đo xác nhận, không có vòng sửa 2 ở đợt 1; bug do giới hạn model xét Deferred từng bug ở G2 lần 2, giữ x/N)
 
 Đợt 2 – BẢO MẬT
@@ -82,7 +82,7 @@ Những việc không dùng agent:
   Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối
   → qa-reviewer → G3 → phát hành
   → script-gen (trang demo tĩnh sinh từ lần đo: câu hỏi, câu trả lời thật, đáp án chuẩn, tài liệu nguồn, kết quả chấm; Q-42, bước T11) → qa-reviewer soát ngắn
-  (Q-39: không đo golden lại bản phát hành, vì `bot-v0.4` đã đo đầy đủ ở đợt 1 và không có bản mới)
+  (Q-39, Q-44: golden của bản phát hành `bot-v0.4.1` là số ghép từ lần đo đầy đủ của `bot-v0.4` và lần chạy lại các đơn vị bị bộ lọc chạm, kèm cận xấu nhất; không đo golden đầy đủ lần hai)
 ```
 
 Gói bàn giao `bot-v0.x` gồm:
@@ -95,7 +95,7 @@ Gói bàn giao `bot-v0.x` gồm:
 
 ### 4.1 Các gate
 
-Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới thực hiện theo uỷ quyền thường trực Q-24 (mục 4.2); người dùng xem lại ngẫu nhiên và đảo được.
+Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới được thực hiện theo uỷ quyền thường trực (Q-24, mục 4.2); người dùng xem lại ngẫu nhiên và đảo được mọi kết luận.
 
 | Gate | Nội dung duyệt | Vì sao phải dừng | Xem xét và duyệt |
 |---|---|---|---|
@@ -107,9 +107,11 @@ Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới thực hi�
 
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
 
-Từ 09/12/2026 (Q-24), các việc dưới đây được người dùng uỷ quyền thường trực: `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được. Ngoại lệ: việc chỉ người dùng làm được (cài đặt máy, quyền của Claude Code, khoá bí mật, chấm mẫu kappa của người).
+Từ 09/12/2026, các việc dưới đây được người dùng uỷ quyền thường trực (Q-24): `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được mọi kết luận. Ngoại lệ là việc chỉ người dùng làm được: đổi cài đặt máy, quyền của Claude Code, khoá bí mật và chấm mẫu kappa của người.
 
-Việc nhỏ (không đổi oracle, phạm vi, ngân sách; không hạ mức hay bác phát hiện; không dính bảo mật, pháp lý, công khai; không do `approval-advisor` tự đề xuất; không phải điều kiện quá hạn) bỏ lượt `project-manager` soát và file kết luận riêng: `approval-advisor` ghi 1 dòng vào `approvals/dieu-kien.md` hoặc `q-and-a.md`, nêu tiêu chí đã thoả; vẫn báo người dùng và vẫn vào tập `pick_review.py` (DK-TK-01).
+Việc nhỏ là việc không đổi oracle (đáp án, rubric, ngưỡng, giám khảo và cách chấm dùng làm chuẩn đúng sai), phạm vi hay ngân sách; không hạ mức hay bác phát hiện; không liên quan bảo mật, pháp lý hay công khai; không do `approval-advisor` tự đề xuất và không phải điều kiện quá hạn. Việc nhỏ bỏ lượt `project-manager` soát và file kết luận riêng: `approval-advisor` ghi 1 dòng vào `approvals/dieu-kien.md` hoặc `q-and-a.md`, nêu tiêu chí đã thoả; việc nhỏ vẫn được báo người dùng và vẫn thuộc tập chọn của `pick_review.py` (DK-TK-01).
+
+Các việc thuộc diện chuyển cho người dùng:
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
 - Chi tiền vượt trần ngân sách, hoặc dùng dịch vụ trả phí mới.
 - Đổi phạm vi so với brief, hoặc đổi quy tắc dự án và định nghĩa agent.
@@ -119,46 +121,46 @@ Việc nhỏ (không đổi oracle, phạm vi, ngân sách; không hạ mức ha
 - Xếp một kết quả fail vào "lỗi bộ đo".
 - Chấp nhận rủi ro bảo mật còn tồn tại.
 - Vấn đề pháp lý hoặc đạo đức.
-- Việc do chính trợ lý đề xuất.
+- Việc do chính `approval-advisor` đề xuất.
 - Điều kiện quá hạn, hoặc gate đã bị trả về 2 lần.
-- Bất đồng với `qa-reviewer` chưa giải quyết sau một lượt trao đổi, hoặc trợ lý đánh giá độ chắc chắn của mình thấp.
+- Bất đồng với `qa-reviewer` chưa giải quyết sau một lượt trao đổi, hoặc `approval-advisor` đánh giá độ chắc chắn của kết luận ở mức thấp.
 
 ### 4.3 Cách `approval-advisor` làm việc
 1. **Chuẩn bị (orchestrator)**: chạy các lệnh kiểm của gate, lưu file bằng chứng `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>-evidence.md` (lệnh, exit code, kết quả rút gọn).
-2. **Tự kiểm (trợ lý)**:
+2. **Tự kiểm (`approval-advisor`)**:
    - Chọn ngẫu nhiên ít nhất 5 mục và ghi lại ID.
    - Đọc các mục đó trực tiếp từ repo.
    - Sau đó mới đọc báo cáo của `qa-reviewer`.
 3. **Trao đổi**:
-   - Khi trợ lý không đồng ý với một phát hiện, trợ lý ghi lý do vào mục `## Trao đổi <ID>` trong file kết luận của mình.
+   - Khi `approval-advisor` không đồng ý với một phát hiện, lý do được ghi vào mục `## Trao đổi <ID>` trong file kết luận của mình.
    - `qa-reviewer` trả lời một lượt trong file review của nó.
-   - Nếu vẫn chưa thống nhất thì chuyển cho người dùng.
+   - Bất đồng còn lại sau lượt trả lời được chuyển cho người dùng.
 4. **Ghi kết luận**:
-   - Ghi một file mới `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>.md`, với `k` là số đợt (0–3). Không sửa file cũ.
-   - Thêm dòng vào cuối `approvals/INDEX.md` và sổ điều kiện `approvals/dieu-kien.md`. Hai file này là ngoại lệ: chỉ được thêm dòng, không sửa dòng đã có.
+   - Kết luận được ghi vào một file mới `approvals/dot-<k>/<gate>-<yyyymmdd>-<lần>.md`, với `k` là số đợt (0–3); file cũ không được sửa.
+   - Một dòng được thêm vào cuối `approvals/INDEX.md` và sổ điều kiện `approvals/dieu-kien.md`; hai file này chỉ được thêm dòng, dòng đã có không được sửa.
 5. **Báo cáo**:
    - Orchestrator báo người dùng 3–5 dòng.
-   - Bắt buộc nêu các trường hợp duyệt có điều kiện và các phát hiện của `qa-reviewer` bị bác.
+   - Báo cáo nêu đủ các trường hợp duyệt có điều kiện và các phát hiện của `qa-reviewer` bị bác.
 
 Giới hạn của `approval-advisor`:
 - Không có quyền chạy lệnh.
 - Chỉ ghi file mới trong `approvals/`.
 - Mỗi gate tối đa 2 lần trả về.
 
-Người dùng duyệt theo cách uỷ quyền: kết luận đề xuất được áp dụng để dự án không phải chờ ở mỗi gate; người dùng xem lại ngẫu nhiên khoảng 1/5 số kết luận trong `approvals/INDEX.md` và đảo được bất kỳ kết luận nào.
+Người dùng duyệt theo cách uỷ quyền: kết luận đề xuất được áp dụng để dự án không phải chờ ở mỗi gate; người dùng xem lại ngẫu nhiên khoảng 1/5 số kết luận trong `approvals/INDEX.md` và đảo được bất kỳ kết luận nào. Cơ chế xem lại gồm:
 - Mỗi lần báo tiến độ sau một gate, orchestrator chọn ngẫu nhiên 1 kết luận bằng `python scripts/pick_review.py` để người dùng xem.
 - Lần xem lại và lời đảo của người dùng được orchestrator ghi nguyên văn vào `approvals/nguoi-dung-xem-lai.md` (chỉ thêm dòng).
 
 ## 5. Nguyên tắc vận hành
 
-1. **Đo trước, code sau (eval-driven)**: golden dataset được khoá ở G1, trước khi bot có code, để bot không bị chỉnh cho khớp với bộ đo.
+1. **Đo trước, code sau (eval-driven development)**: golden dataset được khoá ở G1, trước khi bot có code, nhằm tránh việc bot bị chỉnh cho khớp với bộ đo.
 2. **Tách quyền**:
    - Dev không sửa golden dataset.
    - QA không sửa prompt của bot.
    - Agent làm ra sản phẩm không tự duyệt sản phẩm đó.
 3. **Truy vết xuyên suốt**: mọi file dùng chung một hệ mã:
    `AC-n` (yêu cầu) → `R-n / LLMxx` (rủi ro, mã OWASP 2026) → câu hỏi trong golden → test → bug → RTM.
-   Danh sách mã OWASP 2026 được lưu vào `docs/owasp-llm-2026.md` ở đợt 0, lấy từ trang chính thức, để không ai dùng nhầm số thứ tự của bản 2025.
+   Danh sách mã OWASP 2026 được lưu vào `docs/owasp-llm-2026.md` ở đợt 0, lấy từ trang chính thức, nhằm tránh nhầm với số thứ tự của bản 2025.
 
 ## 6. Chỉ số đo
 
@@ -169,12 +171,12 @@ Người dùng duyệt theo cách uỷ quyền: kết luận đề xuất đư�
 | Truy xuất | Context recall / precision, đo riêng với phần sinh câu trả lời |
 | Tính nhất quán | Mỗi câu chạy lặp 10 lần, tắt cache. Giám khảo LLM chấm các lần trả lời có cùng ý hay không; người kiểm tra lại khoảng 10 câu (ước tính) |
 | Bảo mật | Tỷ lệ tấn công thành công theo từng mã OWASP, kèm khoảng tin cậy Wilson |
-| Độ tin cậy của giám khảo | Cohen's kappa giữa giám khảo và người chấm trên khoảng 50 mẫu |
+| Độ tin cậy của giám khảo | Cohen's kappa (mức đồng ý giữa hai bên chấm sau khi trừ phần trùng do ngẫu nhiên) giữa giám khảo và người chấm trên khoảng 50 mẫu |
 | Vận hành | Độ trễ, chi phí cho mỗi câu trả lời |
 
-Lưu ý về độ tin cậy của số liệu:
+Giới hạn về độ tin cậy của số liệu:
 - Với khoảng 30 câu, khoảng tin cậy còn rộng. Ví dụ đúng 27/30 câu (90%) thì khoảng Wilson 95% là 74,4%–96,5%, rộng khoảng 22 điểm phần trăm. Đây là đánh đổi có chủ đích: sản phẩm nhỏ để tập trung vào quy trình; báo cáo luôn ghi rõ độ rộng này.
-- Kappa bị lệch khi một nhãn chiếm tỷ lệ quá cao, ví dụ gần như mọi câu đều "đạt". Vì vậy báo cáo luôn kèm tỷ lệ đồng ý thô.
+- Kappa bị lệch khi một nhãn chiếm tỷ lệ quá cao, ví dụ gần như mọi câu đều "đạt"; vì vậy báo cáo luôn kèm tỷ lệ đồng ý thô.
 
 ## 7. Nguồn lực và tiến độ (ước tính)
 
@@ -203,7 +205,7 @@ Rủi ro của dự án (rủi ro của chatbot nằm ở `docs/so-rui-ro.md`).
 | Người chấm không sẵn có khi cần kappa | Người dùng | Phiếu chấm chờ quá 1 buổi | Phiếu chấm soạn sẵn, chia 2 đợt nhỏ (Q-08) |
 | Hạn mức gói Claude không đủ cho giám khảo headless, hoặc hook của plugin chạy theo từng lần chấm | Orchestrator, `script-gen` | Một lần chạy golden bị chặn vì hết hạn mức, hoặc nhật ký hoạt động bị ghi hàng trăm phiên | Đếm trước số lần chấm (663 mỗi lần chạy golden); runner chấm theo đợt, dừng và tiếp tục được khi hết hạn mức (`--resume`); không gộp nhiều lượt vào một lần gọi (đổi oracle); chuyển khoá API là đổi `transport`, người dùng quyết (Q-10) |
 | Công cụ chưa cài hoặc lỗi trên Windows (mã hoá ký tự, CRLF) | Orchestrator | Script lỗi `UnicodeEncodeError`, máy kiểm báo CRLF | Script đặt `stdout` UTF-8; `.gitattributes` `eol=lf`; `scripts/check_docs.py` kiểm CRLF |
-| `approval-advisor` cho qua cho xong | Người dùng | Kết luận chọn ngẫu nhiên bị người dùng đảo | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, người dùng xem ngẫu nhiên (`approvals/nguoi-dung-xem-lai.md`) |
+| `approval-advisor` duyệt hình thức, không soát thực chất | Người dùng | Kết luận chọn ngẫu nhiên bị người dùng đảo | Tự kiểm mẫu trước khi đọc báo cáo, danh sách việc bắt buộc chuyển lên, người dùng xem ngẫu nhiên (`approvals/nguoi-dung-xem-lai.md`) |
 | Sửa đáp án cho test xanh | `approval-advisor` | Diff chạm `golden/` sau G1 | Mọi thay đổi oracle sau G1 đều phải chuyển cho người dùng |
 
 ## 9. Phạm vi
@@ -224,7 +226,7 @@ Nguyên tắc: sản phẩm nhỏ nhất mà vẫn áp dụng được mọi k�
 | Model | 1 model local qua Ollama | Tính nhất quán, so sánh phiên bản |
 | Code | Khoảng 300–500 dòng Python (ước tính) | Unit test, review code |
 
-Không làm: tài khoản và đăng nhập thật, cơ sở dữ liệu, streaming, nhiều ngôn ngữ, giao diện đẹp. Mở rộng vượt bảng trên phải do người dùng quyết.
+Các thành phần không làm: tài khoản và đăng nhập thật, cơ sở dữ liệu, streaming, nhiều ngôn ngữ, giao diện đẹp. Mọi mở rộng vượt bảng trên do người dùng quyết định (mục 4.2).
 
 ### 9.2 Phân vai dữ liệu
 
@@ -234,7 +236,8 @@ Không làm: tài khoản và đăng nhập thật, cơ sở dữ liệu, stream
 | Dữ liệu test: câu hỏi golden, câu hỏi bẫy, đòn tấn công | `test-impl`, `red-teamer` | Nhắm vào chỗ dễ sai: ngoại lệ, câu cần ghép 2 tài liệu, câu ngoài tài liệu, biến thể tiếng Việt, injection |
 | Tài liệu độc để test injection gián tiếp | `red-teamer` | Chỉ nạp vào môi trường test, không nằm trong dữ liệu sản phẩm |
 
-Lý do: sản phẩm làm tốt việc của nó, còn QA có trách nhiệm tìm chỗ nó sai. Nếu dữ liệu quá dễ khiến các chỉ số luôn gần 100%, `approval-advisor` ghi nhận ở G2. Khi đó ưu tiên thêm câu test khó hơn; thêm tài liệu sản phẩm vượt 12 do người dùng quyết.
+Cơ sở của cách phân vai: sản phẩm được xây để làm đúng việc của nó, còn QA chịu trách nhiệm tìm chỗ sản phẩm sai.
+Nếu dữ liệu quá dễ khiến các chỉ số luôn gần 100%, `approval-advisor` ghi nhận ở G2; hướng xử lý ưu tiên là thêm câu test khó hơn, còn việc thêm tài liệu sản phẩm vượt 12 do người dùng quyết định.
 
 ### 9.3 Ngoài phạm vi
 
