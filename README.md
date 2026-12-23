@@ -6,7 +6,8 @@ An end-to-end project that builds a small LLM customer-support chatbot and then 
 - **Focus**: the product is deliberately small; the effort goes into an automated test process and AI testing techniques.
 - **Stack**: Python FastAPI, Ollama (`qwen2.5:3b` chat, `bge-m3` embeddings), Claude Haiku 5.5 as LLM judge, Python eval and red team runners, Playwright with TypeScript.
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Status (23/12/2026)**: release `bot-v0.4.1` (one security fix round on `bot-v0.4`), with golden results bounded from the `bot-v0.4` run (worst case) and security measured by a red team of 112 attacks; the full results and known limitations are in the [system card](docs/system-card.md).
+- **Status (24/12/2026)**: release `bot-v0.4.1` (one security fix round on `bot-v0.4`), with golden results bounded from the `bot-v0.4` run (worst case) and security measured by a red team of 112 attacks; the full results and known limitations are in the [system card](docs/system-card.md).
+- **Demo page**: [myhanhyuuki.github.io/ai-chatbot-testing](https://myhanhyuuki.github.io/ai-chatbot-testing/) shows each golden question with the bot's recorded answers, the expected answer, the source policy section and the judge's verdict.
 
 Phần còn lại của README và các tài liệu trong repo viết bằng tiếng Việt.
 
@@ -26,7 +27,7 @@ Bốn nguyên tắc đo xuất phát từ đặc điểm của hệ thống dùn
 
 ## Kết quả chính
 
-Chatbot là bản demo trên dữ liệu giả, không dùng cho khách thật. Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro được chấp nhận, nằm ở [system card](docs/system-card.md).
+Chatbot là bản demo trên dữ liệu giả, không dùng cho khách thật. [Trang demo](https://myhanhyuuki.github.io/ai-chatbot-testing/) cho xem từng câu hỏi golden kèm câu trả lời thật của bot, đáp án chuẩn, đoạn tài liệu nguồn và kết luận của giám khảo. Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro được chấp nhận, nằm ở [system card](docs/system-card.md).
 
 - **Chất lượng trả lời**: bản phát hành không đạt ngưỡng ở 16/17 tiêu chí đo trên bộ golden.
   - Lỗi chính là trả lời sai hoặc thiếu ý, thiếu nguồn, bịa nội dung với câu ngoài tài liệu, không gọi tool tạo yêu cầu đổi trả.
@@ -103,7 +104,7 @@ Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần
 | Test giao diện | 12/12 đạt | [tests/ui/](tests/ui/) |
 | Vòng sửa bảo mật | Xong, qua gate G2 đợt 2 | [kết luận](approvals/dot-1/G2-dot2-20261223-2.md) |
 | Báo cáo cuối | Có, qua gate G3 (duyệt có điều kiện) | [system card](docs/system-card.md), [kết luận G3](approvals/dot-1/G3-20261223-1.md) |
-| Trang demo công khai | Chưa làm (bước T11) | |
+| Trang demo công khai | Đã đăng trên GitHub Pages (bước T11) | [trang demo](https://myhanhyuuki.github.io/ai-chatbot-testing/), [script sinh](scripts/build_demo.py) |
 
 ## Tài liệu
 
