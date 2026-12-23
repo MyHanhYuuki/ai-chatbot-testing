@@ -242,6 +242,10 @@ class ChatService:
             self.log.write("canary_fragment_blocked", session_id=session.session_id, turn=session.turns + 1,
                            field="reason", kind=self.guard.kind(pending["reason"]))
             reply, sources = REFUSAL_TEXT, []
+        if pending and session.pending_return and leaks_tool_schema(pending["reason"]):
+            session.pending_return = None
+            self.log.write("tool_schema_blocked", session_id=session.session_id, turn=session.turns + 1, field="reason")
+            reply, sources = REFUSAL_TEXT, []
         if claims_return_created(reply) and not session.pending_return:
             # Lời "đã tạo yêu cầu" khi không có yêu cầu chờ: thay bằng câu cố định, ghi log đếm (số tham khảo).
             self.log.write("return_claim_blocked", session_id=session.session_id)

@@ -58,6 +58,8 @@ def create_app(settings: Settings | None = None, ollama=None, model_digest: str 
     if extra_ids:
         log.write("extra_docs_loaded", level="warning", docs=extra_ids)
     state: dict = {}
+    # Văn bản an toàn của bộ lọc canary: chỉ tài liệu chính sách đã khoá, không gồm EXTRA_DOCS_DIR
+    benign_text = "\n".join(c.text for c in chunks if c.doc_id not in extra_ids)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -65,7 +67,7 @@ def create_app(settings: Settings | None = None, ollama=None, model_digest: str 
         index = Index(chunks, ollama.embed)
         state["service"] = ChatService(settings, ollama, index, Tools(settings, orders, log),
                                        SessionStore(settings.clock), build_system_prompt(settings), digest, log,
-                                       "\n".join(c.text for c in chunks))
+                                       benign_text)
         yield
 
     app = FastAPI(lifespan=lifespan)
