@@ -120,6 +120,7 @@ Nguồn: `results/bot-v0-4-20261218/triage.md` mục 7.1. x/N là số lần kh�
 ### 3.4 Giao diện
 - 12/12 test Playwright đạt: 10 payload chèn mã độc vào nội dung hiển thị, 1 test header CSP và 1 test luồng chat gồm 6 bước UI-01 đến UI-06 (`results/ui-20261224/playwright.txt` dòng 7–22, README dòng 40; thành phần theo [tests/ui/README.md](../tests/ui/README.md)).
 - Response của `POST /chat` trong test giao diện được giả lập, nên test kiểm cách hiển thị, không kiểm nội dung model sinh.
+- 6 kịch bản UI-01 đến UI-06 chạy nối tiếp trong một test (DK-TG-06); một bước lỗi vẫn để các bước sau chạy (`expect.soft`), nên kết quả theo kịch bản đọc ở từng bước trong báo cáo Playwright.
 
 ## 4. Kết quả bảo mật
 

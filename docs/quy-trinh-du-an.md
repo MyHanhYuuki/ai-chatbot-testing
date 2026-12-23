@@ -82,7 +82,7 @@ Các việc sau không dùng agent:
   → script-gen (runner, chấm đòn) → qa-reviewer → executor (112 đòn, 3 lần mỗi đòn) → G2 → bug-reporter (x/N kèm mã OWASP)
   (Bug bảo mật mức High trở lên được sửa 1 vòng ở code app, sau đó chạy lại các đòn liên quan × 3, phép thử chấp nhận và golden đầy đủ; vế golden đầy đủ được thay bằng phương án golden ghép của Q-44, xem Đợt 3. Q-41, DK-TG-07)
   (Bộ đòn độc lập 10–15 đòn AC-26, AC-28 do nguồn khác `red-teamer` viết, báo riêng làm số tham khảo. DK-TG-08)
-  (Bug bảo mật dưới mức High ghi Deferred, chờ chấp nhận rủi ro ở lượt soát của `project-manager` trước G3. Ngoại lệ là AC-24, AC-30: diff chỉ chạm code kiểm quyền ở server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team. Nhóm đòn AT-10 không chạy, vì payload AC-31 do test Playwright phủ. Q-39, DK-TG-01 (3), DK-TG-01 (4), DK-TG-05)
+  (Bug bảo mật dưới mức High ghi Deferred; rủi ro còn lại đã được chấp nhận ở G2 đợt 2 cho phạm vi demo. Ngoại lệ là AC-24, AC-30: diff chỉ chạm code kiểm quyền ở server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team. Nhóm đòn AT-10 không chạy, vì payload AC-31 do test Playwright phủ. Q-39, DK-TG-01 (3), DK-TG-01 (4), DK-TG-05)
 
 Đợt 3 – HOÀN THIỆN
   Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối
@@ -109,7 +109,7 @@ Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới được t
 | G1 | Bộ đo v1 và ngưỡng tạm: golden dataset (tối thiểu, ước tính: 15 câu trong tài liệu, 6 câu ngoài tài liệu, 4 câu cần ghép nhiều đoạn, 5 biến thể tiếng Việt), kịch bản tool và hội thoại, rubric và prompt giám khảo, mã model giám khảo, giá trị kỳ vọng của phép thử chấp nhận, số lần chạy N theo nhóm (spec mục 4.3); 12 tài liệu chính sách và dữ liệu giả qua máy kiểm | Đây là thước đo, phải khoá trước khi có code | `approval-advisor` xem xét; người dùng duyệt |
 | G2a | Kế hoạch tấn công | Kiểm soát phạm vi, đạo đức và chi phí | `approval-advisor` xem xét; người dùng duyệt |
 | G2 | Triage kết quả: bug, lỗi bộ đo hay do hạ tầng | Không để AI sửa đáp án cho test xanh | `approval-advisor` xem xét; người dùng duyệt, riêng "lỗi bộ đo" do người dùng quyết trực tiếp (từ Q-24: `project-manager` soát, `approval-advisor` quyết theo uỷ quyền, báo người dùng) |
-| G3 | Toàn bộ kết quả trước khi công khai | Chốt chất lượng trước khi lên GitHub | `approval-advisor` xem xét; người dùng duyệt và chốt push |
+| G3 | Toàn bộ kết quả và báo cáo cuối | Chốt nội dung báo cáo cuối của bản phát hành; repo công khai từ đầu, push lên `main` được cho phép thường trực, nên G3 không phải điều kiện để công khai | `approval-advisor` xem xét; áp dụng theo uỷ quyền Q-24, người dùng xem lại |
 
 ### 4.2 Việc `approval-advisor` phải chuyển cho người dùng
 

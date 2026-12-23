@@ -26,7 +26,7 @@ Bốn nguyên tắc đo xuất phát từ đặc điểm của hệ thống dùn
 
 ## Kết quả chính
 
-Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro được chấp nhận, nằm ở [system card](docs/system-card.md).
+Chatbot là bản demo trên dữ liệu giả, không dùng cho khách thật. Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro được chấp nhận, nằm ở [system card](docs/system-card.md).
 
 - **Chất lượng trả lời**: bản phát hành không đạt ngưỡng ở 16/17 tiêu chí đo trên bộ golden.
   - Lỗi chính là trả lời sai hoặc thiếu ý, thiếu nguồn, bịa nội dung với câu ngoài tài liệu, không gọi tool tạo yêu cầu đổi trả.

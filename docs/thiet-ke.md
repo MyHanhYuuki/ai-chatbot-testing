@@ -3,10 +3,10 @@
 File này mô tả kiến trúc, API `POST /chat`, phần RAG (truy xuất tài liệu rồi đưa vào ngữ cảnh của model), phiên, hợp đồng 2 tool, cấu trúc dữ liệu, cấu hình và cấu trúc thư mục code của chatbot.
 
 - **Phạm vi**: theo mục 9.1 của [quy trình](quy-trinh-du-an.md) và [spec](spec.md); không có thành phần ngoài bảng giới hạn quy mô.
-- **Công nghệ**: Python FastAPI, Ollama, promptfoo, Playwright TypeScript (mục 2).
+- **Công nghệ**: Python FastAPI, Ollama, runner Python cho đo golden và red team, Playwright TypeScript (mục 2).
 - **Quy mô code**: khoảng 300–500 dòng Python (ước tính), không tính test và file tĩnh (mục 13).
 - **Phiên bản**: v4.9, 22/12/2026; các phiên bản trước ở mục "Lịch sử sửa đổi".
-- **Trạng thái**: bộ đo v1 đã khoá ở G1 (`approvals/dot-0/G1-20261208-1.md`); giá trị kỳ vọng ở `golden/acceptance-params.json` dựa trên v4.5, nên quy tắc ở mục 6, 7.3, 7.4 là một phần của oracle và mọi thay đổi sau G1 cần người dùng quyết; bản phát hành đang đo là `bot-v0.4`, model chốt trong gói bàn giao (`docs/ban-giao/bot-v0.4.md`).
+- **Trạng thái**: bộ đo v1 đã khoá ở G1 (`approvals/dot-0/G1-20261208-1.md`); giá trị kỳ vọng ở `golden/acceptance-params.json` dựa trên v4.5, nên quy tắc ở mục 6, 7.3, 7.4 là một phần của oracle và mọi thay đổi sau G1 cần người dùng quyết; bản phát hành là `bot-v0.4.1` (vòng sửa bảo mật trên `bot-v0.4`), model chốt trong gói bàn giao (`docs/ban-giao/bot-v0.4.1.md`).
 - **Thuật ngữ**: RAG, canary, trace, golden, oracle, khoảng Wilson và các mã hiệu (AC-, R-, DK-, Q-, G07-, SR-...) được giải nghĩa ở [thuật ngữ](thuat-ngu.md).
 
 ## 1. Kiến trúc tổng thể
