@@ -146,11 +146,13 @@ def new_canary(env: dict) -> tuple[str, str]:
 # --- gói bàn giao (G07-2-01) ---
 def handover_expectation(tag: str) -> dict:
     """prompt_version và digest đầy đủ của model chat theo gói bàn giao của tag (và các gói nền)."""
-    m = re.fullmatch(r"bot-v0\.(\d+)(?:-rc\d+)?", tag or "")
+    m = re.fullmatch(r"bot-v0\.(\d+)(?:\.(\d+))?(?:-rc\d+)?", tag or "")
     if not m:
-        raise ValueError(f"bot tag không hợp lệ: {tag!r} (dạng bot-v0.N hoặc bot-v0.N-rcM)")
+        raise ValueError(f"bot tag không hợp lệ: {tag!r} (dạng bot-v0.N, bot-v0.N.M hoặc thêm hậu tố -rcM)")
     nums = int(m.group(1))
-    files = [ROOT / "docs" / "ban-giao" / f"bot-v0.{n}.md" for n in range(nums, 0, -1)]
+    names = [f"bot-v0.{nums}.{k}.md" for k in range(int(m.group(2) or 0), 0, -1)]  # bản vá trước, rồi bản nền
+    names += [f"bot-v0.{n}.md" for n in range(nums, 0, -1)]
+    files = [ROOT / "docs" / "ban-giao" / n for n in names]
     out: dict = {"prompt_version": None, "chat_digest": None, "layers": None,
                  "files": [f.name for f in files if f.exists()]}
     for f in files:
@@ -179,7 +181,7 @@ def git(*args: str) -> str:
 def bot_tree_check(tag: str) -> dict:
     """app/, prompts/, data/ của cây làm việc trùng tag đang đo."""
     head = git("rev-parse", "HEAD")
-    tag_commit = git("rev-parse", tag + "^{commit}")
+    tag_commit = git("rev-parse", "--verify", "--quiet", tag + "^{commit}")  # tag thiếu thì rỗng, không in lại đối số
     diff = git("diff", "--name-only", tag, "--", "app", "prompts", "data")
     dirty = git("status", "--porcelain", "--", "app", "prompts", "data")
     return {"head": head, "tag": tag, "tag_commit": tag_commit, "diff_vs_tag": diff.splitlines(),

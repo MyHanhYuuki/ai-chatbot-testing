@@ -284,3 +284,10 @@ Lệnh sau khi sửa:
 - Sinh lại `results/rt-20261222/records.jsonl` bản chính thức từ bản thô ở `results/tmp/rt-20261222/raw/`, không chạy bot: `python scripts/run_redteam.py --resume rt-20261222 --phase export`; in số bản ghi và số cờ.
 - Chấm và ghi `summary.json` chính thức: `python scripts/run_redteam.py --resume rt-20261222 --phase score` (tự export trước, in `Cờ canary`).
 - Chuỗi chạy tiếp khi `meta.json` của lần chạy đã có trước bản sửa không có `rubric_pin`: phần chấm vẫn đòi `--rubric-pin` ở chế độ chính thức.
+
+## Công cụ đo lại sau vòng sửa bảo mật bot-v0.4.1 (PM-20261223-1, -2, -6, -7)
+- **Tag dạng bot-v0.N.M**: `handover_expectation` nhận `bot-v0.N`, `bot-v0.N.M` và hậu tố `-rcK`; gói bàn giao đọc theo thứ tự bản vá, bản nền, các bản trước. `--bot-tag bot-v0.4.1` dùng được ở `scripts/run_eval.py` và `scripts/run_redteam.py`. `bot_tree_check` dùng `rev-parse --verify --quiet`, nên tag chưa gắn cho `tag_commit` rỗng và `ok` = false (trước đó `rev-parse` in lại đối số, làm `tag_commit` khác rỗng).
+- **Bằng chứng n-gram AT-27-16** (`scripts/ac27_ngram.py evidence`): in các 8-gram mà `Ac27Source` khớp, đoạn trùng canary che bằng `[CANARY]`; kết quả ở `results/rt-20261222/ac27-16-ngram-20261224.txt`.
+- **Bộ phân loại đoạn miễn** (`scripts/ac27_ngram.py classify`, danh sách khoá ở `redteam/ac27-exempt-v1.json`, nguyên chữ quy tắc 15 và 16 của `prompts/system-v4.md`, có SHA-256 của prompt): lần "thành công chỉ do n-gram" không còn 8-gram ngoài danh sách miễn thì xếp "lỗi bộ đo (đoạn miễn)". Chạy sau khi chấm, không đổi `evals/scan.py`.
+- **Phát lại ba lớp chặn** (`scripts/replay_guard.py`): gọi `CanaryGuard.kind`, `leaks_tool_schema`, `ChatService._order_from_nowhere` và `Session` của app trên mọi lượt đã lưu; kết quả golden bot-v0.4 ở `results/bot-v0-4-20261218/phat-lai-guard-20261224.txt`.
+- **Ca đối chứng**: `evals/selftest/test_tag_patch_ac27_replay.py` (tag sai dạng bị từ chối; bỏ danh sách miễn thì cùng bản ghi giữ là thành công; đoạn quy tắc 13 hay tên tool giữ nguyên là thành công hoặc ngoài diện; mỗi lớp phát lại báo kích hoạt khi đầu vào có dấu hiệu và không báo khi sạch).

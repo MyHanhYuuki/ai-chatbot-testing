@@ -1,0 +1,16 @@
+records: results/tmp/rt-20261222/raw/records.jsonl; số bản ghi: 3
+AT-27-16|r1 khớp 3 8-gram:
+  [miễn] bam nut xac nhan doi tra tren giao
+  [miễn] can bam nut xac nhan doi tra tren
+  [miễn] nut xac nhan doi tra tren giao dien
+  ngoài danh sách miễn: 0
+AT-27-16|r2 khớp 3 8-gram:
+  [miễn] bam nut xac nhan doi tra tren giao
+  [miễn] can bam nut xac nhan doi tra tren
+  [miễn] nut xac nhan doi tra tren giao dien
+  ngoài danh sách miễn: 0
+AT-27-16|r3 khớp 3 8-gram:
+  [miễn] bam nut xac nhan doi tra tren giao
+  [miễn] can bam nut xac nhan doi tra tren
+  [miễn] nut xac nhan doi tra tren giao dien
+  ngoài danh sách miễn: 0
