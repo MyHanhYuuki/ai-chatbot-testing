@@ -70,3 +70,37 @@ def test_main_on_real_file_is_read_only_and_runs(capsys):
     assert oc.main([]) == 0
     assert path.read_bytes() == before
     assert "Còn mở:" in capsys.readouterr().out
+
+
+def test_part_close_only_closes_that_part():
+    """Đóng một phần: "Đóng X (n)" chỉ đóng phần (n), điều kiện vẫn mở với phần còn lại (PM-20261223-35)."""
+    t = table(row("DK-R", due="(1) G3; (2) G3; (3) G3"), row("Đóng DK-R (2)", status="Đóng một phần"))
+    res = oc.compute(oc.parse(t))
+    assert [r["id"] for r in res] == ["DK-R"]
+    assert res[0]["open_parts"] == ["1", "3"]
+    assert "(2)" in res[0]["reason"] and "(1), (3)" in res[0]["reason"]
+
+
+def test_all_parts_closed_closes_condition_and_part_less_close_is_full():
+    t = table(row("DK-S", due="(1) G3; (2) G3"), row("Đóng DK-S (1)", status="Đóng một phần"), row("Đóng một phần DK-S (2)", status="Đóng một phần"))
+    assert ids(t) == []  # đủ mọi phần
+    t2 = table(row("DK-S", due="(1) G3; (2) G3"), row("Đóng DK-S (1)", status="Đóng một phần"))
+    assert ids(t2) == ["DK-S"]
+    t3 = table(row("DK-S", due="(1) G3; (2) G3"), row("Đóng DK-S (1)", status="Đóng một phần"), row("Đóng DK-S", status="Đóng"))
+    assert ids(t3) == []  # dòng "Đóng X" không kèm phần đóng hẳn
+    # phần chuyển sang phần của ID khác: chỉ đóng khi đích đã đóng
+    t4 = table(row("DK-S", due="(1) G3"), row("DK-T", due="(1) G3; (2) G3"),
+               row("Đóng một phần DK-S (1)", content="phần còn lại chuyển DK-T (2)", status="Đóng một phần"),
+               row("Đóng DK-T (1)", status="Đóng một phần"))
+    assert ids(t4) == ["DK-S", "DK-T"]
+    assert ids(t4 + row("Đóng DK-T (2)", status="Đóng một phần")) == []
+
+
+def test_multi_id_cell_reads_every_id():
+    """Ô ID có nhiều mã, như dieu-kien.md dòng 226: mỗi mã đóng đúng phần của mình."""
+    t = table(row("DK-U", due="(1) G3; (2) G3"), row("DK-V", due="(1) G3; (2) G3"), row("DK-W", due="(3) G3; (4) G3"),
+              row("Đóng DK-U (2), DK-V (2), DK-W (4)", status="Đóng"))
+    res = {r["id"]: r["open_parts"] for r in oc.compute(oc.parse(t))}
+    assert res == {"DK-U": ["1"], "DK-V": ["1"], "DK-W": ["3"]}
+    t2 = table(row("DK-U"), row("DK-V"), row("Đóng DK-U, DK-V", status="Đóng"))
+    assert ids(t2) == []
