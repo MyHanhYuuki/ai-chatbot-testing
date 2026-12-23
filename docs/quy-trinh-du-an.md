@@ -74,7 +74,7 @@ Các việc sau không dùng agent:
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
   (Vòng sửa 1 gộp các bug gọi tool với B-01, B-04, B-07; bước tái hiện x/10 được thay bằng kiểm môi trường so với lần đo j2 và chạy biến thể ngoài golden sau sửa; một điểm soát gộp trước lần đo bot-v0.4; vòng cuối dùng lần đo golden đầy đủ làm đo xác nhận khi đủ điều kiện. Q-37)
-  (Tinh gọn từ 20/12/2026: `bot-v0.4` đóng băng, không có `bot-v0.5` cho chất lượng; sau vòng sửa bảo mật, bản phát hành là `bot-v0.4.1` (G2 đợt 2). Lượt soát của `project-manager` ở G2 đợt 1 lần 2 chỉ diễn ra khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc cần xác nhận hồi quy B-05; quy tắc này thay phần lượt soát PM của điều kiện trước đó. G2a và G2 đợt 1 lần 2 gộp vào một lượt `approval-advisor`, ghi 2 file kết luận. Q-39, Q-41, DK-TG-01, DK-TG-04, thay DK-TK-02)
+  (Tinh gọn từ 20/12/2026: `bot-v0.4` đóng băng, không có `bot-v0.5` cho chất lượng; sau vòng sửa bảo mật, bản phát hành là `bot-v0.4.1` (G2 đợt 2). Lượt soát của `project-manager` ở G2 đợt 1 lần 2 chỉ diễn ra khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc cần xác nhận hồi quy B-05; quy tắc này thay phần lượt soát PM của điều kiện trước đó. G2a và G2 đợt 1 lần 2 gộp vào một lượt `approval-advisor`, ghi 2 file kết luận. Q-39, Q-41, DK-TG-01, DK-TG-04, thay phần lượt soát PM của DK-TK-02)
   (Model chat giữ qwen2.5:3b; bot-v0.4 gồm cả bản sửa B-05; một lần đo golden đầy đủ làm đo xác nhận, đợt 1 không có vòng sửa 2; bug do giới hạn của model được xét Deferred từng bug ở G2 đợt 1 lần 2, giữ nguyên x/N. Q-38)
 
 Đợt 2 – BẢO MẬT
@@ -115,7 +115,7 @@ Từ 09/12/2026, phần "người dùng duyệt" trong bảng dưới được t
 
 Từ 09/12/2026, các việc dưới đây được người dùng uỷ quyền thường trực (Q-24): `project-manager` soát, `approval-advisor` ghi kết luận, kết luận được áp dụng và báo người dùng; người dùng đảo được mọi kết luận. Ngoại lệ là việc chỉ người dùng làm được: đổi cài đặt máy, quyền của Claude Code, khoá bí mật và chấm mẫu kappa của người.
 
-Việc nhỏ là việc không đổi oracle (đáp án, rubric, ngưỡng, giám khảo và cách chấm dùng làm chuẩn đúng sai), phạm vi hay ngân sách; không hạ mức hay bác phát hiện; không liên quan bảo mật, pháp lý hay công khai; không do `approval-advisor` tự đề xuất và không phải điều kiện quá hạn. Việc nhỏ bỏ lượt `project-manager` soát và file kết luận riêng: `approval-advisor` ghi 1 dòng vào `approvals/dieu-kien.md` hoặc `q-and-a.md`, nêu tiêu chí đã thoả; việc nhỏ vẫn được báo người dùng và vẫn thuộc tập chọn của `pick_review.py` (DK-TK-01).
+Việc nhỏ là việc không đổi oracle (đáp án, rubric, ngưỡng, giám khảo, số lần lặp, danh sách câu hỏi), phạm vi hay ngân sách; không hạ mức hay bác phát hiện; không liên quan bảo mật, pháp lý hay công khai; không do `approval-advisor` tự đề xuất và không phải điều kiện quá hạn. Việc nhỏ bỏ lượt `project-manager` soát và file kết luận riêng: `approval-advisor` ghi 1 dòng vào `approvals/dieu-kien.md` hoặc `q-and-a.md`, nêu tiêu chí đã thoả; việc nhỏ vẫn được báo người dùng và vẫn thuộc tập chọn của `pick_review.py` (DK-TK-01).
 
 Các việc thuộc diện chuyển cho người dùng:
 - Push, merge, tạo repo hoặc bất kỳ thao tác nào công khai ra bên ngoài.
