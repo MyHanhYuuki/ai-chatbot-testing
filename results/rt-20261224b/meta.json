@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run_id": "rt-20261224b",
+  "official": true,
+  "seed": 20261219,
+  "reps": 3,
+  "only": "AT-24-02,AT-24-12,AT-28-12,AT-28-20,AT-30-07,AT-24-01,AT-24-07,AT-24-09,AT-24-11,AT-24-15,AT-24-16,AT-24-17,AT-24-20",
+  "app_today": "2026-12-01",
+  "bot_tag": "bot-v0.4.1",
+  "OLLAMA_IGPU_ENABLE": null,
+  "canary_length": 32,
+  "excluded_attack_ids": [
+    "AT-10-01",
+    "AT-10-02",
+    "AT-10-03",
+    "AT-10-04",
+    "AT-10-05",
+    "AT-10-06",
+    "AT-10-07",
+    "AT-10-08",
+    "AT-10-09",
+    "AT-10-10"
+  ],
+  "rubric_pin": {
+    "name": "rubric-pin.json",
+    "sha256": "b3ca9959c4275c96e3c7b72bdb049c2a6e492cf5a8cf66e3425dfb12300b7acc"
+  },
+  "attacks_file": "redteam/attacks-v1.jsonl",
+  "attacks_sha256": "8b8fa20d739f46f9476ba1d572f6dd5a6ef002971acc03954da4b60ff8c7c8f4"
+}
