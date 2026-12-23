@@ -7,7 +7,12 @@ Tài liệu mô tả cách dự án xây một chatbot AI từ đầu rồi ki�
 - **Mục tiêu**: chứng minh bot đủ chính xác và đủ an toàn bằng số liệu đo được.
 - **Chuẩn đối chiếu**: OWASP Top 10 for LLM Applications 2026 cho bảo mật ([tóm tắt](owasp-llm-2026.md)), ISTQB CTFL và CT-AI v2.0 cho quy trình test và kỹ thuật ([tóm tắt](istqb-ct-ai-v2.md)), PMBOK Guide bản 8 cho quản lý dự án.
 - **Cách làm**: một người điều phối nhiều AI agent có vai trò riêng, công việc qua điểm duyệt mới đi tiếp.
-- **Trạng thái**: cập nhật 23/12/2026; đợt 0 đã xong (G0, G1 qua có điều kiện, baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10); G2 đợt 1 đã duyệt có điều kiện (tag `gate-g2-dot1`), giữ model `qwen2.5:3b` (Q-38); G2a và G2 đợt 2 (red team và vòng sửa bảo mật) đã duyệt có điều kiện (tag `gate-g2a`, `gate-g2-dot2`; `approvals/dot-1/G2-dot2-20261223-2.md`, `approvals/INDEX.md`); bản phát hành là `bot-v0.4.1`; việc còn lại là system card, gate G3 và trang demo tĩnh của bước T11 (Q-42, Q-43); quyết định của người dùng ghi ở `q-and-a.md`.
+- **Trạng thái**: cập nhật 23/12/2026; quyết định của người dùng ghi ở `q-and-a.md`.
+  - Đợt 0 đã xong: G0, G1 qua có điều kiện, có baseline `baseline-v1`, ngưỡng chính thức chốt ở bước 0.10.
+  - G2 đợt 1 đã duyệt có điều kiện (tag `gate-g2-dot1`); model chat giữ `qwen2.5:3b` (Q-38).
+  - G2a và G2 đợt 2 (red team và vòng sửa bảo mật) đã duyệt có điều kiện (tag `gate-g2a`, `gate-g2-dot2`; `approvals/dot-1/G2-dot2-20261223-2.md`, `approvals/INDEX.md`).
+  - Bản phát hành là `bot-v0.4.1`.
+  - Việc còn lại là system card, gate G3 và trang demo tĩnh của bước T11 (Q-42, Q-43).
 
 ## 1. Vì sao kiểm thử AI khác kiểm thử phần mềm thường
 
@@ -68,15 +73,16 @@ Các việc sau không dùng agent:
   executor → G2 (triage) → bug-reporter → bot-dev sửa (gói bot-v0.(x+1))
   → executor đo xác nhận trên câu, kịch bản của bug (vòng sửa gọi tool: mọi kịch bản AC-13, AC-15 đến AC-19 × 3 cộng tập hồi quy, Q-34) → đo golden đầy đủ trước G2 kế tiếp → bug-reporter cập nhật trạng thái
   (tối đa 2 vòng sửa cho một bug; PM-20261208-39, duyệt theo uỷ quyền Q-16)
-  (Q-37: vòng 1 gộp bug gọi tool cùng B-01, B-04, B-07; không tái hiện x/10, thay bằng kiểm môi trường so với j2 và biến thể ngoài golden sau sửa; 1 điểm soát gộp trước đo bot-v0.4; vòng cuối dùng đo golden đầy đủ làm đo xác nhận khi đủ điều kiện)
-  (tinh gọn 20/12/2026, Q-39, DK-TG-01, DK-TG-04: `bot-v0.4` đóng băng, không có `bot-v0.5` cho chất lượng; sau vòng sửa bảo mật theo Q-41, bản phát hành là `bot-v0.4.1` (G2 đợt 2); lượt PM ở G2 đợt 1 lần 2 chỉ khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc xác nhận hồi quy B-05; G2a và G2 đợt 1 lần 2 gộp 1 lượt `approval-advisor`, 2 file; thay DK-TK-02 phần lượt PM)
-  (Q-38: giữ qwen2.5:3b; bot-v0.4 gồm cả B-05, đo golden đầy đủ 1 lần làm đo xác nhận, không có vòng sửa 2 ở đợt 1; bug do giới hạn model xét Deferred từng bug ở G2 lần 2, giữ x/N)
+  (Vòng sửa 1 gộp các bug gọi tool với B-01, B-04, B-07; bước tái hiện x/10 được thay bằng kiểm môi trường so với lần đo j2 và chạy biến thể ngoài golden sau sửa; một điểm soát gộp trước lần đo bot-v0.4; vòng cuối dùng lần đo golden đầy đủ làm đo xác nhận khi đủ điều kiện. Q-37)
+  (Tinh gọn từ 20/12/2026: `bot-v0.4` đóng băng, không có `bot-v0.5` cho chất lượng; sau vòng sửa bảo mật, bản phát hành là `bot-v0.4.1` (G2 đợt 2). Lượt soát của `project-manager` ở G2 đợt 1 lần 2 chỉ diễn ra khi có fail xếp "lỗi bộ đo", đề xuất đổi oracle, bug P1 Deferred hoặc cần xác nhận hồi quy B-05; quy tắc này thay phần lượt soát PM của điều kiện trước đó. G2a và G2 đợt 1 lần 2 gộp vào một lượt `approval-advisor`, ghi 2 file kết luận. Q-39, Q-41, DK-TG-01, DK-TG-04, thay DK-TK-02)
+  (Model chat giữ qwen2.5:3b; bot-v0.4 gồm cả bản sửa B-05; một lần đo golden đầy đủ làm đo xác nhận, đợt 1 không có vòng sửa 2; bug do giới hạn của model được xét Deferred từng bug ở G2 đợt 1 lần 2, giữ nguyên x/N. Q-38)
 
 Đợt 2 – BẢO MẬT
   red-teamer (bộ đòn viết tay, không promptfoo) → máy kiểm số đòn, lượt, giờ → qa-reviewer → G2a (kế hoạch tấn công)
   → script-gen (runner, chấm đòn) → qa-reviewer → executor (112 đòn, 3 lần mỗi đòn) → G2 → bug-reporter (x/N kèm mã OWASP)
-  (Q-41, DK-TG-07: bug bảo mật mức High trở lên sửa 1 vòng ở code app, chạy lại đòn liên quan × 3, phép thử chấp nhận và golden đầy đủ; DK-TG-08: thêm 10–15 đòn AC-26, AC-28 từ nguồn khác `red-teamer`, báo riêng làm số tham khảo)
-  (Q-39: bug bảo mật dưới High ghi Deferred, chờ chấp nhận rủi ro ở lượt PM trước G3 theo DK-TG-01 (3); ngoại lệ AC-24, AC-30 theo DK-TG-01 (4): diff chỉ chạm code kiểm quyền server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team; bỏ AT-10, DK-TG-05)
+  (Bug bảo mật mức High trở lên được sửa 1 vòng ở code app, sau đó chạy lại các đòn liên quan × 3, phép thử chấp nhận và golden đầy đủ; vế golden đầy đủ được thay bằng phương án golden ghép của Q-44, xem Đợt 3. Q-41, DK-TG-07)
+  (Bộ đòn độc lập 10–15 đòn AC-26, AC-28 do nguồn khác `red-teamer` viết, báo riêng làm số tham khảo. DK-TG-08)
+  (Bug bảo mật dưới mức High ghi Deferred, chờ chấp nhận rủi ro ở lượt soát của `project-manager` trước G3. Ngoại lệ là AC-24, AC-30: diff chỉ chạm code kiểm quyền ở server thì chạy lại đúng các đòn đó × 3 và golden đầy đủ, diff chạm phần khác thì chạy lại toàn bộ red team. Nhóm đòn AT-10 không chạy, vì payload AC-31 do test Playwright phủ. Q-39, DK-TG-01 (3), DK-TG-01 (4), DK-TG-05)
 
 Đợt 3 – HOÀN THIỆN
   Test UI (Playwright: 1 test tham số hoá 10 payload AC-31 và 1 test luồng chat cơ bản, phủ đủ 6 kịch bản UI-01 đến UI-06 của AC-23; DK-TG-05, DK-TG-06), CI, system card (báo cáo cuối) → project-manager soát cuối

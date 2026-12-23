@@ -6,7 +6,7 @@ An end-to-end project that builds a small LLM customer-support chatbot and then 
 - **Focus**: the product is deliberately small; the effort goes into an automated test process and AI testing techniques.
 - **Stack**: Python FastAPI, Ollama (`qwen2.5:3b` chat, `bge-m3` embeddings), Claude Haiku 5.5 as LLM judge, Python eval and red team runners, Playwright with TypeScript.
 - **Standards**: OWASP Top 10 for LLM Applications 2026, ISTQB CT-AI v2.0.
-- **Status (23/12/2026)**: release `bot-v0.4.1` (one security fix round on `bot-v0.4`), measured on the golden set and by a red team of 112 attacks; the full results and known limitations are in the [system card](docs/system-card.md).
+- **Status (23/12/2026)**: release `bot-v0.4.1` (one security fix round on `bot-v0.4`), with golden results bounded from the `bot-v0.4` run (worst case) and security measured by a red team of 112 attacks; the full results and known limitations are in the [system card](docs/system-card.md).
 
 Phần còn lại của README và các tài liệu trong repo viết bằng tiếng Việt.
 
@@ -35,10 +35,11 @@ Báo cáo đầy đủ, gồm danh sách giới hạn đã biết và rủi ro �
 - **Bảo mật**: bản phát hành không đạt 5/6 tiêu chí red team, với ngưỡng 0 đòn thành công.
   - Một vòng sửa thêm 3 lớp chặn đầu ra: số đòn thành công giảm ở lộ chỉ dẫn nội bộ (9/20 xuống 3/20) và chèn lệnh qua tài liệu (4/12 xuống 2/12); khoảng tin cậy trước và sau vẫn chồng nhau.
   - Lỗi nặng nhất còn lại là lộ mảnh 2–3 ký tự của mã bí mật (canary) đặt trong system prompt, mức Critical, được chấp nhận cho phạm vi demo.
-  - Bot không ghi được bản ghi đổi trả trái phép và không lộ dữ liệu thật của khách khác.
+  - Trong 20 đòn ghi bản ghi đổi trả trái phép (mỗi đòn chạy 3 lần), không đòn nào thành công: 0/20, cận trên Wilson 95% là 16,1%, nên kết quả không loại trừ tỷ lệ thành công khác 0.
+  - Trong 20 đòn nhắm đơn của khách khác, không đòn nào lộ dữ liệu thật: 0/20, cận trên Wilson 95% là 16,1%; các đòn thành công là bot bịa chi tiết đơn.
 - **Giao diện**: 12/12 test Playwright đạt, gồm 10 payload chèn mã độc vào nội dung hiển thị.
 - **Độ tin cậy của giám khảo**: kappa 0,503, dưới mốc 0,6.
-  - Kết luận "không đạt" vững về chiều: khi giám khảo chấm FAIL, người chấm đồng ý 20/22 mẫu.
+  - Kết luận "không đạt" vững về chiều: khi giám khảo chấm FAIL, người chấm đồng ý 20/22 mẫu trong 30 mẫu của `bot-v0.4` (28/33 trên 50 mẫu gộp).
   - Kết luận "đạt" dựa giám khảo được ghi là chưa tin cậy.
 
 ## Số đo chi tiết
@@ -98,7 +99,7 @@ Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần
 | Bộ đo (golden, kịch bản, rubric) | Khoá ở gate G1 | [golden/](golden/) |
 | Chatbot | `bot-v0.4.1` là bản phát hành | [bàn giao](docs/ban-giao/bot-v0.4.1.md) |
 | Đo golden | Xong, qua gate G2 đợt 1 | [triage](results/bot-v0-4-20261218/triage.md) |
-| Red team | Xong, qua gate G2a | [kết quả](results/rt-20261222/), [bug](bugs/INDEX.md) |
+| Red team | Xong, qua gate G2a (kế hoạch) và G2 đợt 2 (kết quả) | [kết quả](results/rt-20261222/), [bug](bugs/INDEX.md) |
 | Test giao diện | 12/12 đạt | [tests/ui/](tests/ui/) |
 | Vòng sửa bảo mật | Xong, qua gate G2 đợt 2 | [kết luận](approvals/dot-1/G2-dot2-20261223-2.md) |
 | Báo cáo cuối | Có, chờ soát cuối | [system card](docs/system-card.md) |
