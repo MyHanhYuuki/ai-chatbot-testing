@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Cài phụ thuộc
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check app tests
+      - name: Pytest toàn repo
+        run: python -m pytest -q
+      - name: Pytest selftest bộ đo
+        run: python -m pytest evals/selftest -q
+      - name: Kiểm tài liệu
+        run: python scripts/check_docs.py
+      - name: Kiểm truy vết
+        run: python scripts/check_trace.py
