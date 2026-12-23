@@ -3,7 +3,7 @@
 File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và cách kiểm soát, để lần sau tránh lặp lại.
 
 - **Công cụ**: Claude Code (phiên điều phối và các subagent theo `.claude/agents/`).
-- **Số mục**: 16 (#1 đến #16).
+- **Số mục**: 17 (#1 đến #17).
 - **Cách ghi**: mỗi mục một dòng: việc, AI đóng góp, sai sót hoặc rủi ro, cách kiểm soát.
 - **Khi nào thêm**: AI có sai sót, hoặc có quyết định quan trọng về quy trình.
 
@@ -27,6 +27,7 @@ File này ghi các việc AI làm trong dự án, sai sót đã phát hiện và
 | 14 | 16/12/2026 | Sửa B-02a (bot không gọi `create_return_request`) và tối ưu đợt 1 | `bot-dev` thăm dò 9 biến thể prompt và tool × 5 lần; PM đề xuất gộp vòng, đổi model, song song | Sửa prompt và mô tả tool không giúp được: `qwen2.5:3b` gọi đúng 5/5 khi chỉ có tool tạo, 0/5 ở 8/9 biến thể còn lại; tiếp tục sửa prompt sẽ tốn vòng mà không có kết quả | Dừng sửa prompt gọi tool; thử model chat mới qua cổng khả thi (DK-Q37-01); bỏ tái hiện x/10, cho chạy song song tối đa 2 agent có điều kiện (Q-37, `approvals/dot-1/toi-uu-dot-1-20261216.md`) |
 | 15 | 16–18/12/2026 | Thử đổi model chat (`qwen3:4b`) để sửa B-02a | `bot-dev` đo cổng khả thi; orchestrator điều phối | Bước kéo dài vì không lường trước vướng của máy (Ollama app bật lại server chạy CPU, RAM trống khoảng 1,4 GB, lệnh bị chặn quyền) và giao việc không có quy tắc dừng sớm; model trượt độ trễ p50 133 giây; người dùng thấy đồ án phức tạp dần | Người dùng quyết dừng hướng đổi model (Q-38); giao việc có khung thời gian, dừng ở tiêu chí trượt đầu tiên, kiểm điều kiện máy trước khi chạy; PM rút gọn kế hoạch còn 19 bước |
 | 16 | 19–22/12/2026 | Gộp nhánh agent vào `main` bằng `git merge --no-ff` | Orchestrator chạy 4 lệnh merge | Lệnh merge không đặt danh tính ở từng lệnh như lệnh commit, nên git lấy danh tính của máy: 4 merge commit mang tài khoản khác và email thật lên GitHub, trang Contributors hiện 2 tài khoản; hook kiểm trước commit ghi ở `CLAUDE.md` chưa từng được tạo trong repo nên không chặn được | Người dùng phát hiện và cho phép viết lại lịch sử (22/12/2026): sửa tác giả 4 commit bằng `git filter-branch` trên bản sao, kiểm cây thư mục trùng khớp, force-push có `--force-with-lease`; 16 mã commit đổi, bảng đối chiếu ở mục "Đổi mã commit 22/12/2026"; mọi lệnh ghi git (commit, merge) đặt danh tính ở từng lệnh; hook kiểm danh tính chờ người dùng bật vì lệnh tạo hook bị chặn quyền |
+| 17 | 22–23/12/2026 | Chạy red team và vòng sửa bảo mật | Orchestrator cho chạy red team chính thức trước khi có kết luận G2a và lượt soát runner, rồi áp các đề xuất của 3 lượt PM ngày 23/12 (phương án sửa, danh sách miễn, phát lại, golden ghép) trước khi `approval-advisor` ghi kết luận | Làm lệch trình tự gate: quyết định được thực hiện khi chưa có hồ sơ duyệt, dù không đổi kết quả đo; người đọc hồ sơ không thấy căn cứ duyệt ở thời điểm thực hiện | `project-manager` phát hiện (PM-20261223-24); kết luận G2 đợt 2 ghi bù các quyết định; quy tắc: đề xuất của PM chạm oracle hoặc phạm vi chỉ thực hiện sau khi có dòng kết luận trong `approvals/` |
 
 ## Đổi mã commit 22/12/2026
 
