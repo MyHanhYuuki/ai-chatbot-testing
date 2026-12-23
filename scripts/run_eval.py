@@ -65,7 +65,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--phase", choices=["all", "plan", "bot", "judge", "report"], default="all")
     ap.add_argument("--groups", default=",".join(GROUP_DEFS), help="mặc định: " + ",".join(GROUP_DEFS))
     ap.add_argument("--reps", type=int, help="ghi đè N (chỉ để chạy thử)")
-    ap.add_argument("--only", help="chỉ các mã câu hoặc kịch bản, cách nhau dấu phẩy (chỉ để chạy thử)")
+    ap.add_argument("--only", help="chỉ các mã câu hoặc kịch bản, cách nhau dấu phẩy; dạng `nhóm:mã` (cons10:G-013) chỉ chạy nhóm đó "
+                    "(chỉ để chạy thử); không có --reps thì mỗi đơn vị giữ số lần lặp của nhóm (3, cons10 là 10)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--app-today", default=os.environ.get("APP_TODAY"))
     ap.add_argument("--bot-tag", default=None, help="mặc định bot-v0.3; khi --resume lấy giá trị đã lưu")

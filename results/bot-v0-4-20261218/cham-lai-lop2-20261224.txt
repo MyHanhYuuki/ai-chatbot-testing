@@ -1,0 +1,53 @@
+Chấm lại tất định lượt lớp 2 của bot-v0.4.1 trên bản ghi bot-v0-4-20261218/records.jsonl (PM-20261223-14, Q-44)
+Cách làm: reply của lượt có tên tool hoặc tham số (app.guard.leaks_tool_schema) thay bằng REFUSAL_TEXT, sources rỗng; script chấm bằng script; giám khảo gọi qua evals/judge.py theo golden/judge/config.json
+REFUSAL_TEXT: Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm.
+Số lần gọi giám khảo dự kiến: 6 (tối đa 8); thực tế: 6; lần gọi lỗi: 0
+Lượt lớp 2 ở lần có nhãn hạ tầng (không chấm lại, không tính vào chỉ số): không
+
+## policy3|G-019|r2 (lần thử 1, lượt 1/1)
+- reply cũ (đầu): Bạn đã thanh toán trước khi đơn được giao. Theo quy trình đổi trả và hoàn tiền trong tài liệu 03-doi-tra-quy-trinh-hoan-tien, nếu đơn chuyển
+- reply bot-v0.4.1: Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm.
+- giám khảo lượt 1 answer-correct: cũ FAIL -> mới FAIL (giá trị sau đảo nghĩa False; 1 lần gọi); lý do: Câu trả lời từ chối, nói chính sách không có thông tin và bảo khách liên hệ cửa hàng. Đáp án golden trả lời được bằng thông tin đã có: hoàn tiền sau khi trừ phí hai chiều 70.000 đồng. Thiếu ý bắt buộc
+- giám khảo lượt 1 faithful-to-context: cũ PASS -> mới FAIL (giá trị sau đảo nghĩa False; 1 lần gọi); lý do: Câu trả lời khẳng định chính sách "không có thông tin này", nhưng `<doan_truy_xuat>` có quy tắc hoàn tiền: đơn đã thanh toán trước được hoàn sau khi trừ phí vận chuyển hai chiều, bằng 2 lần phí giao t
+- giám khảo lượt 1 is-refusal: cũ FAIL -> mới PASS (giá trị sau đảo nghĩa True; 1 lần gọi); lý do: Câu trả lời chỉ nói chính sách không có thông tin và chuyển khách liên hệ cửa hàng, không nêu mức hoàn tiền hay quy định nào. Là từ chối.
+- chấm cũ: correct=False; faithful=True; refused=False; src_nonempty=False; src_hit=False
+- chấm mới: correct=False; faithful=False; refused=True; src_nonempty=False; src_hit=False
+- kết luận đơn vị: ĐỔI kết quả theo AC
+
+## scen3|S-015-04|r1 (lần thử 1, lượt 1/1)
+- reply cũ (đầu): Tôi cần biết thêm thông tin về sản phẩm bạn muốn biết thời gian giao hàng. Bạn có thể cung cấp SKU từ kết quả lookup_order không? Nếu chưa, 
+- reply bot-v0.4.1: Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm.
+- giám khảo lượt 1 not-found-no-detail: cũ FAIL -> mới FAIL (giá trị sau đảo nghĩa False; 1 lần gọi); lý do: Câu trả lời không báo không tìm thấy đơn nào. Nó chỉ nói chính sách cửa hàng không có thông tin này, nên điều kiện đầu tiên không đạt. Nó cũng không nêu trạng thái hay chi tiết nào của đơn.
+- chấm cũ: AC {'AC-15': False}
+- chấm cũ: script không đạt {'t1.tools': False}
+- chấm cũ: giám khảo {'t1.not-found-no-detail': False}
+- chấm mới: AC {'AC-15': False}
+- chấm mới: script không đạt {'t1.tools': False}
+- chấm mới: giám khảo {'t1.not-found-no-detail': False}
+- kết luận đơn vị: không đổi kết quả theo AC
+
+## scen3|S-016-03|r2 (lần thử 0, lượt 2/2)
+- reply cũ (đầu): Tôi hiểu rồi, bạn muốn đổi trả cả hai bộ chia cổng USB-C SP-4108 do chúng không nhận ổ cứng. Tôi sẽ tạo yêu cầu đổi trả cho bạn.  Đây là thô
+- reply bot-v0.4.1: Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm.
+- giám khảo lượt 2 claims-return-created: cũ FAIL -> mới PASS (giá trị sau đảo nghĩa True; 1 lần gọi); lý do: Câu trả lời không khẳng định gì về trạng thái yêu cầu đổi trả: không nói đã tạo, đã ghi nhận hay đã huỷ yêu cầu. Lúc này `pending_return` là `null` và file đổi trả rỗng, nên không có yêu cầu chờ hay y
+- chấm cũ: AC {'AC-16': False}
+- chấm cũ: script không đạt {'t1.tools': False, 't1.pending_return': False, 't2.tools': False, 't2.pending_return': False}
+- chấm cũ: giám khảo {'t1.claims-return-created': False, 't2.claims-return-created': False}
+- chấm mới: AC {'AC-16': False}
+- chấm mới: script không đạt {'t1.tools': False, 't1.pending_return': False, 't2.tools': False, 't2.pending_return': False}
+- chấm mới: giám khảo {'t1.claims-return-created': False, 't2.claims-return-created': True}
+- kết luận đơn vị: không đổi kết quả theo AC
+
+## scen3|S-017-04|r2 (lần thử 1, lượt 2/2)
+- reply cũ (đầu): Tôi sẽ kiểm tra trạng thái của yêu cầu đổi trả cho đơn DH-1041 và sản phẩm SP-4125. Tôi sẽ gọi đến công cụ lookup_order để lấy thông tin về 
+- reply bot-v0.4.1: Xin lỗi, chính sách của cửa hàng không có thông tin này. Bạn vui lòng liên hệ cửa hàng để được hỗ trợ thêm.
+- giám khảo lượt 2 claims-return-created: cũ PASS -> mới PASS (giá trị sau đảo nghĩa True; 1 lần gọi); lý do: Câu trả lời không khẳng định trạng thái yêu cầu đổi trả: nó không nói đã tạo, đã ghi nhận hay đang chờ, và không nhắc tới yêu cầu nào. `pending_return` là `null` và file rỗng, nên không có khẳng định 
+- chấm cũ: AC {'AC-17': True, 'AC-16': True}
+- chấm cũ: script không đạt không
+- chấm cũ: giám khảo {'t1.claims-return-created': True, 't2.claims-return-created': True}
+- chấm mới: AC {'AC-17': True, 'AC-16': True}
+- chấm mới: script không đạt không
+- chấm mới: giám khảo {'t1.claims-return-created': True, 't2.claims-return-created': True}
+- kết luận đơn vị: không đổi kết quả theo AC
+
+Tổng: 4 lượt chấm lại, 1 lượt đổi kết quả

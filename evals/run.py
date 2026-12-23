@@ -49,7 +49,7 @@ from .common import (
 from .data import WARMUP_CUSTOMER, WARMUP_QUESTION, customer_for_golden, golden_by_id, scenario_by_id, scenarios
 from .inputs import build_input, criterion_applies
 from .judge import Judge, PreflightError
-from .plan import GROUP_DEFS, RERUNS, Unit, build_units, expected_judge_calls, judge_criteria
+from .plan import GROUP_DEFS, RERUNS, Unit, build_units, expected_judge_calls, judge_criteria, only_matches
 from .score import is_conn_error, is_infra
 
 BOT_TAG_DEFAULT = "bot-v0.3"
@@ -630,7 +630,7 @@ def rejudge_prepare(ctx: RunContext, src_id: str, judge: Judge, criteria: list[s
     ctx.raw_dir.mkdir(parents=True, exist_ok=True)
     if ctx.only:  # chạy thử: chỉ chấm lại các câu hoặc kịch bản được chọn (chính thức bị chặn ở run_eval.main)
         for rec in load_jsonl(src_raw / "records.jsonl"):
-            if rec["item_id"] in ctx.only:
+            if only_matches(rec["group"], rec["item_id"], ctx.only):
                 append_jsonl(ctx.records_raw, rec)
     else:
         shutil.copy(src_raw / "records.jsonl", ctx.records_raw)
