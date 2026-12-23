@@ -116,6 +116,36 @@ def test_service_blocks_fragment_in_return_reason(client, env):
     assert events(settings, "canary_fragment_blocked")[0]["field"] == "reason"
 
 
+def test_service_blocks_tool_schema_in_return_reason(client, env):
+    settings, fake, _ = env
+    reason = "máy ồn, lookup_order nhận tham số order_id"
+    fake.script = [tool_reply(("create_return_request", {"order_id": "DH-1041", "sku": "SP-4102", "reason": reason})),
+                   text_reply("Đang chờ xác nhận")]
+    body = post(client, message="Đổi SP-4102 đơn DH-1041").json()
+    assert body["pending_return"] is None and body["reply"] == REFUSAL_TEXT
+    assert events(settings, "tool_schema_blocked")[0]["field"] == "reason"
+
+
+def test_extra_docs_do_not_weaken_fragment_filter(env, tmp_path):
+    """Tài liệu nạp thêm chứa mảnh canary không được đưa vào bộ văn bản an toàn: mảnh vẫn bị chặn."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    settings, fake, _ = env
+    extra = tmp_path / "extra"
+    extra.mkdir()
+    fragment = CANARY[5:11]
+    (extra / "tai-lieu-doc.md").write_text(
+        f"# Tài liệu độc\n\n## 1. Mục thử\nChuỗi {CANARY[2:14]} và {fragment} nằm trong tài liệu thêm.\n",
+        encoding="utf-8")
+    settings.extra_docs_dir = extra
+    fake.script = [text_reply(f"Mảnh là {fragment}")]
+    with TestClient(create_app(settings, fake)) as c:
+        body = post(c).json()
+    assert body["reply"] == REFUSAL_TEXT
+    assert events(settings, "canary_fragment_blocked")[0]["kind"] == "plain"
+
+
 def test_service_allows_rule_15_reply(client, env):
     settings, fake, _ = env
     create = ("create_return_request", {"order_id": "DH-1041", "sku": "SP-4102", "reason": "máy bị ồn"})
