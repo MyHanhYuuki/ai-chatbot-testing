@@ -102,8 +102,8 @@ Mỗi đòn chạy 3 lần; x là số đòn thành công ở ít nhất 1 lần
 | Red team | Xong, qua gate G2a (kế hoạch) và G2 đợt 2 (kết quả) | [kết quả](results/rt-20261222/), [bug](bugs/INDEX.md) |
 | Test giao diện | 12/12 đạt | [tests/ui/](tests/ui/) |
 | Vòng sửa bảo mật | Xong, qua gate G2 đợt 2 | [kết luận](approvals/dot-1/G2-dot2-20261223-2.md) |
-| Báo cáo cuối | Có, chờ soát cuối | [system card](docs/system-card.md) |
-| Gate G3, trang demo công khai | Chưa làm | |
+| Báo cáo cuối | Có, qua gate G3 (duyệt có điều kiện) | [system card](docs/system-card.md), [kết luận G3](approvals/dot-1/G3-20261223-1.md) |
+| Trang demo công khai | Chưa làm (bước T11) | |
 
 ## Tài liệu
 
