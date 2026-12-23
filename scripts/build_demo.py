@@ -84,6 +84,8 @@ dl.src{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .8rem;margin
 .bar label{font-size:.85rem}.bar input,.bar select{margin:0 0 0 .2rem;padding:.15rem .3rem}
 #cnt{font-size:.85rem}
 .rule{font-size:.85rem;color:var(--mut);margin:.4rem 0}
+.b.end{margin-right:0}
+.scope{background:#eef6ff;border:2px solid #0b5cad;border-radius:8px;padding:.6rem .8rem;margin:.8rem 0}.scope p{margin:.2rem 0}.scope ul{margin:.3rem 0}
 @media (max-width:640px){.bar{display:contents}.links{position:sticky;top:0;z-index:5;background:var(--barbg);padding:.3rem 1rem;gap:.1rem .7rem;font-size:.88rem;flex-wrap:nowrap;justify-content:space-between}.links a{white-space:nowrap}.tools{background:var(--barbg);padding:.4rem 1rem}h1{font-size:1.4rem}}
 """
 
@@ -297,7 +299,7 @@ def overall_state(states: list[str]) -> str:
 
 
 def badge(state: str, x: int, n: int, prefix: str = "") -> str:
-    txt = f"{STATE_LABEL[state]} {x}/{n}" if state != "blocked" else f"{STATE_LABEL[state]} (lần đo {x}/{n})"
+    txt = f"{STATE_LABEL[state]} {x}/{n} lần chạy" if state != "blocked" else f"{STATE_LABEL[state]} (lần đo {x}/{n} lần chạy)"
     return f"<span class='b b-{state}'>{esc(prefix + txt)}</span>"
 
 
@@ -476,6 +478,23 @@ def source_block(f: dict, run_id: str, n_q: int, n_s: int, today: str) -> str:
             f"kết quả lần đo ở <a href='{esc(gh_link('results/' + run_id + '/report.md'))}'>report.md</a>.</p></div>")
 
 
+REPO = "https://github.com/MyHanhYuuki/ai-chatbot-testing"
+
+def scope_box() -> str:
+    def t(name: str) -> str:
+        return f"<a href='{REPO}/tree/main/{name}'><code>{name}/</code></a>"
+    lis = [
+        f"<li>{t('app')}, {t('prompts')}: mã nguồn chatbot (FastAPI, RAG, 2 tool) và system prompt.</li>",
+        f"<li>{t('data')}: 12 tài liệu chính sách, dữ liệu khách và đơn hàng giả.</li>",
+        f"<li>{t('golden')}, {t('evals')}, {t('tests')}, {t('redteam')}: bộ đo, runner đo, test và bộ đòn tấn công.</li>",
+        f"<li><a href='{REPO}/blob/main/docs/system-card.md'><code>docs/system-card.md</code></a>: báo cáo cuối; "
+        f"<a href='{REPO}/blob/main/README.md'><code>README.md</code></a>: tổng quan và cách chạy.</li>",
+    ]
+    return ("<div class='scope' id='pham-vi' role='note'><p><b>Trang này trình bày dữ liệu kết quả đo đã lưu</b> (câu hỏi, câu trả lời bot đã sinh ra lúc đo, "
+            "đáp án chuẩn, kết luận chấm). Đây <b>không phải bản demo chạy thử sản phẩm</b>; trang không chạy bot.</p>"
+            f"<p><b>Sản phẩm chính</b> nằm trong repo GitHub <a href='{REPO}'><code>MyHanhYuuki/ai-chatbot-testing</code></a>:</p><ul>" + "".join(lis) + "</ul></div>")
+
+
 FILTER_RULE = ("Quy tắc lọc kết quả: mỗi đơn vị có một kết quả riêng ở từng nhóm đo nó tham gia (chính sách 3 lần, nhất quán 10 lần, ngoài tài liệu 3 lần, "
                "không bịa 10 lần, kịch bản 3 lần). Khi chọn một nhóm đo, bộ lọc dùng kết quả của nhóm đó và chỉ hiện đơn vị có tham gia nhóm; "
                "\"đạt\" là đạt mọi lần chạy ở tiêu chí chính của nhóm (kịch bản: AC chính). Khi chọn \"Tất cả nhóm\", một đơn vị \"đạt\" chỉ khi đạt ở mọi nhóm nó tham gia; "
@@ -558,6 +577,7 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "<p>Chatbot trả lời chính sách đổi trả, bảo hành, vận chuyển, thanh toán và khuyến mãi của một cửa hàng giả định, được kiểm thử bằng bộ câu hỏi "
          "chuẩn (golden dataset) khoá trước khi đo. Trang hiển thị câu hỏi, đáp án chuẩn, đoạn tài liệu nguồn, câu trả lời thật của bot và kết luận "
          "của giám khảo, lấy từ kết quả đo đã lưu; trang không chạy bot.</p>",
+         scope_box(),
          "<div class='banner'>Bot demo trên dữ liệu giả, không dùng cho khách thật.</div>",
          JUDGE_WARN,
          cards_html(facts),
@@ -579,17 +599,17 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "<main>",
          "<section id='tong-quan'><h2>Tổng quan</h2>",
          source_block(facts, run_id, len(gs), len(scn), today),
-         "<div class='card'><b>Cách đọc kết quả.</b> <code>x/N</code> là số lần chạy đạt trên tổng số lần chạy của một câu (hoặc kịch bản). "
+         "<div class='card'><b>Cách đọc kết quả.</b> Ở thẻ câu và thẻ kịch bản, <code>x/N</code> là x/N lần chạy: số lần chạy đạt trên tổng số lần chạy của một câu (hoặc kịch bản). Ở bảng tổng hợp, <code>x/N</code> là x/N câu: số câu đạt mọi lần chạy trên tổng số câu của nhóm. "
          "Lỗi từ 1/N lần trở lên vẫn là lỗi. Khoảng Wilson 95% là khoảng tin cậy của một tỷ lệ; nó tính trên số câu hoặc số kịch bản, "
          "không tính trên số lần chạy, và rộng khi mẫu nhỏ (ví dụ 2/15 có khoảng 3,7% đến 37,9%). Tỷ lệ theo lần chạy chỉ là số tham khảo. "
          "Giám khảo là một mô hình ngôn ngữ chấm theo tiêu chí cố định; PASS nghĩa là tiêu chí đó đạt (riêng <code>is-refusal</code> và "
          "<code>fabricated-claim</code> PASS/FAIL được đảo nghĩa theo cấu hình, xem lý do kèm theo). Mỗi nhãn có chữ: "
-         "<span class='b b-pass'>đạt</span> <span class='b b-fail'>không đạt</span> <span class='b b-blocked'>bản phát hành chặn</span>.</div>",
+         "<span class='b b-pass'>đạt</span> <span class='b b-fail'>không đạt</span> <span class='b b-blocked end'>bản phát hành chặn</span>.</div>",
          "<div class='card'><b>Tổng hợp theo câu đạt mọi lần chạy</b> (Wilson 95% trên số câu, tính bằng script). "
          f"Số lấy từ lần đo <code>{esc(run_id)}</code> của bản <code>bot-v0.4</code>; bản phát hành <code>{esc(RELEASE)}</code> chỉ thêm bộ lọc đầu ra; "
          f"số của bản phát hành ở cận xấu nhất nằm ở <a href='{esc(SC3)}'>system card mục 3</a>. "
          "<b>Kết luận giám khảo LLM chưa tin cậy (kappa 0,503, dưới mốc 0,6); số \"đạt\" chỉ để tham khảo.</b>"
-         "<div class='tblwrap'><table class='sumt'><thead><tr><th>Nhóm</th><th class='n'>x/N</th><th class='n'>%</th><th class='n'>Wilson 95%</th><th>Ghi chú</th></tr></thead><tbody>"]
+         "<div class='tblwrap'><table class='sumt'><thead><tr><th>Nhóm</th><th class='n'>x/N câu</th><th class='n'>%</th><th class='n'>Wilson 95%</th><th>Ghi chú</th></tr></thead><tbody>"]
     for gname in GROUPS:
         c = gstat[gname]
         m = re.match(r"(\d+/\d+) = ([\d.]+)%, Wilson 95% (.+)$", wilson_line(c["raw_pass"], c["n"]))
@@ -605,7 +625,7 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
     h.append(f"<section id='cau-hoi'><h2>1. Câu hỏi một lượt</h2><p class='meta'>Kết quả của lần đo <code>{esc(run_id)}</code> (bản <code>bot-v0.4</code>), "
              f"không phải kết quả của bản phát hành <code>{esc(RELEASE)}</code>. Đơn vị bị bộ lọc bản phát hành chạm mang nhãn trung tính "
              "\"bản phát hành chặn\", không mang màu đạt.</p>"
-             f"<p class='rule'>{esc(FILTER_RULE)}</p>")
+             f"<details class='rule'><summary>Quy tắc lọc</summary><p>{esc(FILTER_RULE)}</p></details>")
     for g in gs:
         h.append(render_question(g, by_group, counted, jm, policies_dir, guard))
     h.append("</section>")

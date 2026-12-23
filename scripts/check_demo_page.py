@@ -20,7 +20,11 @@ RUN = "bot-v0-4-20261218"
 BASE_SIZE = 453475  # kích thước trang trước khi làm lại giao diện (b706c12~1)
 
 # Biểu thức lọc trong JS của trang (build_demo.JS); các đoạn này phải còn nguyên, nếu không mô phỏng `visible` không còn đại diện cho JS
-JS_PARTS = ("ga=gv?'data-r-'+gv:'data-result'", "(!k||a.getAttribute('data-cat')===k)", "(!gv||a.hasAttribute(ga))", "(!s||a.getAttribute(ga)===s)")
+JS_PARTS = (
+    "ga=gv?'data-r-'+gv:'data-result'",
+    "ok=(!k||a.getAttribute('data-cat')===k)&&(!gv||a.hasAttribute(ga))&&(!s||a.getAttribute(ga)===s)&&(!t||txt[i].indexOf(t)>=0)",
+    "tot[kind]++;a.hidden=!ok;",
+)
 GROUPS = ("policy3", "cons10", "ood3", "ood10")
 STATES = ("pass", "fail", "blocked")
 
@@ -68,6 +72,11 @@ def expected_overall(it: dict) -> str:
     return "blocked" if "blocked" in st else ("fail" if (not st or "fail" in st) else "pass")
 
 
+def filter_counts_cat(c: _Collect, cat: str) -> dict[tuple[str, str], int]:
+    """Như filter_counts nhưng kèm ô 'Loại câu' = cat (ca kết hợp loại câu với nhóm đo và kết quả)."""
+    return {(g, r): sum(1 for it in c.items if visible(it, cat, g, r)) for g in ("", *GROUPS, "scen3") for r in STATES}
+
+
 def filter_counts(c: _Collect) -> dict[tuple[str, str], int]:
     """(nhóm đo hoặc '' = tất cả nhóm, kết quả) -> số đơn vị hiện ra khi lọc theo đúng thuộc tính JS dùng."""
     return {(g, r): sum(1 for it in c.items if visible(it, "", g, r)) for g in ("", *GROUPS, "scen3") for r in STATES}
@@ -89,6 +98,16 @@ def check_filter(page: str, c: _Collect) -> list[str]:
             errs.append(f"nhóm {g}: tổng {tot} khác {s['data-n']}")
     if set(c.sums) != set(GROUPS):
         errs.append(f"khung tổng hợp có nhóm {sorted(c.sums)}, cần {list(GROUPS)}")
+    # ca kết hợp với "Loại câu": số hiện ra phải bằng số đếm độc lập theo thuộc tính của từng đơn vị
+    for cat in sorted({it.get("data-cat", "") for it in c.items}):
+        fcc = filter_counts_cat(c, cat)
+        for (g, r), n in fcc.items():
+            attr = f"data-r-{g}" if g else "data-result"
+            want = sum(1 for it in c.items if it.get("data-cat") == cat and (not g or f"data-r-{g}" in it) and it.get(attr) == r)
+            if n != want:
+                errs.append(f"loại câu {cat}, nhóm {g or 'tất cả'}, kết quả {r}: lọc ra {n}, đếm độc lập {want}")
+        if sum(n for (g, _r), n in fcc.items() if g == "") != sum(1 for it in c.items if it.get("data-cat") == cat):
+            errs.append(f"loại câu {cat}: tổng ba kết quả ở 'Tất cả nhóm' khác số đơn vị của loại")
     # 'Tất cả nhóm': mỗi đơn vị hiện đúng một lần, dưới kết quả gộp tính lại từ các nhóm của nó
     for it in c.items:
         want = expected_overall(it)

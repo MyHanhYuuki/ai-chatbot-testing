@@ -235,6 +235,14 @@ def test_check_demo_page_passes_and_fails_on_tamper():
     assert bad3 != page and any("G-005" in e for e in cd.check(bad3))  # data-result lệch khỏi các nhóm của nó
     bad4 = page.replace("ga=gv?'data-r-'+gv:'data-result'", "ga='data-result'", 1)
     assert bad4 != page and any("JS lọc" in e for e in cd.check(bad4))
+    # đối chứng QA-NT2-02: đổi && thành || trong biểu thức điều kiện lọc, hoặc bỏ câu gán hidden, thì phép kiểm phải fail
+    bad5 = page.replace("&&(!gv||a.hasAttribute(ga))&&", "||(!gv||a.hasAttribute(ga))&&", 1)
+    assert bad5 != page and any("JS lọc" in e for e in cd.check(bad5))
+    bad6 = page.replace("tot[kind]++;a.hidden=!ok;", "tot[kind]++;", 1)
+    assert bad6 != page and any("JS lọc" in e for e in cd.check(bad6))
+    # ca kết hợp "Loại câu": làm lệch data-cat của một câu thì số đếm độc lập theo loại phải lệch khung tổng hợp (qua đổi thuộc tính kết quả)
+    bad7 = re.sub(r"(id='G-025'[^>]*data-r-ood3=')pass'", r"\1fail'", page, count=1)
+    assert bad7 != page and any("G-025" in e or "ood3" in e for e in cd.check(bad7))
 
 
 def test_golden_threshold_count_from_source(tmp_path):
@@ -250,3 +258,20 @@ def test_golden_threshold_count_from_source(tmp_path):
 def test_page_size_within_10_percent_of_previous():
     page, _ = bd.build()
     assert len(page.encode("utf-8")) <= 453475 * 1.10
+
+
+@pytest.mark.skipif(not (ROOT / "results" / "bot-v0-4-20261218" / "records.jsonl").exists(), reason="không có kết quả đo")
+def test_scope_box_and_reading_units():
+    page, _ = bd.build()
+    head = page.split("<main>")[0]
+    assert head.index("id='pham-vi'") < head.index("class='banner'") and head.index("không chạy bot") < head.index("id='pham-vi'")
+    box = head[head.index("id='pham-vi'"):head.index("class='banner'")]
+    assert "không phải bản demo chạy thử sản phẩm" in box and "dữ liệu kết quả đo đã lưu" in box
+    base = "https://github.com/MyHanhYuuki/ai-chatbot-testing"
+    for d in ("app", "prompts", "data", "golden", "evals", "tests", "redteam"):
+        assert f"href='{base}/tree/main/{d}'" in box
+    assert f"{base}/blob/main/docs/system-card.md" in box and f"{base}/blob/main/README.md" in box and f"href='{base}'" in box
+    assert not bd.unsafe_markup(page)
+    assert "x/N lần chạy" in page and "x/N câu" in page and "lần chạy</span>" in page
+    assert "<details class='rule'><summary>Quy tắc lọc</summary>" in page
+    assert "chặn</span>." in page and "chặn </span>." not in page and "b-blocked end" in page
