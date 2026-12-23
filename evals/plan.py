@@ -41,13 +41,19 @@ def group_items(group: str) -> list[str]:
     raise KeyError(group)
 
 
+def only_matches(group: str, item: str, only: list[str] | None) -> bool:
+    """`--only`: mã câu hoặc kịch bản (mọi nhóm chứa nó) hoặc `nhóm:mã` (chỉ nhóm đó). Dạng `nhóm:mã` cần khi một câu nằm ở
+    nhiều nhóm (G-013 ở policy3 và cons10) mà chỉ muốn chạy lại một nhóm với đúng số lần lặp của nhóm đó."""
+    return not only or item in only or f"{group}:{item}" in only
+
+
 def build_units(groups: list[str], reps: int | None = None, only: list[str] | None = None) -> list[Unit]:
     units: list[Unit] = []
     for gname in groups:
         gd = GROUP_DEFS[gname]
         n = reps if reps is not None else gd["reps"]
         for item in group_items(gname):
-            if only and item not in only:
+            if not only_matches(gname, item, only):
                 continue
             for r in range(1, n + 1):
                 units.append(Unit(f"{gname}|{item}|r{r}", gname, item, r, gd["kind"]))
