@@ -112,3 +112,46 @@ def test_build_real_page_is_safe_and_complete():
     assert not bd.unsafe_markup(page)
     assert not re.search(r"\son[a-z]+=", page)
     assert "Content-Security-Policy" in page and "Bot demo trên dữ liệu giả, không dùng cho khách thật" in page
+
+
+def test_vn_decimal_comma():
+    assert bd.vn("2/15 = 13.3%, Wilson 95% 3.7%–37.9%") == "2/15 = 13,3%, Wilson 95% 3,7%–37,9%"
+    assert bd.vn("lần 1.5 sau 3. Câu") == "lần 1,5 sau 3. Câu"
+
+
+def test_is_refusal_in_doc_is_neutral_not_red():
+    jm = {("u", 0, 0, "is-refusal"): {"verdict": "FAIL", "reason": "Không phải từ chối"}}
+    inn = bd.render_judges(jm, "u", 0, 0, in_doc=True)
+    assert "class='NEU'" in inn and "class='FAIL'" not in inn and "không từ chối" in inn
+    out = bd.render_judges(jm, "u", 0, 0, in_doc=False)  # đối chứng: ngoài tài liệu vẫn tô theo kết luận
+    assert "class='FAIL'" in out
+    jm2 = {("u", 0, 0, "answer-correct"): {"verdict": "FAIL", "reason": "x"}}
+    assert "class='FAIL'" in bd.render_judges(jm2, "u", 0, 0, in_doc=True)  # tiêu chí khác không đổi màu
+
+
+def test_guard_hits_parsed_and_noted(tmp_path):
+    (tmp_path / bd.GUARD_FILE).write_text(
+        "  kích hoạt lớp 3 kind=order_from_nowhere tại scen3|S-014-05|r1#1\n"
+        "  kích hoạt lớp 2 kind=tool_schema tại policy3|G-019|r2#1\n"
+        "  kích hoạt lớp 3 kind=order_from_nowhere tại scen3|S-014-05|r3#1\n", encoding="utf-8")
+    hits = bd.load_guard_hits(tmp_path)
+    assert hits == {("scen3", "S-014-05"): [1, 3], ("policy3", "G-019"): [2]}
+    assert bd.load_guard_hits(tmp_path / "none") == {}
+    assert "bot-v0.4" in bd.guard_note([1]) and bd.guard_note([]) == ""
+
+
+@pytest.mark.skipif(not (ROOT / "results" / "bot-v0-4-20261218" / "records.jsonl").exists(), reason="không có kết quả đo")
+def test_real_page_new_sections():
+    page, _ = bd.build()
+    assert "0,503" in page and "chưa tin cậy" in page
+    assert page.index("0,503") < page.index("<h2>1.")  # câu cảnh báo nằm ở đầu trang
+    assert "của bản <code>bot-v0.4</code>" in page and "Thuật ngữ" in page
+    for t in ("in_doc", "out_of_doc", "variant", "multi_doc", "cận xấu nhất", "r1", "faithful-to-context", "fabricated-claim"):
+        assert t in page
+    assert page.count("sẽ chặn:") == 7  # 5 thẻ kịch bản (gộp các lần) + G-013 r8 + G-019 r2
+    for sid in ("S-013-02", "S-014-05", "S-015-04", "S-016-03", "S-017-04", "G-013", "G-019"):
+        i = page.index(f"{sid} <span class='tag'>")
+        assert "bị bộ lọc bản phát hành chạm" in page[i:i + 300]
+    assert not re.search(r"\d\.\d%", page.split("<h2>1.")[0])  # phần đầu trang chỉ dùng dấu phẩy
+    assert "class='FAIL'>FAIL</span> <code>is-refusal" not in page
+    assert "x/44" not in page and "11/44" not in page

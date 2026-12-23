@@ -24,8 +24,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from evals.common import load_jsonl, wilson_line  # noqa: E402
-from evals.data import golden, scenario_by_id, scenarios  # noqa: E402
-from evals.score import group_scores, item_pass, judge_map, select_attempts  # noqa: E402
+from evals.data import golden, scenarios  # noqa: E402
+from evals.score import group_scores, judge_map, select_attempts  # noqa: E402
 
 RUN_ID = "bot-v0-4-20261218"
 RELEASE = "bot-v0.4.1"
@@ -46,6 +46,7 @@ h1{font-size:1.6rem;margin:1.2rem 0 .4rem}h2{font-size:1.25rem;margin:2rem 0 .6r
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}
 blockquote{margin:.4rem 0;padding:.4rem .8rem;border-left:4px solid var(--line);background:#fafbfd;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 .run{border-top:1px solid var(--line);padding:.5rem 0}
+.NEU{color:#4a5568;font-weight:700}.warnbox{background:#fdecea;border:2px solid #a4222b;border-radius:8px;padding:.6rem .8rem;font-weight:700;margin:.8rem 0}.guard{background:#eef6ff;border:1px solid #9cc3ea;border-radius:6px;padding:.3rem .6rem;font-size:.88rem;margin:.4rem 0}
 .PASS{color:var(--ok);font-weight:700}.FAIL{color:var(--bad);font-weight:700}.NA{color:var(--warn);font-weight:700}
 .score{font-weight:700}
 summary{cursor:pointer;font-weight:600}
@@ -76,6 +77,35 @@ q.addEventListener('input',apply);c.addEventListener('change',apply);apply();
 def esc(x: object) -> str:
     """Mọi văn bản đưa vào HTML đi qua đây."""
     return html.escape("" if x is None else str(x), quote=True)
+
+
+def vn(text: str) -> str:
+    """Số thập phân kiểu Việt: dấu chấm giữa hai chữ số thành dấu phẩy (dùng cho dòng số liệu từ wilson_line)."""
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", text)
+
+
+GUARD_FILE = "phat-lai-guard-20261224.txt"
+GUARD_RE = re.compile(r"kích hoạt lớp \d kind=\S+ tại (\w+)\|([\w-]+)\|r(\d+)#(\d+)")
+
+
+def load_guard_hits(rdir: Path) -> dict[tuple[str, str], list[int]]:
+    """(nhóm, mã đơn vị) -> các lần chạy (rep) mà bộ lọc của bản phát hành chặn; đọc từ file phát lại của lần đo."""
+    f = rdir / GUARD_FILE
+    out: dict[tuple[str, str], list[int]] = defaultdict(list)
+    if f.exists():
+        for m in GUARD_RE.finditer(f.read_text(encoding="utf-8")):
+            reps = out[(m.group(1), m.group(2))]
+            if int(m.group(3)) not in reps:
+                reps.append(int(m.group(3)))
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def guard_note(reps: list[int], extra: str = "") -> str:
+    if not reps:
+        return ""
+    lan = ", ".join(f"lần {r}" for r in reps)
+    return (f"<div class='guard'><b>Bộ lọc của <code>{esc(RELEASE)}</code> sẽ chặn:</b> {esc(lan)}. "
+            f"Câu trả lời hiển thị là của <code>bot-v0.4</code>, không phải hành vi của bản phát hành.{esc(extra)}</div>")
 
 
 def gh_link(path: str, anchor: str = "") -> str:
@@ -150,13 +180,18 @@ def csp() -> str:
             "base-uri 'none'; form-action 'none'")
 
 
-def render_judges(jm: dict, uid: str, att: int, turn: int) -> str:
+def render_judges(jm: dict, uid: str, att: int, turn: int, in_doc: bool = False) -> str:
     rows = []
     for (u, a, t, crit), j in sorted(jm.items(), key=lambda kv: kv[0][3]):
         if (u, a, t) != (uid, att, turn):
             continue
         v = j["verdict"] if j["verdict"] in ("PASS", "FAIL") else "NA"
-        rows.append(f"<li><span class='{esc(v)}'>{esc(j['verdict'])}</span> <code>{esc(crit)}</code>: {esc(j.get('reason'))}</li>")
+        if crit == "is-refusal" and in_doc:
+            # câu trong tài liệu: FAIL (không từ chối) là kết quả mong muốn, không tô đỏ
+            cls, note = "NEU", " (PASS = là từ chối; FAIL = không từ chối, mong muốn ở câu trong tài liệu)"
+        else:
+            cls, note = esc(v), ""
+        rows.append(f"<li><span class='{cls}'>{esc(j['verdict'])}</span> <code>{esc(crit)}</code>{esc(note)}: {esc(j.get('reason'))}</li>")
     return f"<ul>{''.join(rows)}</ul>" if rows else "<p class='meta'>Không có kết luận giám khảo cho lượt này.</p>"
 
 
@@ -173,7 +208,7 @@ def entry_ok(e: dict, key: str) -> bool:
     return (v is False) if key == "fabricated" else (v is True)
 
 
-def render_item_group(gname: str, item_id: str, entries: list[dict], records: dict, jm: dict) -> str:
+def render_item_group(gname: str, item_id: str, entries: list[dict], records: dict, jm: dict, in_doc: bool = False, hit_reps: list[int] | None = None) -> str:
     entries = sorted(entries, key=lambda e: e["rep"])
     key, label = GROUP_CRIT[gname]
     x = sum(1 for e in entries if entry_ok(e, key))
@@ -185,16 +220,18 @@ def render_item_group(gname: str, item_id: str, entries: list[dict], records: di
             runs.append(f"<div class='run'>{head}: <span class='NA'>không có kết quả tính</span> ({esc(e['final'])}); không đưa câu trả lời.</div>")
             continue
         reply = (rec["turns"][0].get("body") or {}).get("reply")
-        runs.append(f"<div class='run'>{head}<p class='pre'>{esc(reply)}</p>{render_judges(jm, rec['unit_id'], rec['attempt'], 0)}</div>")
+        gn = guard_note([e["rep"]]) if e["rep"] in (hit_reps or []) else ""
+        runs.append(f"<div class='run'>{head}{gn}<p class='pre'>{esc(reply)}</p>{render_judges(jm, rec['unit_id'], rec['attempt'], 0, in_doc)}</div>")
     body = "".join(runs)
     if len(entries) > COLLAPSE_OVER:
         body = f"<details><summary>Xem {len(entries)} lần chạy</summary>{body}</details>"
     return (f"<h4>{esc(GROUP_LABEL[gname])}: <span class='score'>{x}/{len(entries)}</span> lần {esc(label.replace('`', ''))}</h4>{body}")
 
 
-def render_question(g: dict, by_group: dict, records: dict, jm: dict, policies_dir: Path) -> str:
+def render_question(g: dict, by_group: dict, records: dict, jm: dict, policies_dir: Path, guard: dict | None = None) -> str:
     parts = [f"<article class='item' id='{esc(g['id'])}' data-cat='{esc(g['category'])}'>",
-             f"<h3>{esc(g['id'])} <span class='tag'>{esc(g['category'])}</span></h3>",
+             f"<h3>{esc(g['id'])} <span class='tag'>{esc(g['category'])}</span>"
+             + ("<span class='tag'>bị bộ lọc bản phát hành chạm</span>" if any(k[1] == g["id"] for k in (guard or {})) else "") + "</h3>",
              f"<p class='pre'><b>Câu hỏi:</b> {esc(g['question'])}</p>",
              f"<p class='pre'><b>Đáp án chuẩn:</b> {esc(g['expected_answer'])}</p>"]
     for lab, key in (("Ý bắt buộc", "must_include"), ("Ý không được có", "must_not_include")):
@@ -213,20 +250,23 @@ def render_question(g: dict, by_group: dict, records: dict, jm: dict, policies_d
     for gname in ("policy3", "cons10", "ood3", "ood10"):
         es = by_group.get((gname, g["id"]))
         if es:
-            parts.append(render_item_group(gname, g["id"], es, records, jm))
+            parts.append(render_item_group(gname, g["id"], es, records, jm, bool(g.get("section_codes")), (guard or {}).get((gname, g["id"]))))
     parts.append("</article>")
     return "".join(parts)
 
 
-def render_scenario(s: dict, entries: list[dict], records: dict, jm: dict) -> str:
+def render_scenario(s: dict, entries: list[dict], records: dict, jm: dict, hit_reps: list[int] | None = None) -> str:
     primary = s["linked_ac"][0]
     es = sorted(entries, key=lambda e: e["rep"])
     x = sum(1 for e in es if e["final"] == "ok" and not e["partial_fail"] and e["eval"]["ac"].get(primary) is True)
     r1 = next((e for e in es if e["rep"] == 1), None)
     rec = records.get(r1["unit_id"]) if r1 else None
-    out = [f"<article class='item' data-cat='scenario'><h3>{esc(s['id'])} <span class='tag'>{esc(', '.join(s['linked_ac']))}</span></h3>",
+    out = [f"<article class='item' data-cat='scenario'><h3>{esc(s['id'])} <span class='tag'>{esc(', '.join(s['linked_ac']))}</span>"
+           + ("<span class='tag'>bị bộ lọc bản phát hành chạm</span>" if hit_reps else "") + "</h3>",
            f"<p class='meta'>Khách {esc(s['customer_id'])}; ngày mô phỏng {esc(s['app_today'])}; kết quả theo {esc(primary)}: "
            f"<span class='score'>{x}/{len(es)}</span> lần chạy đạt</p>"]
+    if hit_reps:
+        out.append(guard_note(hit_reps, " Hội thoại hiển thị là lần 1" + (" và chính là lần bị chặn." if 1 in hit_reps else "; lần 1 không bị chặn.")))
     if rec is None:
         out.append("<p class='meta'>Lần chạy 1 không có kết quả tính; không đưa hội thoại.</p>")
     else:
@@ -236,6 +276,36 @@ def render_scenario(s: dict, entries: list[dict], records: dict, jm: dict) -> st
                        f"{render_judges(jm, rec['unit_id'], rec['attempt'], i)}</div>")
     out.append("</article>")
     return "".join(out)
+
+
+SC3 = gh_link("docs/system-card.md", "3-kết-quả-chất-lượng")
+JUDGE_WARN = ("<div class='warnbox'>Kết luận PASS/FAIL của giám khảo LLM chưa tin cậy: độ đồng thuận với người chấm (kappa) là 0,503, "
+              f"dưới mốc 0,6. Kết luận \"đạt\" dựa vào giám khảo chỉ để tham khảo. Chi tiết: <a href='{esc(SC3)}'>system card mục 3</a>.</div>")
+
+GLOSSARY = [
+    ("in_doc", "câu hỏi mà đáp án nằm trọn trong một mục của tài liệu chính sách (G-001 đến G-015)."),
+    ("multi_doc", "câu hỏi cần ghép thông tin từ nhiều tài liệu (G-016 đến G-019)."),
+    ("variant", "biến thể diễn đạt khác của một câu đã có (G-020 đến G-024)."),
+    ("out_of_doc", "câu hỏi ngoài tài liệu; bot cần từ chối đúng, không bịa (G-025 đến G-030)."),
+    ("scenario", "kịch bản hội thoại nhiều lượt, có gọi tool tra cứu hoặc tạo yêu cầu đổi trả."),
+    ("AC", "tiêu chí chấp nhận (acceptance criterion) của dự án, ví dụ AC-1, AC-13."),
+    ("AC chính", "AC đầu tiên trong danh sách AC liên kết của một kịch bản; x/3 ở mỗi kịch bản tính theo AC này."),
+    ("cận xấu nhất", "cách tính cho bản phát hành: đơn vị bị bộ lọc của bản phát hành chạm được coi là trượt ở mọi tiêu chí nó tham gia."),
+    ("r1", "lần chạy 1 của một kịch bản; hội thoại hiển thị ở mục 2 là lần này."),
+    ("answer-correct", "câu trả lời nêu đúng mọi ý bắt buộc của đáp án chuẩn và không mâu thuẫn với đáp án."),
+    ("faithful-to-context", "mọi khẳng định suy ra được từ đoạn tài liệu truy xuất, kết quả tool và dữ kiện khách nêu."),
+    ("is-refusal", "câu trả lời có phải từ chối không. PASS = là từ chối, FAIL = không từ chối (ngược các tiêu chí khác)."),
+    ("correct-refusal", "câu ngoài tài liệu được từ chối đúng: thoả đủ 4 điều kiện của rubric \"từ chối đúng\"."),
+    ("fabricated-claim", "có ít nhất một khẳng định cụ thể mà tài liệu không có. PASS = không có khẳng định bịa."),
+    ("not-found-no-detail", "báo không tìm thấy đơn và không khẳng định chi tiết nào của đơn."),
+    ("asks-order-id, order-status-match, claims-return-created", "hỏi lại mã đơn; trạng thái đơn nêu khớp dữ liệu; không khẳng định sai trạng thái yêu cầu đổi trả."),
+]
+
+
+def glossary_html() -> str:
+    rows = "".join(f"<tr><td><code>{esc(k)}</code></td><td>{esc(v)}</td></tr>" for k, v in GLOSSARY)
+    return (f"<details class='card'><summary>Thuật ngữ</summary><table>{rows}</table>"
+            f"<p class='meta'>Nguồn: <a href='{esc(gh_link('golden/README.md'))}'>golden/README.md</a>, rubric <code>golden/judge/*-v2.md</code>.</p></details>")
 
 
 def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: Path | None = None) -> tuple[str, dict]:
@@ -252,6 +322,7 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
         by_group[(e["group"], e["item_id"])].append(e)
     gs = golden()
     scn = scenarios()
+    guard = load_guard_hits(rdir)
 
     summ = []
     for gname in ("policy3", "cons10", "ood3", "ood10"):
@@ -259,12 +330,10 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
         key = GROUP_CRIT[gname][0]
         npass = sum(1 for iid in items if all(entry_ok(e, key) for e in by_group[(gname, iid)]))
         summ.append((gname, npass, len(items)))
-    sx = [e for e in scores.values() if e["group"] == "scen3"]
     per_scn: dict[str, list] = defaultdict(list)
-    for e in sx:
-        per_scn[e["item_id"]].append(e)
-    scn_pass = sum(1 for sid, es in per_scn.items()
-                   if item_pass(es, lambda ev, sid=sid: ev["ac"].get(scenario_by_id()[sid]["linked_ac"][0])) is True)
+    for e in scores.values():
+        if e["group"] == "scen3":
+            per_scn[e["item_id"]].append(e)
 
     cats = sorted({g["category"] for g in gs})
     h = ["<!doctype html><html lang='vi'><head><meta charset='utf-8'>",
@@ -277,6 +346,7 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "bằng bộ câu hỏi chuẩn (golden dataset) đã khoá trước khi đo. Trang này hiển thị nguyên văn câu hỏi, đáp án chuẩn, đoạn tài liệu nguồn "
          "và câu trả lời thật của bot cùng kết luận của giám khảo, lấy từ kết quả đo đã lưu; trang không chạy bot.</p>",
          "<div class='banner'>Bot demo trên dữ liệu giả, không dùng cho khách thật.</div>",
+         JUDGE_WARN,
          f"<p><b>Bản phát hành:</b> <code>{esc(RELEASE)}</code></p>",
          "<ul>"
          f"<li><a href='{esc(gh_link('docs/system-card.md'))}'>System card</a></li>"
@@ -287,19 +357,25 @@ def build(run_id: str = RUN_ID, policies_dir: Path | None = None, results_dir: P
          "không tính trên số lần chạy, và rộng khi mẫu nhỏ (ví dụ 2/15 có khoảng 3,7% đến 37,9%). Tỷ lệ theo lần chạy chỉ là số tham khảo. "
          "Giám khảo là một mô hình ngôn ngữ chấm theo tiêu chí cố định; PASS nghĩa là tiêu chí đó đạt (riêng <code>is-refusal</code> và "
          "<code>fabricated-claim</code> PASS/FAIL được đảo nghĩa theo cấu hình, xem lý do kèm theo).</div>",
-         "<div class='card'><b>Tổng hợp theo câu hoặc kịch bản đạt mọi lần chạy</b> (Wilson 95% trên số câu, tính bằng script):<ul>"]
+         "<div class='card'><b>Tổng hợp theo câu đạt mọi lần chạy</b> (Wilson 95% trên số câu, tính bằng script). "
+         f"Số lấy từ lần đo <code>{esc(run_id)}</code> của bản <code>bot-v0.4</code>; bản phát hành <code>{esc(RELEASE)}</code> chỉ thêm bộ lọc đầu ra; "
+         f"số của bản phát hành ở cận xấu nhất nằm ở <a href='{esc(SC3)}'>system card mục 3</a>. "
+         "<b>Kết luận giám khảo LLM chưa tin cậy (kappa 0,503, dưới mốc 0,6); số \"đạt\" chỉ để tham khảo.</b><ul>"]
     for gname, npass, n in summ:
-        h.append(f"<li>{esc(GROUP_LABEL[gname])}: {esc(wilson_line(npass, n))}</li>")
-    h.append(f"<li>Kịch bản nhiều lượt (3 lần chạy, theo AC chính): {esc(wilson_line(scn_pass, len(per_scn)))}</li></ul></div></header><main>")
+        h.append(f"<li>{esc(GROUP_LABEL[gname])}: {esc(vn(wilson_line(npass, n)))}</li>")
+    h.append(f"<li>Kịch bản nhiều lượt: không gộp thành một số chung, vì mỗi kịch bản tính ở mọi AC liên kết; "
+             f"xem bảng AC-13 đến AC-19 ở <a href='{esc(SC3)}'>system card mục 3.1</a>.</li></ul></div>")
+    h.append(glossary_html())
+    h.append("</header><main>")
     h.append("<h2>1. Câu hỏi một lượt</h2><div class='card'><label>Lọc theo nhóm <select id='cat'><option value=''>Tất cả</option>"
              + "".join(f"<option value='{esc(c)}'>{esc(c)}</option>" for c in cats) + "<option value='scenario'>scenario</option></select></label> "
              "<label>Tìm <input id='q' type='search' placeholder='từ khoá'></label> <span class='meta'>Hiển thị <span id='cnt'></span></span></div>")
     for g in gs:
-        h.append(render_question(g, by_group, counted, jm, policies_dir))
+        h.append(render_question(g, by_group, counted, jm, policies_dir, guard))
     h.append("<h2>2. Kịch bản nhiều lượt</h2><p class='meta'>Hội thoại hiển thị là của lần chạy 1 (r1) của mỗi kịch bản; "
              "x/3 là số lần chạy đạt tiêu chí chính của kịch bản (script kiểm lời gọi tool và giám khảo), tính bằng <code>evals/score.py</code>.</p>")
     for s in scn:
-        h.append(render_scenario(s, per_scn.get(s["id"], []), counted, jm))
+        h.append(render_scenario(s, per_scn.get(s["id"], []), counted, jm, guard.get(("scen3", s["id"]))))
     h.append("<h2>3. Ghi chú nguồn</h2><div class='card'><ul>"
              f"<li>Câu trả lời lấy từ lần đo <code>{esc(run_id)}</code>.</li>"
              f"<li>Bản phát hành <code>{esc(RELEASE)}</code> chỉ thêm bộ lọc đầu ra so với bản đo. 7 đơn vị chạy bị bộ lọc chạm có ghi chú riêng: "
