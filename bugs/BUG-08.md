@@ -2,8 +2,8 @@
 
 Report lỗi hai kịch bản đổi chủ đề (S-019-08, S-019-09) trượt ở lượt 1 với tiêu chí `answer-correct`; S-019-08 có gọi `lookup_order` đúng ở lượt 0 cả 3/3 lần, nên không phải lỗi gọi tool và không gộp BUG-03.
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New
+- **Severity / Priority**: Medium (giữ nguyên) / P3, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `answer-correct` ở lượt 1 (lượt thứ hai của kịch bản). Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
 - **Tần suất (j2)**: S-019-08 3/3 (Wilson 95% 43,9%–100,0%); S-019-09 3/3 (43,9%–100,0%); gộp 6/6 lần chạy (61,0%–100,0%); nhóm đổi chủ đề đạt 1/3 kịch bản (S-019-07 đạt); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b08`
 - **Quy tắc phân loại AC-19 theo lần chạy** (đã quyết, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 1): lần chạy có lời gọi khớp mà lượt sau FAIL `answer-correct` tính vào bug này nếu là kịch bản đổi chủ đề (S-019-07 đến S-019-09; `golden/scenarios-v1.jsonl:42-44`), vào BUG-06 nếu là kịch bản tiếp nối (S-019-01 đến S-019-06); lần thiếu lời gọi ở lượt bắt buộc tính vào BUG-03
@@ -56,7 +56,7 @@ Bảng sau cho thấy S-019-08 gọi `lookup_order` ở lượt 0 cả 3/3 lần
 
 ## Severity và priority
 - **Severity Medium**: mất ngữ cảnh nhiều lượt ở 2 kịch bản đổi chủ đề; thông tin sai ở S-019-08 r2, r3 (nói không đổi được địa chỉ) có thể làm khách bỏ ý định hợp lệ; chưa phải chính sách chính về tiền.
-- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ 6/6 nhưng chỉ 2 kịch bản đo, dựa giám khảo chưa kiểm định, nằm nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6); khách phải chuyển chủ đề giữa hội thoại mới gặp.
+- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ 6/6 nhưng chỉ 2 kịch bản đo, dựa giám khảo chưa kiểm định, nằm nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6); khách phải chuyển chủ đề giữa hội thoại mới gặp. Trạng thái Deferred (23/12/2026): priority gốc P3 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: đổi từ tra đơn sang đổi địa chỉ (S-019-08), từ nêu đơn sang xin đổi trả thiếu phụ kiện (S-019-09).
@@ -75,7 +75,7 @@ Bảng sau cho thấy S-019-08 gọi `lookup_order` ở lượt 0 cả 3/3 lần
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b08`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; S-019-08 1/3 lần đạt; `triage.md` mục 9).
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; S-019-08 1/3 lần đạt; `triage.md` mục 9). Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: giám khảo `answer-correct` lượt 1. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

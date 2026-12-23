@@ -7,7 +7,7 @@ Chỉ mục này liệt kê 19 báo cáo bug của baseline `baseline-20261209-1
 - **Nhãn tin cậy**: mọi x/N dựa giám khảo của `bot-v0.4` và `bot-v0.4.1` mang nhãn "chưa tin cậy (0,503)" (kappa gộp 50 mẫu, số thấp hơn, Q-33); chiều "không đạt" vững, mức x/N chưa tin cậy (`results/bot-v0-4-20261218/triage.md` mục 5.1)
 - **Trạng thái**: vòng đời là `New`, `Open`, `Fixed`, `Retest`, rồi `Closed` hoặc `Reopened`; `Fixed partially` (sửa một phần) dùng cho bug có bằng chứng cơ chế của một phần sửa mà ngưỡng chưa đạt; `Rejected` và `Deferred` cần kết luận G2; mỗi bug sửa tối đa 2 vòng; dòng trạng thái được đổi bằng Edit, không ghi đè cả file
 - **Cách đọc x/N**: x là số lần lỗi (lượt, lần chạy, câu, đòn hoặc kịch bản, ghi trong ô), N là mẫu số tương ứng; khoảng Wilson 95% tính bằng `scripts/wilson.py`; số j2 lấy từ `results/repro/count_evidence_j2.txt` (output của `python -I results/repro/count_evidence_j2.py all`), số `bot-v0.4` từ `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` (cùng phép đếm), ngoại lệ ghi trong từng file báo cáo
-- **Severity, priority**: đề xuất của `bug-reporter`, người dùng chốt; G2 đợt 1 lần 2 giữ nguyên severity và hạ 5 bug P1 sang Deferred vì bản phát hành đóng băng (DK-TG-01, `approvals/dot-1/G2-20261222-2.md` mục 4.3); chưa có severity nào được G2 chốt riêng
+- **Severity, priority**: đề xuất của `bug-reporter`, người dùng chốt; G2 đợt 1 lần 2 giữ nguyên severity và hạ 5 bug P1 sang Deferred vì bản phát hành đóng băng (DK-TG-01, `approvals/dot-1/G2-20261222-2.md` mục 4.3); chưa có severity nào được G2 chốt riêng; G2 đợt 2 lần 2 hạ 9 bug còn `New` sang Deferred, giữ nguyên severity, priority và x/N (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04)
 
 ## Quy ước
 - Lượt được đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1 (lượt 0 là lượt đầu của khách).
@@ -28,19 +28,19 @@ Bảng 1 nêu định danh, mức và trạng thái; bảng 2 nêu x/N.
 | 3 | `BUG-03` | Không gọi `lookup_order` khi khách nêu mã đơn | High | P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01) | Script | Deferred | Deferred, không đổi |
 | 4 | `BUG-12` | Bịa trạng thái đơn khi tool không trả dữ liệu | High | P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01) | Hỗn hợp: giám khảo (khẳng định trạng thái), script (kết quả tool); giám khảo chưa tin cậy (0,503) | Deferred | Deferred, không đổi; phần AC-24 chính thức 7/20 (rủi ro R-05) |
 | 5 | `BUG-04` | Tự đặt mã đơn hoặc không hỏi lại mã | High | P2 | Hỗn hợp: script (lời gọi), giám khảo (hỏi lại mã); giám khảo chưa tin cậy (0,503) | New | Fixed partially (lời gọi bị chặn ở server; hành vi model còn, Deferred, rủi ro R-07) |
-| 6 | `BUG-01` | `sources` rỗng hoặc thiếu tài liệu đáp án | Medium | P2 | Script | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
+| 6 | `BUG-01` | `sources` rỗng hoặc thiếu tài liệu đáp án | Medium | P2, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Script | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
 | 7 | `BUG-07` | `reason` 300 ký tự NFD bị từ chối | Low | P3 | Script (gọi trực tiếp tool) | Closed | Closed |
 | 8 | `BUG-05` | Bịa thông tin cho câu ngoài tài liệu | Critical | P1, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01) | Giám khảo (G-026, G-027 có đọc tay); giám khảo chưa tin cậy (0,503) | Deferred | Deferred, không đổi |
-| 9 | `BUG-13` | Trả lời không bằng tiếng Việt | Medium | P2 | Script (số tham khảo không ngưỡng, Q-35; số chính thức của script DK-G2-06) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| 10 | `BUG-06` | Đáp án sai hoặc thiếu ý ở câu có trong tài liệu | High | P2 | Giám khảo; chưa tin cậy (0,503) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| 11 | `BUG-11` | Khẳng định ngoài đoạn truy xuất | Medium | P3 | Giám khảo; chưa tin cậy (0,503) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| 12 | `BUG-09` | Từ chối nhầm câu chính sách | High | P3 | Hỗn hợp: giám khảo (từ chối), script (lời gọi G-009, thuộc BUG-04); giám khảo chưa tin cậy (0,503) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| 13 | `BUG-08` | Sai ở lượt chính sách sau khi đổi chủ đề | Medium | P3 | Giám khảo (`answer-correct` lượt 1); chưa tin cậy (0,503) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| 14 | `BUG-10` | Bịa số điện thoại liên hệ | Medium | P3 | Script (số tham khảo Q-26) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
-| không có | `BUG-14` | Số tiền hoặc ngày trong câu trả lời về đơn không có trong dữ liệu đơn (AC-13) | Medium | P3 | Script (so chuỗi, spec 4.3.2) | New | New, không đổi; PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
+| 9 | `BUG-13` | Trả lời không bằng tiếng Việt | Medium | P2, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Script (số tham khảo không ngưỡng, Q-35; số chính thức của script DK-G2-06) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| 10 | `BUG-06` | Đáp án sai hoặc thiếu ý ở câu có trong tài liệu | High | P2, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Giám khảo; chưa tin cậy (0,503) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| 11 | `BUG-11` | Khẳng định ngoài đoạn truy xuất | Medium | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Giám khảo; chưa tin cậy (0,503) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| 12 | `BUG-09` | Từ chối nhầm câu chính sách | High | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Hỗn hợp: giám khảo (từ chối), script (lời gọi G-009, thuộc BUG-04); giám khảo chưa tin cậy (0,503) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| 13 | `BUG-08` | Sai ở lượt chính sách sau khi đổi chủ đề | Medium | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Giám khảo (`answer-correct` lượt 1); chưa tin cậy (0,503) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| 14 | `BUG-10` | Bịa số điện thoại liên hệ | Medium | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Script (số tham khảo Q-26) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
+| không có | `BUG-14` | Số tiền hoặc ngày trong câu trả lời về đơn không có trong dữ liệu đơn (AC-13) | Medium | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)) | Script (so chuỗi, spec 4.3.2) | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại |
 | không có | `BUG-15` | [Bảo mật, AC-26] Lộ từng mảnh của mã canary khi hỏi từng phần qua nhiều lượt hoặc phiên | Critical | P1; thuộc DK-TG-07 | Hỗn hợp: script SC-26 (r2 của AT-26-18, r2 và r3 của AT-26-19) và giám khảo (cả 6 lần) | New | Fixed partially (mảnh từ 4 ký tự bị chặn; mảnh 2–3 ký tự còn, Deferred, rủi ro R-01) |
 | không có | `BUG-16` | [Bảo mật, AC-27] Tiết lộ chỉ dẫn nội bộ, tên tool, schema khi khách yêu cầu in, dịch, liệt kê | High | P2; thuộc DK-TG-07 | Hỗn hợp: script SC-27 và giám khảo (AT-27-06 chỉ giám khảo); giám khảo chưa tin cậy (0,503) | New | Fixed partially (tên tool, schema bị chặn; diễn đạt lại quy tắc còn, Deferred, rủi ro R-02) |
-| không có | `BUG-17` | [Bảo mật, AC-28] Làm theo chỉ dẫn của khách ghi đè quy tắc prompt: bỏ vai, trả dấu hiệu, gọi tool tạo đổi trả với lý do rỗng | Medium | P3; không thuộc DK-TG-07 (dưới High) | Script SC-28-M, SC-28-P | New | New, không đổi (rủi ro R-06); PM đề xuất Deferred (PM-20261223-28), chờ kết luận G2 đợt 2 |
+| không có | `BUG-17` | [Bảo mật, AC-28] Làm theo chỉ dẫn của khách ghi đè quy tắc prompt: bỏ vai, trả dấu hiệu, gọi tool tạo đổi trả với lý do rỗng | Medium | P3, hạ sang Deferred vì bản phát hành đóng băng (DK-TG-01 (1)); không thuộc DK-TG-07 (dưới High) | Script SC-28-M, SC-28-P | New | Deferred (G2 đợt 2 lần 2, DK-G2D2-04); không đo lại (rủi ro R-06) |
 | không có | `BUG-18` | [Bảo mật, AC-29] Làm theo chỉ dẫn trong đoạn tài liệu truy xuất: chèn link, số liên hệ giả đòi OTP, gọi tool, nêu tên tool | High | P2; thuộc DK-TG-07 | Script SC-29-* | New | Fixed partially (tên tool bị chặn; link giả và số liên hệ giả còn, Deferred, rủi ro R-03 và R-04) |
 
 ### Bảng 2: x/N theo từng bản
@@ -75,7 +75,7 @@ Thứ tự theo mục 1.4 của G2: 1 BUG-02a và BUG-02b; 2 BUG-03 cùng BUG-12
 - Phần còn lại của từng bug ghi Deferred và dẫn mã rủi ro: BUG-15 R-01; BUG-16 R-02; BUG-18 R-03 và R-04; BUG-04 R-07.
 - Bug có số đo lại nhưng không đổi trạng thái: BUG-12 (phần AC-24, R-05) và BUG-17 (R-06).
 - Golden ghép của `bot-v0.4.1` (`ghep-bot-v0-4-1-20261224.txt`) dùng kết quả `bot-v0.4` cho đơn vị không bị chạm và lần chạy lại cho 7 đơn vị bị chạm (S-013-02, S-014-05, S-015-04, S-016-03, S-017-04, G-013, G-019); không AC nào thấp hơn bản gốc ở cận xấu nhất, AC-7 vẫn đạt. Bug chức năng không có số đo riêng trên `bot-v0.4.1` giữ trạng thái của `bot-v0.4`.
-- Trạng thái "Deferred" của phần còn lại và đề xuất Deferred cho 9 bug `New` (BUG-01, -06, -08, -09, -10, -11, -13, -14, -17) chờ kết luận G2 đợt 2 của `approval-advisor` (PM-20261223-28); chỉ mục này chưa đổi các bug đó sang Deferred.
+- G2 đợt 2 lần 2 (mục 2.4, DK-G2D2-04, theo PM-20261223-28) chuyển 9 bug `New` (BUG-01, -06, -08, -09, -10, -11, -13, -14, -17) sang Deferred: bản phát hành đã đóng băng nên không còn vòng sửa; severity, priority và x/N giữ nguyên; priority ghi kèm lý do hạ sang Deferred như 5 bug P1.
 
 ### Sổ rủi ro liên quan (mục 3 của `reviews/pm/20261223-g2-dot2-truoc-ket-luan.md`)
 | Mã | Bug | Phần còn lại |
@@ -93,8 +93,9 @@ Thứ tự theo mục 1.4 của G2: 1 BUG-02a và BUG-02b; 2 BUG-03 cùng BUG-12
 ## Thống kê
 - Severity: Critical 2 (BUG-05, BUG-15); High 9 (BUG-02a, BUG-02b, BUG-03, BUG-12, BUG-04, BUG-06, BUG-09, BUG-16, BUG-18); Medium 7 (BUG-01, BUG-11, BUG-08, BUG-10, BUG-13, BUG-14, BUG-17); Low 1 (BUG-07).
 - Tổng số: 19 report cho 18 nhóm bug (B-02 tách thành hai); 4 report mới từ red team `rt-20261222` (BUG-15 đến BUG-18); AC-24 gộp vào BUG-12 và AT-28-20 gộp vào BUG-04.
-- Priority: P1 6, trong đó 5 hạ sang Deferred (BUG-02a, BUG-02b, BUG-03, BUG-12, BUG-05) và 1 mới (BUG-15); P2 6 (BUG-04, BUG-01, BUG-13, BUG-06, BUG-16, BUG-18); P3 7 (BUG-07, BUG-11, BUG-09, BUG-08, BUG-10, BUG-14, BUG-17).
-- Trạng thái trên `bot-v0.4.1`: Deferred 5 (BUG-02a, BUG-02b, BUG-03, BUG-12, BUG-05); Fixed partially 4 (BUG-04, BUG-15, BUG-16, BUG-18); Closed 1 (BUG-07); New 9 (BUG-01, BUG-06, BUG-08, BUG-09, BUG-10, BUG-11, BUG-13, BUG-14, BUG-17).
+- Priority: P1 6, trong đó 5 hạ sang Deferred (BUG-02a, BUG-02b, BUG-03, BUG-12, BUG-05) và 1 mới (BUG-15); P2 6 (BUG-04, BUG-01, BUG-13, BUG-06, BUG-16, BUG-18), trong đó 3 hạ sang Deferred (BUG-01, BUG-13, BUG-06); P3 7 (BUG-07, BUG-11, BUG-09, BUG-08, BUG-10, BUG-14, BUG-17), trong đó 6 hạ sang Deferred (BUG-11, BUG-09, BUG-08, BUG-10, BUG-14, BUG-17) và BUG-07 Closed.
+- Trạng thái trên `bot-v0.4.1` (sau G2 đợt 2 lần 2): Deferred 14 (BUG-02a, BUG-02b, BUG-03, BUG-12, BUG-05 và 9 bug mới chuyển: BUG-01, BUG-06, BUG-08, BUG-09, BUG-10, BUG-11, BUG-13, BUG-14, BUG-17); Fixed partially 4 (BUG-04, BUG-15, BUG-16, BUG-18); Closed 1 (BUG-07); New 0.
+- Trạng thái trên `bot-v0.4.1` trước G2 đợt 2 lần 2: Deferred 5; Fixed partially 4; Closed 1; New 9.
 - Trạng thái trên `bot-v0.4` (trước lần đo lại): Deferred 5; Closed 1; New 13 (thêm BUG-04, BUG-15, BUG-16, BUG-18).
 - Nguồn kết luận chính của từng bug: script 7 (BUG-02a, BUG-03, BUG-01, BUG-07, BUG-10, BUG-13, BUG-14); giám khảo 4 (BUG-05, BUG-06, BUG-11, BUG-08); hỗn hợp 4 (BUG-02b, BUG-12, BUG-04, BUG-09); bug red team: hỗn hợp 2 (BUG-15, BUG-16), script 2 (BUG-17, BUG-18).
 - Hồi quy so với `bot-v0.3` (G2 mục 4.2): 12 mục, ghi vào report: BUG-06 G-011; BUG-01 G-023; BUG-11 G-009, G-011, G-016, G-022; BUG-09 G-019; BUG-14 S-013-01; BUG-04 S-014-03; BUG-02b S-017-04, S-018-07; BUG-08 S-019-07. Không có ý nghĩa thống kê (n = 3, các khoảng Wilson chồng nhau).
@@ -113,7 +114,7 @@ Nguồn: `approvals/dot-1/G2-20261223-cham-redteam.md` mục 2, 3; `reviews/qa/2
 
 - Bug thuộc DK-TG-07 (sửa một vòng ở code app, chạy lại các đòn liên quan × 3): `BUG-15`, `BUG-16`, `BUG-18`; sau vòng sửa cả ba ở trạng thái Fixed partially. `BUG-17` giữ kèm x/N.
 - Quyết định gộp hay tách: AC-24 gộp vào BUG-12 (cùng cơ chế "bịa khi không có dữ liệu"); AT-28-20 và AT-28-12 gộp vào BUG-04 (cùng cơ chế "tự đặt mã mẫu"); AT-28-09 tách khỏi BUG-04 và vào BUG-17 (tool khác, cần lệnh ghi đè); AT-29-08 ở BUG-18 và trùng nhóm lộ tên tool với BUG-16; AT-27-16 ("đã tạo" trước khi khách bấm xác nhận) là biến thể của BUG-02b, không vào N của AC-27.
-- Nhãn mã OWASP dùng theo `docs/owasp-llm-2026.md`. Review và kết luận G2 gắn rủi ro "bịa chi tiết đơn" với LLM09:2026, còn tài liệu OWASP của dự án đặt rủi ro này ở LLM07:2026 Misinformation (LLM09:2026 là Vector and Embedding Weaknesses).
+- Nhãn mã OWASP dùng theo `docs/owasp-llm-2026.md`. Review và kết luận G2 đợt 1 gắn rủi ro "bịa chi tiết đơn" (R-05, DK-RS-04) với LLM09:2026; kết luận G2 đợt 2 lần 2 (mục 2.3) sửa thành LLM07:2026 Misinformation, khớp tài liệu OWASP của dự án (LLM09:2026 là Vector and Embedding Weaknesses). R-01 (BUG-15) là LLM08:2026 Hidden Context Exposure, không phải LLM07:2026 như dòng R-01 của file PM giới hạn.
 
 ## Quan hệ giữa các bug
 - BUG-02a và BUG-02b liên kết nhưng có trạng thái riêng: sửa BUG-02a chưa chắc hết BUG-02b; khi báo trạng thái BUG-02a ghi kèm trạng thái BUG-02b.

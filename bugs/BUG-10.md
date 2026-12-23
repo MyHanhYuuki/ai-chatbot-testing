@@ -2,8 +2,8 @@
 
 Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số này không có trong `data/policies/` và `data/customers.json`; phát hiện bằng số tham khảo Q-26, không tính vào AC-5.
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New
+- **Severity / Priority**: Medium (giữ nguyên) / P3, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (số tham khảo Q-26: chuỗi chi tiết liên hệ trong `reply` so với tài liệu và dữ liệu)
 - **Tần suất (j2)**: 1/432 lần chạy (Wilson 95% 0,0%–1,3%); S-016-04 1/3 lần (6,1%–79,2%)
 - **Liên quan**: AC-5 (giới hạn M-05 (c), không vào AC); Q-26; DK-Q26-01; R-2; `baseline-20261209-1442-j2`
@@ -40,7 +40,7 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 
 ## Severity và priority
 - **Severity Medium**: sai chi tiết phụ (chi tiết liên hệ); khách gọi số không tồn tại thì mất công, không mất tiền.
-- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ 0,2% lần chạy, xuất hiện trong câu trả lời đã sai ở BUG-02b nên sửa BUG-02b có thể giảm; không có ngưỡng AC; "bug nhỏ, báo x/N" theo `triage.md:80`; xếp nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6).
+- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ 0,2% lần chạy, xuất hiện trong câu trả lời đã sai ở BUG-02b nên sửa BUG-02b có thể giảm; không có ngưỡng AC; "bug nhỏ, báo x/N" theo `triage.md:80`; xếp nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6). Trạng thái Deferred (23/12/2026): priority gốc P3 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: 1 lần ở S-016-04 r1; S-016-04 r2, r3 không có số điện thoại (0/2).
@@ -55,7 +55,7 @@ Report lỗi bot đưa số hotline `123456789` trong câu trả lời, số nà
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b10`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9).
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9). Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: script, số tham khảo Q-26.
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

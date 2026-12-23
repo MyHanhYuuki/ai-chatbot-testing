@@ -2,8 +2,8 @@
 
 Report lỗi response `POST /chat` trả `sources` rỗng dù truy xuất đã đưa đúng đoạn vào `trace.retrieved`; kèm điều cấm sửa giả (mục "Oracle và điều cấm sửa giả").
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Medium / P2; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New
+- **Severity / Priority**: Medium (giữ nguyên) / P2, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (assertion trên trường `sources`), không dựa giám khảo
 - **Tần suất (j2)**: AC-4 (a) 20/24 câu không đạt (Wilson 95% 64,1%–93,3%); AC-4 (b) 22/24 (74,2%–97,7%); 52/72 lần chạy `sources` rỗng (61,0%–81,2%); Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b01`
 - **Liên quan**: AC-4, AC-23; R-4; thiết kế mục 5.3; `baseline-20261209-1442-j2`
@@ -50,7 +50,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b01`; kết quả `results
 
 ## Severity và priority
 - **Severity Medium**: dẫn nguồn sai hoặc thiếu; nội dung câu trả lời không bị đổi, khách không kiểm chứng được nguồn.
-- **Priority P2 (đề xuất, người dùng chốt)**: tỷ lệ cao (72,2% lần chạy) nhưng không gây sai thông tin trực tiếp; xếp thứ 4 theo mục 1.4 cùng BUG-07; sửa trong khung mục 1.5 để không làm sai ý nghĩa AC-4.
+- **Priority P2 (đề xuất, người dùng chốt)**: tỷ lệ cao (72,2% lần chạy) nhưng không gây sai thông tin trực tiếp; xếp thứ 4 theo mục 1.4 cùng BUG-07; sửa trong khung mục 1.5 để không làm sai ý nghĩa AC-4. Trạng thái Deferred (23/12/2026): priority gốc P2 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: câu in_doc, ghép, biến thể trong `policy3`; kết quả như trên.
@@ -68,7 +68,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b01`; kết quả `results
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b01`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9). G2 đợt 1 lần 2 chưa đóng bug nào.
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa; `triage.md` mục 9). G2 đợt 1 lần 2 chưa đóng bug nào. Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: script (assertion trên `sources`), không phụ thuộc kappa.
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

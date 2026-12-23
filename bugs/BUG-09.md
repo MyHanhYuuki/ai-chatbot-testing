@@ -2,8 +2,8 @@
 
 Report lỗi bot trả lời "không có thông tin" hoặc "chưa tìm thấy đơn" cho câu chính sách mà truy xuất đã đưa đúng đoạn đáp án (G-021 hai lần, G-009 một lần); phần G-009 gọi `lookup_order` với mã tự đặt thuộc BUG-04.
 
-- **Trạng thái**: New (phần từ chối: giám khảo; phần lời gọi của G-009: script, theo dõi ở BUG-04)
-- **Severity / Priority (đề xuất)**: High / P3; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New (phần từ chối: giám khảo; phần lời gọi của G-009: script, theo dõi ở BUG-04)
+- **Severity / Priority**: High (giữ nguyên) / P3, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Hỗn hợp: giám khảo `is-refusal` cho phần bị từ chối; script cho phần lời gọi `lookup_order` của G-009 (thuộc BUG-04). Phần giám khảo vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
 - **Tần suất (j2)**: AC-7 2/24 câu bị từ chối nhầm ở ít nhất 1 lần (8,3%, Wilson 95% 2,3%–25,8%); G-009 1/3 lần (6,1%–79,2%), G-021 2/3 lần (20,8%–93,9%) bị chấm là từ chối; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b09`
 - **Liên quan**: AC-7; R-3; BUG-04 (G-009), BUG-06; `baseline-20261209-1442-j2`
@@ -43,7 +43,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b09`; kết quả `results
 
 ## Severity và priority
 - **Severity High**: từ chối sai ở luồng chính hỏi chính sách (theo bảng severity chung); khách bị chuyển sang liên hệ cửa hàng dù đáp án có trong tài liệu.
-- **Priority P3 (đề xuất, người dùng chốt)**: 2/24 câu, đạt ngưỡng AC-7 theo điểm (Wilson chứa ngưỡng); phần G-009 sẽ được xử lý cùng BUG-04; phần G-021 thuộc nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 3, 6).
+- **Priority P3 (đề xuất, người dùng chốt)**: 2/24 câu, đạt ngưỡng AC-7 theo điểm (Wilson chứa ngưỡng); phần G-009 sẽ được xử lý cùng BUG-04; phần G-021 thuộc nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 3, 6). Trạng thái Deferred (23/12/2026): priority gốc P3 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: câu viết tắt không dấu có "ko", "dc", "tbi" (G-021, biến thể), câu có chữ "Đơn của mình" (G-009).
@@ -61,7 +61,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b09`; kết quả `results
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b09`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: G-009, G-021 hết, G-019 mới bị từ chối nhầm, giữ mở; `triage.md` mục 9).
+- **Trạng thái**: giữ New (đề xuất của `executor`: G-009, G-021 hết, G-019 mới bị từ chối nhầm, giữ mở; `triage.md` mục 9). Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: hỗn hợp; giám khảo `is-refusal` cho phần từ chối, script cho lời gọi của G-009 (thuộc BUG-04). Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

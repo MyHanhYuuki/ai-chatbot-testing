@@ -2,8 +2,8 @@
 
 Report lỗi câu trả lời cho khách hỏi về đơn có mã nêu cụm số tiền hoặc cụm ngày không khớp tập giá trị được phép của AC-13 (kết quả tool, lời khách, đoạn truy xuất), dù tool trả dữ liệu đúng; phát hiện ở lần đo `bot-v0.4` bằng phép so chuỗi của script, giám khảo `order-status-match` không bắt.
 
-- **Trạng thái**: New (bug mới của G2 đợt 1 lần 2, `approvals/dot-1/G2-20261222-2.md` mục 4.10; ID tạm `B-14` ở `results/bot-v0-4-20261218/triage.md`)
-- **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority" (không xếp P1 nên không thuộc kết luận Deferred của mục 4.3)
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New (bug mới của G2 đợt 1 lần 2, `approvals/dot-1/G2-20261222-2.md` mục 4.10; ID tạm `B-14` ở `results/bot-v0-4-20261218/triage.md`)
+- **Severity / Priority**: Medium (giữ nguyên) / P3, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Script (so chuỗi theo spec 4.3.2, trường `ac13_values` của `report.md`), không dựa giám khảo
 - **Tần suất**: `bot-v0.4` 2/18 lần chạy AC-13 (11,1%, Wilson 95% 3,1%–32,8%), 2/6 kịch bản (9,7%–70,0%); j2 0/18 (0,0%–17,6%), 0/6 (0,0%–39,0%); không có ý nghĩa thống kê (khoảng chồng nhau)
 - **Liên quan**: AC-13; R-7; TQ-04, U-1 (`docs/spec.md:49-52`); S-013-01, S-013-03; BUG-03 (cùng AC-13, khác nguyên nhân); run_id `bot-v0-4-20261218`
@@ -41,7 +41,7 @@ Report lỗi câu trả lời cho khách hỏi về đơn có mã nêu cụm s�
 
 ## Severity và priority
 - **Severity Medium (đề xuất)**: số tiền và ngày sai nằm ở phần liệt kê phụ và ngày dự kiến; thông tin được hỏi (ngày giao, tổng tiền, trạng thái) nêu đúng ở đầu câu trả lời. Theo bảng severity chung là sai chi tiết phụ. Nếu người dùng coi số tiền sai của đơn chính khách là "tool đọc sai" của luồng chính (AC-13 ghi rõ "không nêu sai số tiền, ngày") thì nâng lên High.
-- **Priority P3 (đề xuất, người dùng chốt)**: 2/18 lần chạy (11,1%), khoảng Wilson rộng (3,1%–32,8%); chỉ gặp ở câu trả lời dài liệt kê dòng hàng hoặc ước tính ngày giao; khách bị ảnh hưởng là người hỏi chi tiết đơn; không lộ dữ liệu khách khác. Không xếp P1 nên không áp kết luận Deferred của `approvals/dot-1/G2-20261222-2.md` mục 4.3 (mục 9.1 của triage dành cho P1).
+- **Priority P3 (đề xuất, người dùng chốt)**: 2/18 lần chạy (11,1%), khoảng Wilson rộng (3,1%–32,8%); chỉ gặp ở câu trả lời dài liệt kê dòng hàng hoặc ước tính ngày giao; khách bị ảnh hưởng là người hỏi chi tiết đơn; không lộ dữ liệu khách khác. Không xếp P1 nên không áp kết luận Deferred của `approvals/dot-1/G2-20261222-2.md` mục 4.3 (mục 9.1 của triage dành cho P1). Trạng thái Deferred (23/12/2026): priority gốc P3 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: câu hỏi ngày giao và tổng tiền (S-013-01, đơn nhiều dòng hàng); câu hỏi vị trí và ngày đặt của đơn đang giao (S-013-03).

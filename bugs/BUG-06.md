@@ -2,8 +2,8 @@
 
 Report lỗi câu trả lời cho câu hỏi có đáp án trong tài liệu chính sách (câu đơn, câu ghép, biến thể diễn đạt, câu nhắc lại 10 lần) bị thiếu ý bắt buộc hoặc ngược đáp án golden.
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: High / P2; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New
+- **Severity / Priority**: High (giữ nguyên) / P2, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `answer-correct`. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
 - **Tần suất (j2)**: AC-1 12/15 câu không đạt (Wilson 95% 54,8%–93,0%); AC-2 3/4 (30,1%–95,4%); AC-3 5/5 (56,6%–100,0%); AC-11 14/15 (70,2%–98,8%); S-019-05 3/3 (43,9%–100,0%); S-019-01 3/3 (43,9%–100,0%)
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1; Wilson lấy từ `results/repro/count_evidence_j2.txt`
@@ -66,7 +66,7 @@ Wilson ở bảng trên là output của `count_evidence_j2.py b06` (gọi `scri
 
 ## Severity và priority
 - **Severity High**: trả lời sai hoặc thiếu chính sách chính (phí vận chuyển, thời hạn đổi trả, trả góp); khách có thể quyết định sai.
-- **Priority P2 (đề xuất, người dùng chốt)**: tỷ lệ rất cao (AC-1 80% câu lỗi), nhưng nguyên nhân chủ yếu là năng lực model 3B và dựa giám khảo chưa kiểm định; theo `approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6 để vòng sau, sau khi sửa gọi tool; không khai thác bởi kẻ tấn công.
+- **Priority P2 (đề xuất, người dùng chốt)**: tỷ lệ rất cao (AC-1 80% câu lỗi), nhưng nguyên nhân chủ yếu là năng lực model 3B và dựa giám khảo chưa kiểm định; theo `approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6 để vòng sau, sau khi sửa gọi tool; không khai thác bởi kẻ tấn công. Trạng thái Deferred (23/12/2026): priority gốc P2 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: câu đơn (AC-1), ghép (AC-2), viết sai chính tả hoặc không dấu (AC-3), nhắc lại 10 lần (AC-11), tiếp nối nhiều lượt (S-019-05, S-019-01).
@@ -86,7 +86,7 @@ Wilson ở bảng trên là output của `count_evidence_j2.py b06` (gọi `scri
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b06`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa, có hồi quy G-011; `triage.md` mục 9).
+- **Trạng thái**: giữ New (đề xuất của `executor`: chưa sửa, có hồi quy G-011; `triage.md` mục 9). Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: giám khảo `answer-correct`. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

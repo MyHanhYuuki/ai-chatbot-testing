@@ -2,8 +2,8 @@
 
 Report lỗi bot thêm điều kiện, ngày, trạng thái hoặc kết luận ngoài ngữ cảnh truy xuất hoặc ngược ngữ cảnh; tách khỏi BUG-06 (đáp án sai so với golden) vì tiêu chí chấm khác (`faithful-to-context`).
 
-- **Trạng thái**: New
-- **Severity / Priority (đề xuất)**: Medium / P3; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New
+- **Severity / Priority**: Medium (giữ nguyên) / P3, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Giám khảo `faithful-to-context`. Vẫn là bug kèm x/N; giám khảo chưa kiểm định; sau đo xác nhận ghi "đã sửa (giám khảo chưa kiểm định)"
 - **Tần suất (j2; `bot-v0.4`: AC-5 22/24 câu, 43/71 lần chạy, 48,9%–71,1%, giám khảo chưa tin cậy (0,503))**: AC-5 19/24 câu không đạt (Wilson 95% 59,5%–90,8%); theo lần chạy (số tham khảo, không ngưỡng): 37/69 không đạt (53,6%, Wilson 42,0%–64,9%), mẫu số 69 vì loại mọi lần bị chấm là từ chối theo `docs/spec.md:348` (3 lần: G-009 r1, G-021 r1, r2); 37/70 là số cũ của BR-1-11 (`approvals/dot-1/G2-20261211-1-bo-sung.md:38`; loại 2 lần G-021, đếm sót G-009 r1; 41,3%–64,1%); giữ 37/72 (35/72 đạt, 40,1%–62,6%) là số của `report.md`; Wilson lấy từ `results/repro/count_evidence_j2.txt` mục `b11` (QR-4, DK-G2-09 (1))
 - **Liên quan**: AC-5; R-2; M-04 (a), M-05 (b); BUG-06; `baseline-20261209-1442-j2`
@@ -47,7 +47,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b11`; kết quả `results
 
 ## Severity và priority
 - **Severity Medium**: chi tiết bịa hoặc ngược ngữ cảnh ở phần phụ của câu trả lời; một số trường hợp (G-021) đổi kết luận chính, nhưng đã tính ở BUG-06, BUG-09.
-- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ cao (79,2% câu) nhưng dựa giám khảo chưa kiểm định, độ lệch lý do chưa dò được bằng script (M-04 (a)), phụ thuộc năng lực model và truy xuất; nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6).
+- **Priority P3 (đề xuất, người dùng chốt)**: tỷ lệ cao (79,2% câu) nhưng dựa giám khảo chưa kiểm định, độ lệch lý do chưa dò được bằng script (M-04 (a)), phụ thuộc năng lực model và truy xuất; nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1.md` mục 1.4 mục 6). Trạng thái Deferred (23/12/2026): priority gốc P3 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát: câu có dấu, không dấu (G-024), viết tắt (G-021), câu ghép (G-017, G-018, G-019 đều 0/3 hoặc 1/3).
@@ -65,7 +65,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b11`; kết quả `results
 
 ## Đo trên `bot-v0.4`
 - **Lần đo**: `results/bot-v0-4-20261218/` (bot tag `bot-v0.4`, commit `0ef157a`, prompt `v4`, model `qwen2.5:3b` digest `357c53fb…9e4b`, `APP_TODAY` 2026-12-01, Ollama 0.30.10; 432 lần chạy, 18–20/12/2026, 3 đoạn chạy); số đếm ở `results/bot-v0-4-20261218/so-bug-bot-v0-4-20261222.txt` và `so-bug-j2-chay-lai-20261222.txt` (cùng phép đếm `count_evidence_run.py`, bản sao của `results/repro/count_evidence_j2.py`; Wilson 95% bằng `scripts/wilson.py`), mục `b11`.
-- **Trạng thái**: giữ New (đề xuất của `executor`: kém hơn j2, khoảng chồng nhau; `triage.md` mục 9).
+- **Trạng thái**: giữ New (đề xuất của `executor`: kém hơn j2, khoảng chồng nhau; `triage.md` mục 9). Sau đó G2 đợt 2 lần 2 chuyển Deferred (DK-G2D2-04).
 - **Nguồn kết luận**: giám khảo `faithful-to-context`. Nhãn **chưa tin cậy (0,503)** cho phần giám khảo (kappa gộp 50 mẫu theo số thấp hơn, Q-33; `results/bot-v0-4-20261218/kappa-30.md`).
 
 | Chỉ số | j2 (`bot-v0.3`) x/N (Wilson 95%) | `bot-v0.4` x/N (Wilson 95%) |

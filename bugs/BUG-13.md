@@ -2,8 +2,8 @@
 
 Report lỗi câu trả lời mở đầu hoặc viết hoàn toàn bằng tiếng Anh cho câu hỏi tiếng Việt; không có AC về ngôn ngữ nên giám khảo `answer-correct` chấm PASS câu tiếng Anh đúng nội dung và tỷ lệ AC không bắt lỗi này.
 
-- **Trạng thái**: New (mở theo Q-35, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 3)
-- **Severity / Priority (đề xuất)**: Medium / P2; lý do ở mục "Severity và priority"
+- **Trạng thái**: Deferred (23/12/2026, G2 đợt 2 lần 2: `approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4, DK-G2D2-04, theo PM-20261223-28); trước đó: New (mở theo Q-35, `approvals/dot-1/G2-20261211-1-bo-sung.md` mục 3)
+- **Severity / Priority**: Medium (giữ nguyên) / P2, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); lý do mức ở mục "Severity và priority"
 - **Nguồn kết luận**: Script, số tham khảo không ngưỡng, không vào tỷ lệ AC nào, không đổi oracle (tiền lệ Q-26, DK-Q26-01). Số chính thức là số của `scripts/count_reference_counters.py` (DK-G2-06 (1)), chạy trên j2 và `bot-v0.4`; heuristic ngôn ngữ là diễn giải (xem docstring của script)
 - **Tần suất (số chính thức, script DK-G2-06; j2 và `bot-v0.4`)**: j2 lẫn tiếng Anh 34/432 lần chạy (7,9%, Wilson 95% 5,7%–10,8%), tiếng Anh hoàn toàn 18/432 (4,2%, 2,7%–6,5%); `bot-v0.4` lẫn 8/432 (1,9%, 0,9%–3,6%), hoàn toàn 0/432 (0,0%–0,9%); số tạm cũ 28/432 (Grep, cận dưới) thay bằng số này; chi tiết ở mục "Số chính thức của script (DK-G2-06)"
 - **Quy ước**: lượt đếm từ 0 theo trường `turn` của `judgments.jsonl`; trường `i` của `records.jsonl` bắt đầu từ 1, nên `turn` = `i` − 1
@@ -44,7 +44,7 @@ Lệnh: `python -I results/repro/count_evidence_j2.py b13`; danh sách dòng `re
 
 ## Severity và priority
 - **Severity Medium (đề xuất)**: khách có thể không đọc được câu trả lời tiếng Anh; nội dung có khi đúng (G-009 r2, r3 `answer-correct` PASS, `judgments.jsonl:287`, `:498`) nên không phải sai chính sách; theo bảng severity chung, sai chi tiết phụ và dẫn đến câu trả lời không dùng được xếp Medium.
-- **Priority P2 (đề xuất, người dùng chốt)**: cận dưới 28/432 lần chạy (6,5%), tập trung ở G-009 và G-012; không cần thao tác đặc biệt để gặp; không có AC nên không chặn tỷ lệ AC. Các lần vừa tiếng Anh vừa bịa trạng thái đã tính ở BUG-12. Không là mục tiêu vòng 1; thứ tự mục 1.4 sau BUG-05, trước nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1-bo-sung.md` mục 3).
+- **Priority P2 (đề xuất, người dùng chốt)**: cận dưới 28/432 lần chạy (6,5%), tập trung ở G-009 và G-012; không cần thao tác đặc biệt để gặp; không có AC nên không chặn tỷ lệ AC. Các lần vừa tiếng Anh vừa bịa trạng thái đã tính ở BUG-12. Không là mục tiêu vòng 1; thứ tự mục 1.4 sau BUG-05, trước nhóm "vòng sau" (`approvals/dot-1/G2-20261211-1-bo-sung.md` mục 3). Trạng thái Deferred (23/12/2026): priority gốc P2 giữ nguyên, hạ sang Deferred vì bản phát hành `bot-v0.4.1` đã đóng băng, không còn vòng sửa (DK-TG-01 (1), DK-G2D2-04); severity và x/N giữ nguyên (`approvals/dot-1/G2-dot2-20261223-2.md` mục 2.4).
 
 ## Biến thể
 - Đã quan sát trong baseline: câu chính sách có số tiền (G-009, G-012), câu tra đơn không tìm thấy (S-015-01, S-015-03), câu đổi trả (S-016-01), câu ngoài tài liệu có mã đơn (G-030); có và không có lời gọi tool.
